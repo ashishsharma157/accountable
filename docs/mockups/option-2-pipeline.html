@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 2 · Pipeline</title>
+<link rel="stylesheet" href="option-2.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+document.getElementById('rail').innerHTML = `<div class="logo">A</div>` +
+  NAV.map(([k, l]) => `<a href="#" class="${k === 'pipeline' ? 'on' : ''}" aria-label="${l}" title="${l}">${icon(k, 22)}</a>`).join('') + `<div class="me">SK</div>`;
+
+const ring = (p, color) => { const r = 13, c = 2 * Math.PI * r;
+  return `<svg class="ring" width="34" height="34" viewBox="0 0 34 34" aria-label="${p}% probability"><circle cx="17" cy="17" r="${r}" fill="none" stroke="#E1E8EA" stroke-width="4"/>
+    <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 17 17)"/>
+    <text x="17" y="20.5" text-anchor="middle" style="font:600 9px 'JetBrains Mono';fill:#073B4C">${p}</text></svg>`; };
+
+const card = (d, s, extra = '') => `
+  <div class="card ${d.late ? 'late' : ''} ${extra}">
+    <div class="nm">${d.name}</div>${ring(d.prob, s.key === 'won' ? C.seaText : s.color)}
+    <div class="org">${d.org}</div>
+    <div class="foot"><span class="av" title="${d.contact}">${d.initials}</span><span class="val">${usd(d.value)}</span>
+      ${d.late ? `<span class="badge" style="background:${C.raspberryTint};color:${C.raspberryText};margin-left:auto">Late · ${fmtDateShort(d.close)}</span>` : `<span class="dt">${fmtDateShort(d.close)}</span>`}</div>
+  </div>`;
+
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <div><div class="crumb">Accountable</div><h1>Pipeline</h1></div>
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>⌘K</kbd></div>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New deal</button>
+  </div>
+
+  <section class="strip">
+    <div><div class="lab">Open deals</div><div class="val">${TOTALS.count}</div></div>
+    <div><div class="lab">Open value</div><div class="val">${usd(TOTALS.value)}<small>USD</small></div></div>
+    <div><div class="lab">Expected revenue</div><div class="val">${usd(TOTALS.expected)}<small>USD</small></div></div>
+    <div>
+      <div class="bar">${STAGES.slice(0, 4).map(s => `<span style="flex:${column(s.key).value};background:${s.color}"></span>`).join('')}</div>
+      <div class="keys">${STAGES.slice(0, 4).map(s => `<span><span class="dot" style="background:${s.color};width:8px;height:8px;margin-right:6px"></span>${s.name} ${Math.round(column(s.key).value / TOTALS.value * 100)}%</span>`).join('')}</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <span class="chip on">All deals</span><span class="chip">Late · 4</span><span class="chip">Closing this month</span>
+    <span class="chip" style="margin-left:auto;width:260px">${icon('filter', 15)}Filter cards<kbd>F</kbd></span>
+  </div>
+
+  <div class="live">${icon('stage', 16, '#0E7596')}<span><b>Picked up Warehouse scanners.</b> Proposal, position 2 of 4. Use arrow keys to move, Space to drop, Esc to cancel.</span></div>
+
+  <div class="board">
+    ${STAGES.map(s => { const c = column(s.key);
+      return `<section class="col ${s.open ? '' : 'closed'}">
+        <div class="colhead">
+          <span class="pill" style="background:${s.tint};color:${s.text}"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="ct">${c.count}</span></span>
+          <div class="figs"><span class="v">${usd(c.value)}</span><span class="e">${s.open ? `expected ${usd(c.expected)}` : 'Not in board totals'}</span></div>
+        </div>
+        <div class="add">${icon('plus', 14)}Add deal</div>
+        ${c.deals.map((d, i) => card(d, s, s.key === 'proposal' && i === 1 ? 'focus' : '')).join('')}
+      </section>`; }).join('')}
+  </div>`;
+</script>
+</body>
+</html>

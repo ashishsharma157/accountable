@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 3 · Dashboard</title>
+<link rel="stylesheet" href="option-3.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<script>
+const sideHtml = active => `<div class="brand">Accountable<span>.</span></div>` +
+  NAV.map(([k, l]) => `<a href="#" class="${k === active ? 'on' : ''}">${icon(k)}${l}</a>`).join('') +
+  `<div class="group">Shortcuts</div>
+   <div class="sc">Search<kbd>/</kbd></div><div class="sc">New deal<kbd>N D</kbd></div><div class="sc">Go to pipeline<kbd>G P</kbd></div><div class="sc">All shortcuts<kbd>?</kbd></div>`;
+document.getElementById('side').innerHTML = sideHtml('dashboard');
+
+// Revenue won (solid) with expected revenue from open deals by close month (dashed).
+function revenueChart(w = 820, h = 440) {
+  const pl = 52, pr = 16, pt = 18, pb = 30, n = 15;
+  const months = [...MONTHS, 'Jan', 'Feb', 'Mar'];
+  const byMonth = m => sum(openDeals.filter(d => (d.close < '2027-01-01' ? '2026-12' : d.close.slice(0, 7)) === m), d => d.expected);
+  const fc = [byMonth('2027-01'), byMonth('2027-02'), byMonth('2027-03')], fcDec = byMonth('2026-12');
+  const max = 350000, x = i => pl + i * (w - pl - pr) / (n - 1), y = v => pt + (h - pt - pb) * (1 - v / max);
+  const hist = REVENUE.map((v, i) => [x(i), y(v)]);
+  const fbar = (i, base, v) => `<rect x="${x(i) - 11}" y="${y(base + v)}" width="22" height="${y(base) - y(base + v)}" rx="5" fill="#118AB2" fill-opacity=".35" stroke="#0E7596" stroke-dasharray="4 3"/><text x="${x(i)}" y="${y(base + v) - 8}" text-anchor="middle" style="font:500 11px 'JetBrains Mono';fill:#0E7596">${usdShort(v)}</text>`;
+  const grid = [0, 100000, 200000, 300000].map(v => `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E1E8EA" stroke-dasharray="${v ? '3 4' : ''}"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" class="axis">${usdShort(v)}</text>`).join('');
+  const area = smoothPath(hist) + ` L${x(11)},${y(0)} L${x(0)},${y(0)} Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Revenue won by month and expected revenue for the next months">
+    <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".25"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient></defs>
+    <rect x="${x(11) - 6}" y="${pt}" width="${x(14) - x(11) + 12}" height="${h - pt - pb}" rx="10" fill="#F0F4F5"/>
+    <text x="${x(12.5)}" y="${pt + 16}" text-anchor="middle" style="font:600 11px 'Instrument Sans';fill:#4F6E79">Ahead</text>
+    ${grid}${months.map((m, i) => `<text x="${x(i)}" y="${h - 9}" text-anchor="middle" class="axis">${m}</text>`).join('')}
+    <path d="${area}" fill="url(#ga)"/>
+    <path d="${smoothPath(hist)}" fill="none" stroke="#037A5B" stroke-width="2.5"/>
+    ${fbar(11, REVENUE[11], fcDec)}${fc.map((v, i) => fbar(12 + i, 0, v)).join('')}
+    ${hist.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="#fff" stroke="#037A5B" stroke-width="2"/>`).join('')}
+    <g transform="translate(${x(9) - 64},${y(REVENUE[9]) - 60})"><rect width="128" height="48" rx="8" fill="#073B4C"/>
+      <text x="12" y="19" class="tip-l">Oct 2026 · ${WON[9]} won</text><text x="12" y="38" class="tip-v">${usd(REVENUE[9])}</text></g>
+  </svg>`;
+}
+
+// Won above the line, lost below.
+function closedChart(w = 470, h = 330) {
+  const pl = 34, pr = 4, mid = 190, unit = 30, step = (w - pl - pr) / 12, bw = step * .5;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Deals won and lost by month">
+    <line x1="${pl}" x2="${w - pr}" y1="${mid}" y2="${mid}" stroke="#073B4C" stroke-opacity=".25"/>
+    <text x="0" y="${mid - 12}" style="font:600 11px 'Instrument Sans';fill:#037A5B">Won</text><text x="0" y="${mid + 22}" style="font:600 11px 'Instrument Sans';fill:#C8264F">Lost</text>
+    ${MONTHS.map((m, i) => { const cx = pl + step * i + step / 2;
+      return `<rect x="${cx - bw / 2}" y="${mid - WON[i] * unit}" width="${bw}" height="${WON[i] * unit - 2}" rx="5" fill="#06D6A0"/>
+        ${LOST[i] ? `<rect x="${cx - bw / 2}" y="${mid + 2}" width="${bw}" height="${LOST[i] * unit - 2}" rx="5" fill="#EF476F"/>` : ''}
+        <text x="${cx}" y="${mid - WON[i] * unit - 6}" text-anchor="middle" style="font:500 11px 'JetBrains Mono';fill:#037A5B">${WON[i]}</text>${LOST[i] ? `<text x="${cx}" y="${mid + LOST[i] * unit + 14}" text-anchor="middle" style="font:500 11px 'JetBrains Mono';fill:#C8264F">${LOST[i]}</text>` : ''}
+        <text x="${cx}" y="${h - 6}" text-anchor="middle" class="axis">${m}</text>`; }).join('')}
+  </svg>`;
+}
+
+const maxF = FUNNEL[0].value;
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>/</kbd></div>
+    <span class="date">Tue 8 Dec 2026</span>
+    <button class="btn alt">${icon('note', 16)}Log activity</button>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New deal</button>
+  </div>
+
+  <div class="headline">
+    <h1><em>${usdShort(sum(REVENUE))}</em> won this year, with ${usdShort(TOTALS.expected)} expected from the open pipeline. <span class="r">Three follow-ups are overdue.</span></h1>
+    <p>Figures are in US dollars. Expected revenue is each open deal's value times its probability of close.</p>
+  </div>
+
+  <section class="panel figures">
+    <div class="fig"><div class="lab">Revenue won, December</div><div class="val">${usd(REVENUE[11])}<small>USD</small></div><div class="n">Month to date · Nov ${usdShort(REVENUE[10])}</div></div>
+    <div class="fig"><div class="lab">Deals won, December</div><div class="val">${WON[11]}</div><div class="n">Win rate this year <b>${WIN_RATE}%</b></div></div>
+    <div class="fig"><div class="lab">Open pipeline</div><div class="val">${usd(TOTALS.value)}<small>USD</small></div><div class="n">${TOTALS.count} open deals · <b class="r">4 late</b></div></div>
+    <div class="fig"><div class="lab">Expected revenue</div><div class="val">${usd(TOTALS.expected)}<small>USD</small></div><div class="n">From open deals</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel c8"><div class="ph"><h2>Revenue won</h2><span class="sub">Last 12 months, and expected ahead</span>
+      <span class="legend right"><span><i style="background:#037A5B"></i>Won</span><span><i class="sq" style="background:#A6D3E2"></i>Expected, by close month</span></span></div>
+      ${revenueChart()}</section>
+    <section class="panel c4"><div class="ph"><h2>Follow-ups</h2><span class="sub right">7 open</span></div>
+      <div class="list">${['overdue', 'today', 'upcoming'].map(g => `<div class="gh ${g === 'overdue' ? 'r' : ''}">${g === 'overdue' ? 'Overdue' : g === 'today' ? 'Today' : 'Coming up'}</div>` +
+        FOLLOWUPS.filter(f => f.group === g).map(f => `<div class="it"><span class="box"></span><div><div class="t">${f.text}</div><div class="w">${f.who}</div></div><div class="d ${g === 'overdue' ? 'r' : ''}">${g === 'overdue' ? f.rel.replace(' overdue', '') + ' late' : f.date}</div></div>`).join('')).join('')}</div></section>
+
+    <section class="panel c7"><div class="ph"><h2>Sales funnel</h2><span class="sub">Value that reached each stage</span></div>
+      <div class="steps">${FUNNEL.map(f => { const s = STAGE[f.stage];
+        return `<div class="step"><div class="blk" style="height:${f.value / maxF * 100}%;background:${f.stage === 'won' ? C.sea : f.stage === 'new' ? C.ceruleanText : s.color};${f.stage === 'new' ? 'color:#fff' : ''}">
+          <span class="v">${usdShort(f.value)}</span></div><div class="nm">${s.name}</div><div class="ct">${f.count} deals</div></div>`; }).join('')}</div>
+      <div class="conv">${FUNNEL.map((f, i) => `<span>${i ? `→ ${Math.round(f.value / FUNNEL[i - 1].value * 100)}% kept` : 'Start'}</span>`).join('')}</div></section>
+    <section class="panel c5"><div class="ph"><h2>Deals closed</h2><span class="sub">By month</span>
+      <span class="legend right"><span><i class="sq" style="background:#06D6A0"></i>Won ${sum(WON)}</span><span><i class="sq" style="background:#EF476F"></i>Lost ${sum(LOST)}</span></span></div>
+      ${closedChart()}</section>
+
+    <section class="panel c6"><div class="ph"><h2>Open pipeline</h2><span class="sub">By stage</span><span class="mono right">${usd(TOTALS.value)} USD</span></div>
+      <div style="display:flex;height:44px;gap:4px;margin-bottom:14px">${STAGES.slice(0, 4).map(s => { const c = column(s.key);
+        return `<div style="flex:${c.value};background:${s.color};border-radius:10px;padding:6px 10px;font:600 12px 'JetBrains Mono';color:${s.key === 'new' ? '#fff' : '#073B4C'};${s.key === 'new' ? 'background:' + C.ceruleanText : ''}">${Math.round(c.value / TOTALS.value * 100)}%</div>`; }).join('')}</div>
+      ${STAGES.slice(0, 4).map(s => { const c = column(s.key);
+        return `<div style="display:grid;grid-template-columns:16px 1fr auto auto;gap:14px;padding:7px 0;align-items:center"><span class="dot" style="background:${s.color}"></span>
+          <span><b style="font-weight:600">${s.name}</b> <span style="color:#4F6E79;font-size:12px">${c.count} deals</span></span>
+          <span class="mono">${usd(c.value)}</span><span class="mono" style="color:#4F6E79;font-size:12px;width:120px;text-align:right">exp. ${usd(c.expected)}</span></div>`; }).join('')}</section>
+    <section class="panel c6"><div class="ph"><h2>Recent activity</h2></div>
+      <div class="list">${RECENT.map(a => `<div class="it" style="grid-template-columns:28px 1fr auto">
+        <span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:${a.type === 'stage' ? STAGE[a.to].tint : '#F0F4F5'};color:${a.type === 'stage' ? STAGE[a.to].text : '#073B4C'}">${icon(a.type, 14)}</span>
+        <div><div class="t">${a.text}</div><div class="w">${a.who}</div></div><div class="d">${a.when}</div></div>`).join('')}</div></section>
+  </div>`;
+</script>
+</body>
+</html>

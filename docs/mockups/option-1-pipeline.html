@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 1 · Pipeline</title>
+<link rel="stylesheet" href="option-1.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<script>
+document.getElementById('side').innerHTML = `
+  <div class="brand"><div class="logo">A</div>Accountable</div>
+  <nav class="nav">${NAV.map(([k, l]) => `<a href="#" class="${k === 'pipeline' ? 'on' : ''}">${icon(k)}${l}</a>`).join('')}</nav>
+  <div class="foot">Press <kbd>?</kbd> for shortcuts</div>`;
+
+const card = (d, extra = '') => `
+  <div class="card ${d.late ? 'late' : ''} ${extra}">
+    <div class="nm">${d.name}</div>
+    <div class="org">${d.org}</div>
+    <div class="row"><span class="val">${usd(d.value)}</span><span class="pr">${d.prob}%</span><span class="av" title="${d.contact}">${d.initials}</span></div>
+    <div class="dt">${icon('cal', 13)}${fmtDateShort(d.close)}${d.late ? `<span class="badge" style="background:${C.raspberryTint};color:${C.raspberryText};margin-left:auto">Late</span>` : ''}</div>
+  </div>`;
+
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <h1>Pipeline</h1>
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>/</kbd></div>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New</button>
+  </div>
+  <div class="toolbar">
+    <div class="totals">
+      <div class="tot"><div class="lab">Open deals</div><div class="val">${TOTALS.count}</div></div>
+      <div class="tot"><div class="lab">Open value (USD)</div><div class="val">${usd(TOTALS.value)}</div></div>
+      <div class="tot"><div class="lab">Expected revenue (USD)</div><div class="val">${usd(TOTALS.expected)}</div></div>
+    </div>
+    <div class="search" style="margin-left:auto">${icon('filter', 16)}Filter cards<kbd>F</kbd></div>
+  </div>
+  <div class="board">
+    ${STAGES.map(s => { const c = column(s.key);
+      const cards = c.deals.map((d, i) => card(d, s.key === 'proposal' && i === 1 ? 'drag' : '')).join('');
+      return `<section class="col ${s.open ? '' : 'closed'}">
+        <div class="colhead">
+          <div class="n"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="ct">${c.count}</span></div>
+          <div class="f"><span>Value <b>${usdShort(c.value)}</b></span><span>Exp. <b>${s.open ? usdShort(c.expected) : s.key === 'won' ? usdShort(c.value) : '$0'}</b></span></div>
+          ${s.open ? `<div class="share"><span style="width:${c.value / TOTALS.value * 100}%;background:${s.color}"></span></div>` : '<div style="font-size:11px;color:#4F6E79;margin-top:6px">Not in board totals</div>'}
+        </div>
+        <div class="add">${icon('plus', 14)}Add deal</div>
+        ${cards}
+        ${s.key === 'proposal' ? '<div class="placeholder"></div>' : ''}
+      </section>`; }).join('')}
+  </div>`;
+</script>
+</body>
+</html>

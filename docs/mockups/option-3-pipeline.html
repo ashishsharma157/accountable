@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 3 · Pipeline</title>
+<link rel="stylesheet" href="option-3.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<script>
+document.getElementById('side').innerHTML = `<div class="brand">Accountable<span>.</span></div>` +
+  NAV.map(([k, l]) => `<a href="#" class="${k === 'pipeline' ? 'on' : ''}">${icon(k)}${l}</a>`).join('') +
+  `<div class="group">On the board</div>
+   <div class="sc">Pick up card<kbd>Space</kbd></div><div class="sc">Move<kbd>← → ↑ ↓</kbd></div><div class="sc">Drop<kbd>Space</kbd></div><div class="sc">Cancel<kbd>Esc</kbd></div>`;
+
+const maxVal = Math.max(...DEALS.map(d => d.value));
+const card = (d, s, extra = '') => `
+  <div class="card ${d.late ? 'late' : ''} ${extra}">
+    <div class="nm">${d.name}</div>
+    <div class="r2">${d.org} · ${d.contact}</div>
+    <div class="r1" style="margin-top:6px"><span class="mono" style="font-weight:500">${usd(d.value)}</span><span class="mono" style="font-size:12px;color:#4F6E79">${d.prob}%</span>
+      ${d.late ? `<span class="badge" style="margin-left:auto;background:${C.raspberryTint};color:${C.raspberryText}">Late · ${fmtDateShort(d.close)}</span>` : `<span class="dt mono" style="margin-left:auto;font-size:12px;color:#4F6E79;white-space:nowrap">${fmtDateShort(d.close)}</span>`}</div>
+    <div class="wbar"><span style="width:${d.value / maxVal * 100}%;background:${s.key === 'won' ? C.seaText : s.color}"></span></div>
+  </div>`;
+
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>/</kbd></div>
+    <span class="date">Tue 8 Dec 2026</span>
+    <button class="btn alt">${icon('filter', 16)}Filter cards</button>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New deal</button>
+  </div>
+
+  <div class="headline">
+    <h1>${TOTALS.count} open deals worth <em>${usd(TOTALS.value)}</em>, expected to bring in ${usd(TOTALS.expected)}.</h1>
+    <p>Won and Lost don't count towards these totals. <span style="color:#C8264F;font-weight:600">4 deals are past their close date.</span></p>
+  </div>
+
+  <div class="board">
+    ${STAGES.map(s => { const c = column(s.key);
+      return `<section class="col ${s.open ? '' : 'closed'}">
+        <div class="colhead">
+          <div class="n"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="ct">${c.count} · ${s.prob}%</span></div>
+          <div class="v">${usd(c.value)}</div>
+          <div class="e">${s.open ? `expected ${usd(c.expected)}` : s.key === 'won' ? 'closed, won' : 'closed, lost'}</div>
+          ${s.open ? `<div class="meter"><span style="width:${c.value / TOTALS.value * 100}%;background:${s.color}"></span></div>` : ''}
+        </div>
+        <div class="add">${icon('plus', 14)}Add deal</div>
+        ${c.deals.map((d, i) => s.key === 'negotiation' && i === 1 ? '<div class="drop">Drop here · position 2</div>' + card(d, s) : s.key === 'proposal' && i === 1 ? card(d, s, 'lift') : card(d, s)).join('')}
+      </section>`; }).join('')}
+  </div>`;
+</script>
+</body>
+</html>

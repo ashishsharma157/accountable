@@ -1,0 +1,89 @@
+/* Option 1: Clean panels. White sidebar, tiles and panels on the light page. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap');
+* { box-sizing: border-box; margin: 0; }
+body { font: 14px/1.45 'Instrument Sans', system-ui, sans-serif; color: #073B4C; background: #F0F4F5; }
+.mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; gap: 20px; padding: 20px; }
+.side { background: #fff; border-radius: 14px; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; padding: 0 10px 22px; letter-spacing: -.01em; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: #06D6A0; display: grid; place-items: center; font-weight: 700; color: #073B4C; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #073B4C; text-decoration: none; font-weight: 500; }
+.nav a.on { background: #06D6A0; font-weight: 600; }
+.nav a:not(.on) { color: #4F6E79; }
+.side .foot { margin-top: auto; padding: 12px; font-size: 12px; color: #4F6E79; }
+.main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.top { display: flex; align-items: center; gap: 16px; }
+.top h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-right: auto; }
+.search { display: flex; align-items: center; gap: 10px; width: 340px; height: 40px; padding: 0 12px; border-radius: 10px; background: #fff; color: #4F6E79;
+  box-shadow: 0 1px 2px rgba(7,59,76,.06); }
+.search kbd, kbd { margin-left: auto; font: 500 11px 'JetBrains Mono', monospace; background: #F0F4F5; border-radius: 5px; padding: 2px 6px; color: #4F6E79; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 0; font: 600 14px 'Instrument Sans'; color: #073B4C; background: #06D6A0; }
+.btn.ghost { background: #fff; box-shadow: 0 1px 2px rgba(7,59,76,.06); }
+.greet { font: italic 22px 'Instrument Serif', serif; color: #073B4C; margin-top: -8px; }
+.greet b { font-style: normal; font-family: 'Instrument Sans'; font-weight: 600; font-size: 16px; color: #C8264F; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.panel { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05); min-width: 0; }
+.panel h2 { font-size: 16px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.panel h2 .sub { font-weight: 400; font-size: 13px; color: #4F6E79; }
+.panel h2 .right { margin-left: auto; font: 500 13px 'JetBrains Mono'; color: #073B4C; }
+.c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; }
+.kpi .lab { font-size: 12px; font-weight: 600; color: #4F6E79; letter-spacing: .02em; }
+.kpi .val { font: 500 30px 'JetBrains Mono', monospace; letter-spacing: -.03em; margin: 6px 0 4px; }
+.kpi .val small { font: 600 12px 'Instrument Sans'; color: #4F6E79; letter-spacing: .04em; margin-left: 6px; }
+.kpi .delta { font-size: 13px; color: #4F6E79; }
+.delta .up { color: #037A5B; font-weight: 600; } .delta .down { color: #C8264F; font-weight: 600; }
+.kpi .spark { margin-top: 10px; }
+.axis { font: 11px 'JetBrains Mono'; fill: #4F6E79; }
+.tip-l { font: 11px 'Instrument Sans'; fill: #CDD8DB; } .tip-v { font: 600 14px 'JetBrains Mono'; fill: #fff; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: #4F6E79; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.funnel .row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 12px; margin-bottom: 10px; }
+.funnel .name { font-weight: 600; font-size: 13px; }
+.funnel .bar { height: 34px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; font: 500 12px 'JetBrains Mono'; color: #073B4C; }
+.funnel .conv { font-size: 11px; color: #4F6E79; font-family: 'JetBrains Mono'; grid-column: 2; margin-top: -6px; }
+.stack { display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 3px; margin: 6px 0 18px; }
+.stagerow { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; }
+.stagerow + .stagerow { border-top: 1px solid #E1E8EA; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.stagerow .v { font: 500 13px 'JetBrains Mono'; text-align: right; } .stagerow .e { font: 12px 'JetBrains Mono'; color: #4F6E79; text-align: right; width: 110px; }
+.fu-group { font-size: 12px; font-weight: 600; color: #4F6E79; margin: 12px 0 4px; display: flex; gap: 8px; align-items: center; }
+.fu { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; }
+.box { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #9FB3BA; }
+.fu .t { font-weight: 500; } .fu .w { font-size: 12px; color: #0E7596; }
+.fu .d { font: 12px 'JetBrains Mono'; color: #4F6E79; text-align: right; } .fu .d.late { color: #C8264F; font-weight: 600; }
+.act { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; padding: 9px 0; align-items: start; }
+.act + .act { border-top: 1px solid #E1E8EA; }
+.aic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: #F0F4F5; color: #073B4C; }
+.act .t { font-weight: 500; } .act .w { font-size: 12px; color: #0E7596; } .act .when { font: 12px 'JetBrains Mono'; color: #4F6E79; white-space: nowrap; }
+
+/* pipeline */
+.totals { display: flex; gap: 12px; }
+.tot { background: #fff; border-radius: 12px; padding: 10px 16px; box-shadow: 0 1px 2px rgba(7,59,76,.06); }
+.tot .lab { font-size: 12px; color: #4F6E79; font-weight: 600; } .tot .val { font: 500 18px 'JetBrains Mono'; }
+.toolbar { display: flex; gap: 12px; align-items: center; }
+.toolbar .search { width: 280px; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.col { background: #E3EBED; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.col.closed { background: #EAF0F1; }
+.colhead { padding: 4px 4px 2px; }
+.colhead .n { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.colhead .n .ct { margin-left: auto; font: 500 12px 'JetBrains Mono'; background: #fff; border-radius: 999px; padding: 1px 8px; }
+.colhead .f { display: flex; justify-content: space-between; font: 12px 'JetBrains Mono'; color: #4F6E79; margin-top: 6px; }
+.colhead .f b { color: #073B4C; font-weight: 500; }
+.share { height: 4px; border-radius: 2px; background: rgba(7,59,76,.08); margin-top: 8px; overflow: hidden; }
+.share span { display: block; height: 100%; border-radius: 2px; }
+.add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 10px; color: #4F6E79; font-weight: 500; font-size: 13px; border: 1.5px dashed #B5C5CA; }
+.card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(7,59,76,.08); display: flex; flex-direction: column; gap: 6px; }
+.card.late { box-shadow: 0 0 0 2px #EF476F, 0 1px 2px rgba(7,59,76,.08); }
+.card.drag { transform: rotate(2deg); box-shadow: 0 12px 28px rgba(7,59,76,.18), 0 0 0 2px #118AB2; }
+.card .nm { font-weight: 600; line-height: 1.3; }
+.card .org { font-size: 12px; color: #4F6E79; }
+.card .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.card .val { font: 500 14px 'JetBrains Mono'; }
+.card .pr { font: 12px 'JetBrains Mono'; color: #4F6E79; }
+.card .av { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: #F0F4F5; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+.card .dt { font: 12px 'JetBrains Mono'; color: #4F6E79; display: flex; align-items: center; gap: 6px; }
+.card.late .dt { color: #C8264F; font-weight: 600; }
+.placeholder { height: 74px; border-radius: 12px; border: 2px dashed #118AB2; background: rgba(17,138,178,.06); }

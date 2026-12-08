@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 1 · Dashboard</title>
+<link rel="stylesheet" href="option-1.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<script>
+const side = (active) => `
+  <div class="brand"><div class="logo">A</div>Accountable</div>
+  <nav class="nav">${NAV.map(([k, l]) => `<a href="#" class="${k === active ? 'on' : ''}">${icon(k)}${l}</a>`).join('')}</nav>
+  <div class="foot">Press <kbd>?</kbd> for shortcuts</div>`;
+document.getElementById('side').innerHTML = side('dashboard');
+
+const spark = (vals, color) => {
+  const w = 200, h = 36, max = Math.max(...vals);
+  const pts = vals.map((v, i) => [i * w / (vals.length - 1), h - 4 - (h - 8) * v / max]);
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" aria-hidden="true"><path d="${smoothPath(pts)}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+};
+const typeIcon = t => t === 'stage' ? 'stage' : t;
+const maxF = FUNNEL[0].value;
+
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <h1>Dashboard</h1>
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>/</kbd></div>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New</button>
+  </div>
+  <p class="greet">Tuesday 8 December. <b>3 follow-ups overdue</b> and 2 due today.</p>
+
+  <div class="grid">
+    <div class="panel kpi c3"><div class="lab">Revenue won, December</div>
+      <div class="val">${usd(REVENUE[11])}<small>USD</small></div>
+      <div class="delta">Month to date · November <span class="mono">${usd(REVENUE[10])}</span></div>
+      <div class="spark">${spark(REVENUE, C.seaText)}</div></div>
+    <div class="panel kpi c3"><div class="lab">Deals won, December</div>
+      <div class="val">${WON[11]}</div>
+      <div class="delta">November <span class="mono">${WON[10]}</span> · win rate <span class="up">${WIN_RATE}%</span></div>
+      <div class="spark">${spark(WON, C.marigoldText)}</div></div>
+    <div class="panel kpi c3"><div class="lab">Open pipeline</div>
+      <div class="val">${usdShort(TOTALS.value)}<small>USD</small></div>
+      <div class="delta"><span class="mono">${TOTALS.count}</span> open deals · <span class="down">4 late</span></div>
+      <div class="stack" style="margin:16px 0 4px;height:10px">${STAGES.slice(0, 4).map(s => `<span style="flex:${column(s.key).value};background:${s.color}"></span>`).join('')}</div></div>
+    <div class="panel kpi c3"><div class="lab">Expected revenue</div>
+      <div class="val">${usdShort(TOTALS.expected)}<small>USD</small></div>
+      <div class="delta">Value × probability of close</div>
+      <div class="spark">${spark([310, 335, 322, 360, 372, 391, 384, 410, 402, 431, 446, TOTALS.expected / 1000], C.ceruleanText)}</div></div>
+
+    <div class="panel c8"><h2>Revenue won <span class="sub">Last 12 months</span><span class="right">${usd(sum(REVENUE))} USD</span></h2>
+      ${lineChart(REVENUE, { w: 760, h: 270 })}</div>
+    <div class="panel c4 funnel"><h2>Sales funnel <span class="sub">Value reaching each stage</span></h2>
+      ${FUNNEL.map((f, i) => { const s = STAGE[f.stage];
+        return `<div class="row"><div class="name">${s.name}<div class="mono" style="font-size:11px;color:#4F6E79;font-weight:400">${f.count} deals</div></div>
+          <div class="bar" style="width:${Math.max(28, f.value / maxF * 100)}%;background:${f.stage === 'won' ? C.sea : f.stage === 'new' ? C.ceruleanText : s.color};${f.stage === 'new' ? 'color:#fff' : ''}">${usdShort(f.value)}</div></div>
+          ${i < FUNNEL.length - 1 ? '' : ''}`; }).join('')}
+      <div class="legend" style="margin-top:8px">${FUNNEL.slice(1).map((f, i) => `<span class="mono">${STAGE[f.stage].name.slice(0, 4)}. ${Math.round(f.value / FUNNEL[i].value * 100)}%</span>`).join('')}</div>
+    </div>
+
+    <div class="panel c7"><h2>Deals closed <span class="sub">Won and lost by month</span>
+      <span class="legend" style="margin-left:auto"><span><i style="background:#06D6A0"></i>Won ${sum(WON)}</span><span><i style="background:#EF476F"></i>Lost ${sum(LOST)}</span></span></h2>
+      ${barChart({ w: 640, h: 220 })}</div>
+    <div class="panel c5"><h2>Open pipeline by stage <span class="right">${usd(TOTALS.value)}</span></h2>
+      <div class="stack">${STAGES.slice(0, 4).map(s => `<span style="flex:${column(s.key).value};background:${s.color}"></span>`).join('')}</div>
+      ${STAGES.slice(0, 4).map(s => { const c = column(s.key);
+        return `<div class="stagerow"><span class="dot" style="background:${s.color}"></span><span><b style="font-weight:600">${s.name}</b> <span style="color:#4F6E79;font-size:12px">· ${c.count} deals · ${s.prob}%</span></span>
+          <span class="v">${usd(c.value)}</span><span class="e">exp. ${usd(c.expected)}</span></div>`; }).join('')}
+    </div>
+
+    <div class="panel c6"><h2>Follow-ups <span class="sub">Not yet done</span></h2>
+      ${['overdue', 'today', 'upcoming'].map(g => `
+        <div class="fu-group">${g === 'overdue' ? `<span class="badge" style="background:${C.raspberryTint};color:${C.raspberryText}">Overdue · ${FOLLOWUPS.filter(f => f.group === g).length}</span>` : g === 'today' ? 'Today' : 'Next 14 days'}</div>
+        ${FOLLOWUPS.filter(f => f.group === g).map(f => `<div class="fu"><span class="box"></span><div><div class="t">${f.text}</div><div class="w">${f.who}</div></div>
+          <div class="d ${g === 'overdue' ? 'late' : ''}">${f.rel}<br><span style="font-weight:400;color:#4F6E79">${f.date}</span></div></div>`).join('')}`).join('')}
+    </div>
+    <div class="panel c6"><h2>Recent activity</h2>
+      ${RECENT.map(a => `<div class="act"><div class="aic" style="${a.type === 'stage' ? `background:${STAGE[a.to].tint};color:${STAGE[a.to].text}` : ''}">${icon(typeIcon(a.type), 16)}</div>
+        <div><div class="t">${a.type === 'stage' ? `Moved from <span class="badge" style="background:${STAGE[a.from].tint};color:${STAGE[a.from].text}">${STAGE[a.from].name}</span> to <span class="badge" style="background:${STAGE[a.to].tint};color:${STAGE[a.to].text}">${STAGE[a.to].name}</span>` : a.text}</div><div class="w">${a.who}</div></div>
+        <div class="when">${a.when}</div></div>`).join('')}
+    </div>
+  </div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable · Option 2 · Dashboard</title>
+<link rel="stylesheet" href="option-2.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+document.getElementById('rail').innerHTML = `<div class="logo">A</div>` +
+  NAV.map(([k, l]) => `<a href="#" class="${k === 'dashboard' ? 'on' : ''}" aria-label="${l}" title="${l}">${icon(k, 22)}</a>`).join('') + `<div class="me">SK</div>`;
+
+// Tapered funnel: one band per stage, each narrowing to the next stage's value.
+function funnel(w = 1100, h = 190) {
+  const max = FUNNEL[0].value, seg = w / FUNNEL.length, mid = h / 2;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Sales funnel, value reaching each stage">` +
+    FUNNEL.map((f, i) => {
+      const a = f.value / max * h / 2, b = (FUNNEL[i + 1] ?? f).value / max * h / 2, x = i * seg, x2 = x + seg - 4;
+      const col = f.stage === 'won' ? C.seaText : STAGE[f.stage].color;
+      return `<path d="M${x},${mid - a} C${x + seg * .55},${mid - a} ${x2 - seg * .45},${mid - b} ${x2},${mid - b} L${x2},${mid + b} C${x2 - seg * .45},${mid + b} ${x + seg * .55},${mid + a} ${x},${mid + a} Z" fill="${col}"/>`;
+    }).join('') + `</svg>`;
+}
+const ring = (p, color, size = 34) => { const r = 13, c = 2 * Math.PI * r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 34 34" aria-label="${p}% probability"><circle cx="17" cy="17" r="${r}" fill="none" stroke="#E1E8EA" stroke-width="4"/>
+    <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 17 17)"/>
+    <text x="17" y="21" text-anchor="middle" style="font:600 9px 'JetBrains Mono';fill:#073B4C">${p}</text></svg>`; };
+
+const overdue = FOLLOWUPS.filter(f => f.group === 'overdue');
+document.getElementById('main').innerHTML = `
+  <div class="top">
+    <div><div class="crumb">Accountable</div><h1>Dashboard</h1></div>
+    <div class="search">${icon('search', 16)}Search organizations, contacts, deals<kbd>⌘K</kbd></div>
+    <button class="btn">${icon('plus', 16, '#073B4C', 2.2)}New</button>
+  </div>
+
+  <section class="hero">
+    <div>
+      <p class="hello">Good morning. You have <em>${overdue.length} overdue follow-ups</em> and ${usdShort(column('negotiation').value)} in negotiation.</p>
+      <div class="kpis">
+        <div><div class="lab">Revenue won, Dec</div><div class="val">${usd(REVENUE[11])}<small>USD</small></div><div class="note">Month to date</div></div>
+        <div><div class="lab">Deals won, Dec</div><div class="val">${WON[11]}</div><div class="note">Win rate <span class="up">${WIN_RATE}%</span> this year</div></div>
+        <div><div class="lab">Open pipeline</div><div class="val">${usdShort(TOTALS.value)}<small>USD</small></div><div class="note">${TOTALS.count} deals · <span class="down">4 late</span></div></div>
+        <div><div class="lab">Expected revenue</div><div class="val">${usdShort(TOTALS.expected)}<small>USD</small></div><div class="note">Value × probability</div></div>
+      </div>
+    </div>
+    <div class="chartbox">
+      <h2>Revenue won <span class="sub">Last 12 months</span><span class="right">${usd(sum(REVENUE))} USD</span></h2>
+      ${lineChart(REVENUE, { w: 820, h: 270, stroke: C.sea, fill: C.sea, grid: 'rgba(205,216,219,.16)', dot: C.ink, tipBg: '#fff' })}
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="panel c12"><h2>Sales funnel <span class="sub">Value that reached each stage, last 12 months</span>
+      <span class="legend" style="margin-left:auto">Overall conversion <b class="mono" style="color:#073B4C">${Math.round(FUNNEL[4].value / FUNNEL[0].value * 100)}%</b></span></h2>
+      ${funnel()}
+      <div class="flabels">${FUNNEL.map((f, i) => `<div><div class="n"><span class="dot" style="background:${f.stage === 'won' ? C.seaText : STAGE[f.stage].color}"></span>${STAGE[f.stage].name}</div>
+        <div class="v">${usd(f.value)}</div><div class="c">${f.count} deals${i ? ` · ${Math.round(f.value / FUNNEL[i - 1].value * 100)}% of ${STAGE[FUNNEL[i - 1].stage].name}` : ''}</div></div>`).join('')}</div>
+    </div>
+
+    <div class="panel c7"><h2>Deals closed <span class="sub">By month</span>
+      <span class="legend" style="margin-left:auto"><span><i style="background:#06D6A0"></i>Won ${sum(WON)}</span><span><i style="background:#EF476F"></i>Lost ${sum(LOST)}</span></span></h2>
+      ${barChart({ w: 680, h: 230 })}</div>
+    <div class="panel c5"><h2>Open pipeline by stage</h2>
+      ${STAGES.slice(0, 4).map(s => { const c = column(s.key);
+        return `<div style="display:grid;grid-template-columns:110px 1fr 90px;gap:12px;align-items:center;margin-bottom:16px">
+          <div style="font-weight:600;display:flex;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span>${s.name}</div>
+          <div style="height:26px;background:#F0F4F5;border-radius:8px;position:relative;overflow:hidden">
+            <div style="position:absolute;inset:0 auto 0 0;width:${c.value / 240000 * 100}%;background:${s.tint};border-radius:8px"></div>
+            <div style="position:absolute;inset:0 auto 0 0;width:${c.expected / 240000 * 100}%;background:${s.color};border-radius:8px"></div></div>
+          <div class="mono" style="text-align:right;font-size:13px">${usdShort(c.value)}<div style="font-size:11px;color:#4F6E79">exp. ${usdShort(c.expected)}</div></div></div>`; }).join('')}
+      <div class="legend">Pale bar: value · solid bar: expected revenue · total ${usd(TOTALS.value)} USD</div>
+    </div>
+
+    <div class="panel c7"><h2>Follow-ups</h2>
+      <div class="tabs"><span class="on">All 7</span><span style="color:#C8264F">Overdue 3</span><span>Today 2</span><span>Upcoming 2</span></div>
+      ${FOLLOWUPS.map(f => `<div class="task"><span class="box"></span><div><div class="t">${f.text}</div><div class="w">${f.who}</div></div>
+        ${f.group === 'overdue' ? `<span class="badge" style="background:${C.raspberryTint};color:${C.raspberryText}">${f.rel}</span>`
+          : f.group === 'today' ? `<span class="badge" style="background:${C.marigoldTint};color:${C.marigoldText}">Today</span>`
+          : `<span class="badge" style="background:#F0F4F5;color:#4F6E79">${f.date}</span>`}</div>`).join('')}
+    </div>
+    <div class="panel c5"><h2>Recent activity</h2>
+      <div class="tl">${RECENT.map(a => `<div class="ev" style="--c:${a.type === 'stage' ? STAGE[a.to].color : '#CDD8DB'}">
+        <div class="h">${a.type === 'stage' ? '' : icon(a.type, 14)}${a.type === 'stage' ? `${STAGE[a.from].name} → <span style="color:${STAGE[a.to].text}">${STAGE[a.to].name}</span>` : a.text}<span class="when">${a.when}</span></div>
+        <div class="w">${a.who}</div></div>`).join('')}</div>
+    </div>
+  </div>`;
+</script>
+</body>
+</html>

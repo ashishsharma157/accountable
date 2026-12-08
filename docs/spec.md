@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design that can be built and tested. Where the intent leaves a choice open, the choice made here is listed under [Decisions](#14-decisions-made-in-this-spec). The stack is the one in `docs/TECH_STACK.md`; the look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance.
+This spec turns `docs/intent.md` into requirements and a design that can be built and tested. The visual design is **mockup option 2, "Midnight hero"** (`docs/mockups/option-2-dashboard.html` and `option-2-pipeline.html`, with screenshots), chosen by the user on 2026-12-08; §9 and §10 describe it. Where the intent leaves a choice open, the choice made here is listed under [Decisions](#14-decisions-made-in-this-spec). The stack is the one in `docs/TECH_STACK.md`; the look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance.
 
 Contents
 
@@ -82,8 +82,8 @@ IDs are used by the tests and by §15.
 
 ### 3.1 App shell
 
-- **R-SHELL-1** A left sidebar lists the five sections, Dashboard first, with the current one marked. The app opens on the Dashboard.
-- **R-SHELL-2** A header holds the page title, the global search box and a "New" button with a menu (organization, contact, deal, activity).
+- **R-SHELL-1** A Midnight icon rail on the left holds the logo and the five sections, Dashboard first, with the current one marked. Each icon has an accessible name and shows its label in a tooltip on hover and focus. The app opens on the Dashboard.
+- **R-SHELL-2** A header holds the page title (with "Accountable" above it as a small label), the global search box in the middle, and a Sea Green "New" button with a menu (organization, contact, deal, activity); on the pipeline it reads "New deal".
 - **R-SHELL-3** Global search (R-SEARCH) opens from the header box or the `/` or `Ctrl/⌘+K` shortcut.
 - **R-SHELL-4** Toasts confirm saves and deletes ("Deal saved", "Organization deleted") and report errors in plain words.
 - **R-SHELL-5** A `?` shortcut opens a panel listing every keyboard shortcut.
@@ -127,13 +127,13 @@ IDs are used by the tests and by §15.
 ### 3.7 Pipeline
 
 - **R-PIPE-1** A board with six columns in stage order, Won and Lost included. Each column header shows the stage name, the number of deals, the column's total value and its expected revenue.
-- **R-PIPE-2** Above the board, the board's totals: open deals, total open value, total open expected revenue (BR-6). Won and Lost columns show their own totals but don't count towards the board's.
-- **R-PIPE-3** A card shows the deal name, organization, value, probability, close date and the main contact's initials. A late card has a Raspberry "Late" badge and a Raspberry outline ring (a full ring, not one edge).
+- **R-PIPE-2** Above the board, a Midnight strip shows the board's totals: open deals, total open value, total open expected revenue (BR-6), and a bar of open value split by stage with each stage's share. Won and Lost columns show their own totals, marked "Not in board totals", and don't count towards the board's.
+- **R-PIPE-3** A card shows the deal name, organization, a probability ring (the percentage inside a ring in the stage colour), the main contact's initials, the value and the close date. A late card swaps the close date for a Raspberry "Late · 28 Nov" badge and has a Raspberry outline ring (a full ring, not one edge).
 - **R-PIPE-4** Drag a card to another column to change its stage, or within its column to change its place. It can be dropped at any position, and stays there after a refresh (BR-8). Dropping on Won or Lost closes the deal (BR-3, BR-4).
 - **R-PIPE-5** The board updates as soon as a card is dropped (optimistic update): card position, column totals and board totals. If the server rejects the move, the card goes back and a toast explains.
-- **R-PIPE-6** Keyboard alternative: focus a card, press `Space` to pick it up, arrow keys to move it between and within columns, `Space` to drop, `Esc` to cancel. A live region announces "Picked up Acme renewal. Proposal, position 2 of 7", and so on. Each card also has a "Move to…" menu (stage and position) for users who prefer menus.
+- **R-PIPE-6** Keyboard alternative: focus a card, press `Space` to pick it up, arrow keys to move it between and within columns, `Space` to drop, `Esc` to cancel. While a card is picked up, a message bar above the board, which is also a live region, says "Picked up Acme renewal. Proposal, position 2 of 7. Use arrow keys to move, Space to drop, Esc to cancel." The picked-up card has a Cerulean focus ring and lifts. Each card also has a "Move to…" menu (stage and position) for users who prefer menus.
 - **R-PIPE-7** Each column has an "Add deal" button at its top that opens the deal form with that stage set; the new deal appears at the top of the column.
-- **R-PIPE-8** A filter box above the board narrows the cards by deal, organization or contact name; totals then describe the cards shown, with a note "Filtered".
+- **R-PIPE-8** Above the board, quick filters (All deals, Late with its count, Closing this month) and a filter box that narrows the cards by deal, organization or contact name. When a filter is on, totals describe the cards shown, with a note "Filtered".
 - **R-PIPE-9** Clicking a card opens the deal's page.
 - **R-PIPE-10** Columns with more than 50 cards show the first 50 and a "Show 30 more" button. Totals always cover every deal in the column.
 
@@ -149,17 +149,17 @@ IDs are used by the tests and by §15.
 
 All figures come from one API call (`GET /api/dashboard`) and are computed from the data at the time of the call, so they match the tables (success criterion 6). The dashboard refetches when the user returns to it.
 
-- **R-DASH-1 KPI tiles** (top row, four tiles):
+- **R-DASH-1 Headline panel**: a Midnight panel across the top. On the left, a serif line of facts ("Good morning. You have 3 overdue follow-ups and $239k in negotiation.") and four figures in a 2 × 2 grid:
   1. Revenue won this month, with the change from last month.
   2. Deals won this month (count), with last month's count.
   3. Open pipeline value, with the number of open deals.
   4. Expected revenue (BR-6) of open deals.
-- **R-DASH-2 Revenue won, line chart**: revenue won by month for the last 12 months (by close date of Won deals), with the 12-month total in the corner. Hover or focus shows the month, revenue and deal count.
+- **R-DASH-2 Revenue won, line chart**: on the right of the headline panel, revenue won by month for the last 12 months (by close date of Won deals), as a Sea Green line on Midnight, with the 12-month total in the corner. Hover or focus shows the month, revenue and deal count.
 - **R-DASH-3 Deals closed, bar chart**: deals won and lost by month for the last 12 months, as paired bars (Sea Green won, Raspberry lost), with a win rate for the period.
-- **R-DASH-4 Pipeline funnel**: one horizontal band per open stage plus Won, each as wide as the value that reached that stage (BR-13), in the stage colours, with the value, the deal count and the conversion from the stage before.
-- **R-DASH-5 Pipeline by stage**: a stacked bar of open value across the four open stages, with value and expected revenue for each. Clicking a stage opens the pipeline.
-- **R-DASH-6 Follow-ups**: open follow-ups, grouped Overdue (Raspberry), Today, and Upcoming (next 14 days), oldest first within each group, up to 10 per group with "Show all". Each shows the description, linked contact or deal, date, and a "Done" checkbox.
-- **R-DASH-7 Recent activity**: the 15 latest activities of any type, including stage changes and activities whose contact or deal was deleted, with links to the linked records.
+- **R-DASH-4 Pipeline funnel**: a full-width panel with a flowing funnel: one segment per open stage plus Won, each as tall as the value that reached that stage (BR-13) and curving down to the next, in the stage colours. Under each segment: the value, the deal count and the share of the stage before. The overall conversion (Won ÷ New) sits in the panel's corner.
+- **R-DASH-5 Pipeline by stage**: one row per open stage, with a pale bar for its open value and a solid bar in the stage colour for its expected revenue, on the same scale, and both figures on the right. Clicking a stage opens the pipeline.
+- **R-DASH-6 Follow-ups**: open follow-ups, with tabs All, Overdue (Raspberry text), Today and Upcoming (next 14 days), each with its count; All lists overdue first, then today, then upcoming, oldest first within each, up to 10 with "Show all". Each row shows a "Done" checkbox, the description, the linked contact or deal, and a badge: Raspberry "6 days overdue", Marigold "Today", or the date in grey.
+- **R-DASH-7 Recent activity**: the 15 latest activities of any type, including stage changes and activities whose contact or deal was deleted, with links to the linked records, as a vertical timeline. Stage changes show as "Proposal → Negotiation" with a dot in the new stage's colour; other activities show their type icon and a grey dot.
 - Each chart has a text alternative: a visually hidden table of its figures, and an accessible name ("Revenue won by month, last 12 months").
 
 ### 3.10 Global search
@@ -192,7 +192,7 @@ Single-key shortcuts don't fire while typing in a field. Every action is also re
 - **NFR-2 Upgrades.** Schema changes ship as Alembic migrations that run when the backend starts, so a newer version opens an older database and keeps its data. The database file lives outside the code (`data/accountable.db`) and is git-ignored.
 - **NFR-3 Offline.** After installation, nothing needs the internet: fonts are bundled with `@fontsource` packages, and there are no CDNs or external calls.
 - **NFR-4 Performance.** With 5,000 contacts, 2,000 deals, 1,000 organizations and 20,000 activities: every screen shows its data within 1 s of navigation, and every search and table query answers in under 300 ms at the API. Lists are paginated and sorted on the server, with indexes on the columns used.
-- **NFR-5 Browsers.** Current desktop Chrome, Edge, Firefox and Safari, at widths from 1280 px. Below that it still works, with the sidebar collapsed to icons.
+- **NFR-5 Browsers.** Current desktop Chrome, Edge, Firefox and Safari, at widths from 1280 px. Below that it still works: the headline panel stacks, and the pipeline board scrolls sideways.
 - **NFR-6 Accessibility.** WCAG 2.2 AA: text contrast 4.5:1 (3:1 for large text and UI parts), keyboard access to everything, visible focus, labelled controls, dialogs that trap and return focus, and status changes announced in a live region.
 - **NFR-7 Cross-platform commands.** `npm run dev`, `npm test` and `npm run seed` work the same on Mac, Linux and Windows (no shell-specific syntax in scripts).
 - **NFR-8 Test isolation.** Tests use their own database file, never `data/accountable.db`.
@@ -352,7 +352,7 @@ frontend/src/
   lib/                         money, dates, stages, probability, late, totals (pure, unit-tested)
   styles/tokens.css            design tokens (§9)
   components/
-    layout/                    Sidebar, Header, PageHeader
+    layout/                    Rail, Header, PageHeader, HeadlinePanel
     table/                     DataTable (TanStack Table, server mode), SearchBox, Pagination
     forms/                     OrganizationForm, ContactForm, DealForm, ActivityForm, RecordPicker
     ui/                        Button, Badge, StageBadge, StatusBadge, Dialog, ConfirmDelete, Menu, Money, EmptyState
@@ -379,15 +379,15 @@ From the brand skill. Light mode only.
 
 | Use | Font | Size / weight |
 |---|---|---|
-| Page title | Instrument Sans | 28 px / 600 |
+| Page title | Instrument Sans | 26 px / 600, with a 13 px "Accountable" label above |
 | Section and card titles | Instrument Sans | 16 px / 600 |
 | Body, table cells, forms | Instrument Sans | 14 px / 400 |
 | Labels, table headings | Instrument Sans | 12 px / 600, letter-spacing 0.02em |
-| KPI figures | JetBrains Mono | 32 px / 500, tabular |
+| KPI and board-total figures | JetBrains Mono | 28 px / 500 (24 px in the pipeline strip), tabular, with a small "USD" after money |
 | Money, counts, percentages, dates in tables | JetBrains Mono | 13 px / 400, tabular, right-aligned for numbers |
-| Accent: dashboard greeting line, empty-state lines | Instrument Serif | 20 px italic |
+| Accent: headline-panel line, empty-state lines | Instrument Serif | 26 px italic, white on Midnight |
 
-The dashboard opens with a short serif line, e.g. "Tuesday 8 December. Four follow-ups are due today." It states facts; no slogans.
+The headline panel opens with a short serif line, e.g. "Good morning. You have 3 overdue follow-ups and $239k in negotiation." It states facts; no slogans. The overdue part is in light Raspberry (`--raspberry-on-dark`).
 
 ### 9.2 Colour tokens
 
@@ -408,18 +408,28 @@ The dashboard opens with a short serif line, e.g. "Tuesday 8 December. Four foll
 | `--cerulean-text` | `#0E7596` | links and information text (5.3:1) |
 | `--raspberry` | Raspberry `#EF476F` | late, overdue, Lost, delete |
 | `--raspberry-text` | `#C8264F` | alert text (5.5:1) |
+| `--midnight-panel` | Midnight `#073B4C` | the icon rail, the dashboard headline panel, the pipeline totals strip |
+| `--on-dark` | white `#FFFFFF` | figures and titles on Midnight (12.1:1) |
+| `--on-dark-muted` | Sea Mist `#CDD8DB` | labels and axis text on Midnight (8.3:1) |
+| `--sea-on-dark` | Sea Green `#06D6A0` | chart line, totals and good news on Midnight (6.4:1) |
+| `--raspberry-on-dark` | `#FF8FA8` | alerts on Midnight, Raspberry lightened as the brand asks (5.6:1) |
+| `--card-well` | `#F7FAFA` | pipeline cards inside white columns; Won and Lost column backgrounds |
 
-Contrast note: the brand pairs Cerulean and Raspberry with white text, which reaches 4.0:1 and 3.6:1, enough for large or bold text (3:1) but not small text (4.5:1). So white-on-Cerulean and white-on-Raspberry are used only at 14 px bold or larger, such as the Delete button. Small badges use a 15% tint of the colour as the fill with the `-text` shade as the text, e.g. "Late" is `--raspberry-text` on `#FDE4EA`.
+Contrast note: the brand pairs Cerulean and Raspberry with white text, which reaches 4.0:1 and 3.6:1, enough for large or bold text (3:1) but not small text (4.5:1). So white-on-Cerulean and white-on-Raspberry are used only at 14 px bold or larger, such as the Delete button. Small badges use a 15% tint of the colour as the fill with the `-text` shade as the text, e.g. "Late" is `--raspberry-text` on `#FDE4EA`. Cerulean is never used as text on Midnight (3.0:1).
 
 Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Raspberry. Stage colours (§2.2) follow the pipeline's flow: New Cerulean, Qualified Sea Green, Proposal Marigold, Negotiation Coral; Won uses `--sea-text` and Lost Raspberry, so the closed columns read differently from the open ones.
 
 ### 9.3 Surfaces and shape
 
-- Panels and cards: white, radius 14 px, no outline, a soft shadow `0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05)`.
-- No borders on one edge of a panel, no rule across the top of the page. The sidebar is a white panel set apart by space, not a line. The current section is a Sea Green pill behind the label.
-- Pipeline columns: `#E6EDEF` wells with radius 14 px, cards white on top; the column header has a small colour dot and a 4 px rounded bar showing the column's share of open value.
-- Gradients: one only, a subtle fill under the revenue line (Sea Green at 25% fading to 0%).
-- Spacing on a 4 px grid; page padding 32 px; gaps between panels 20 px.
+- Panels: white, radius 18 px, no outline, a soft shadow `0 1px 2px rgba(7,59,76,.05), 0 6px 20px rgba(7,59,76,.05)`. Cards inside panels: radius 14 px.
+- Midnight surfaces, used sparingly so they stay the focal point: the 76 px icon rail (full height), the dashboard headline panel and the pipeline totals strip, radius 18 px. Nothing else is dark.
+- Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since the MVP has no accounts.
+- No borders on one edge of a panel, no rule across the top of the page.
+- Pipeline columns: white panels, radius 18 px; Won and Lost columns use `--card-well` with no shadow so they read as closed. Column header: a pill in the stage's tint with a colour dot, the stage name and the count; then the value in mono and the expected revenue (or "Not in board totals") under it; then an "Add deal" button tinted Cerulean.
+- Pipeline cards: `--card-well` inside open columns, white inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle.
+- Quick filter chips: white, radius 10 px; the active one is Midnight with white text.
+- Gradients: one only, a subtle fill under the revenue line (Sea Green at 28% fading to 0%, on Midnight).
+- Spacing on a 4 px grid; page padding 22 px top, 32 px sides; gaps between panels 20 px, between pipeline columns 14 px.
 - Focus ring: 2 px Cerulean outline with 2 px offset, on every focusable element.
 - Motion: 150 ms ease-out for hovers and menus; cards lift slightly while dragged; respects `prefers-reduced-motion`.
 
@@ -436,22 +446,26 @@ Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Ras
 
 ### Dashboard
 
+See `docs/mockups/option-2-dashboard.png`.
+
 ```
-┌ Sidebar ┐ ┌ Header: Dashboard · [ Search… /]                  [ New ▾ ] ┐
-│         │ │ "Tuesday 8 December. Four follow-ups are due today."  (serif) │
-│ ● Dash  │ │ [Revenue won Dec] [Deals won Dec] [Open pipeline] [Expected]  │
-│   Orgs  │ │ ┌ Revenue won, last 12 months (line) ──────┐ ┌ Funnel ──────┐ │
-│   Cont. │ │ │                                         │ │ New ██████████│ │
-│   Deals │ │ └─────────────────────────────────────────┘ │ Qual ████████ │ │
-│   Pipe. │ │ ┌ Deals closed (bars) ─────┐ ┌ Pipeline by │ Prop ██████   │ │
-│         │ │ │ won ▮ lost ▮ by month    │ │ stage stack │ Neg  ████     │ │
-│         │ │ └──────────────────────────┘ └─────────────┘ │ Won  ███      │ │
-│         │ │ ┌ Follow-ups ──────────────┐ ┌ Recent activity ───────────┐ │
-│         │ │ │ Overdue · Today · Upcoming│ │ newest first               │ │
-└─────────┘ └──────────────────────────────────────────────────────────────┘
+┌rail┐ Accountable
+│ A  │ Dashboard            [ Search organizations, contacts, deals  ⌘K ]        [ + New ]
+│ ▣  │ ┌ Midnight headline panel ───────────────────────────────────────────────────────┐
+│ ▥  │ │ Good morning. You have 3 overdue     │ Revenue won · last 12 months   $1,168,000 │
+│ ☺  │ │ follow-ups and $239k in negotiation. │        ╭─╮     ╭╮   ╭─╮                   │
+│ $  │ │ Revenue won Dec   Deals won Dec      │   ╭─╮╭╯ ╰─╮╭─╯╰─╮╭╯  ╰╮   (Sea Green)    │
+│ ▦  │ │ Open pipeline     Expected revenue   │ ──╯ ╰╯    ╰╯    ╰╯    ╰─                 │
+│    │ └──────────────────────────────────────────────────────────────────────────────┘
+│    │ ┌ Sales funnel (full width, flowing bands New → Won, figures under each) ──────────┐
+│    │ └──────────────────────────────────────────────────────────────────────────────┘
+│    │ ┌ Deals closed (won/lost bars) ─────────────┐ ┌ Open pipeline by stage ─────────────┐
+│    │ └───────────────────────────────────────────┘ └─────────────────────────────────────┘
+│    │ ┌ Follow-ups (tabs, rows with badges) ──────┐ ┌ Recent activity (timeline) ─────────┐
+└────┘ └───────────────────────────────────────────┘ └─────────────────────────────────────┘
 ```
 
-A 12-column grid: KPI row (4 × 3), revenue line (8) beside the funnel (4), closed bars (6) beside pipeline by stage (6), follow-ups (6) beside recent activity (6). Overdue follow-ups lead with a Raspberry count badge.
+Headline panel: 330 px text column beside the chart. Below it a 12-column grid: funnel (12), deals closed (7) beside pipeline by stage (5), follow-ups (7) beside recent activity (5).
 
 ### Organizations, Contacts, Deals (tables)
 
@@ -463,7 +477,7 @@ Two columns: left (4/12) a details panel with an Edit button and the related lin
 
 ### Pipeline
 
-Page header with the board totals as three figures and a filter box. Six columns scroll horizontally if the window is narrow; each column scrolls vertically with its header fixed. A dragged card shows a placeholder where it will land.
+See `docs/mockups/option-2-pipeline.png`. From the top: the header; the Midnight totals strip (R-PIPE-2); a toolbar with the quick filter chips on the left and the filter box on the right (R-PIPE-8); the message bar while a card is picked up (R-PIPE-6); then the board of six equal columns. At 1440 px all six columns fit without sideways scrolling; narrower windows scroll the board sideways. Each column scrolls vertically with its header fixed. A dragged card lifts and shows a placeholder where it will land.
 
 ---
 
@@ -545,6 +559,7 @@ Choices the intent left open. Each can be changed before building.
 9. **White text on Cerulean and Raspberry** only at large or bold sizes, to meet WCAG AA; small badges use tints.
 10. **Install guide location**: the user-facing install, start and reset guide goes in `docs/STATUS.md`, because TECH_STACK.md says to leave `README.md` as it is, while success criterion 9 asks for "a README". A short `docs/README-user.md` linked from STATUS.md is the alternative.
 11. **Server-side tables**: search, sort and pagination run in the backend, to stay fast at 5,000 contacts.
+12. **Visual design**: mockup option 2, "Midnight hero", chosen by the user. Options 1 and 3 stay in `docs/mockups/` for reference only. Differences from the mockup: no user avatar in the rail (no accounts in the MVP).
 
 ---
 
