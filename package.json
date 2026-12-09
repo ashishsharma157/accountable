@@ -1,0 +1,26 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "postinstall": "uv sync",
+    "dev": "concurrently --kill-others -n api,web -c cyan,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node scripts/api.mjs --reload",
+    "dev:web": "npm run dev --workspace frontend",
+    "test": "node scripts/test.mjs",
+    "test:api": "uv run pytest",
+    "test:web": "npm run test --workspace frontend",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:perf": "playwright test --config e2e/perf/playwright.perf.config.ts",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0"
+  }
+}

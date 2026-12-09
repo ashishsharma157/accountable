@@ -1,0 +1,45 @@
+/* Design tokens from spec §9.2. These are the only colours used. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: #4f6e79;
+  --line: #e1e8ea;
+  --sea: #06d6a0;
+  --sea-text: #037a5b;
+  --marigold: #ffc145;
+  --marigold-text: #8a5a00;
+  --coral: #f78c6b;
+  --coral-text: #b2452a;
+  --cerulean: #118ab2;
+  --cerulean-text: #0e7596;
+  --raspberry: #ef476f;
+  --raspberry-text: #c8264f;
+  --midnight-panel: #073b4c;
+  --on-dark: #ffffff;
+  --on-dark-muted: #cdd8db;
+  --sea-on-dark: #06d6a0;
+  --raspberry-on-dark: #ff8fa8;
+  --card-well: #f7fafa;
+
+  /* 15% tints for small badges (text uses the -text shade) */
+  --sea-tint: #d9f8ef;
+  --marigold-tint: #fff3d9;
+  --coral-tint: #fde8e1;
+  --cerulean-tint: #e6f2f6;
+  --raspberry-tint: #fde9ee;
+  --neutral-tint: #f0f4f5;
+  --cerulean-wash: #eef6f9;
+  --checkbox-line: #6b8790;
+
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 18px;
+  --radius-card: 14px;
+  --radius-control: 12px;
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
+  --shadow-control: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --ease: 150ms ease-out;
+}

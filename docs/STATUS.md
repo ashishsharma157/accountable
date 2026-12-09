@@ -1,5 +1,54 @@
-The project has not yet started.
+The MVP is built (phases 0–8 of `docs/plan.md`); phase 9 (guide, walkthrough, sign-off) is in progress.
+
+## How to run
+
+**You need** (one time):
+- **Node.js** 22 or newer, from nodejs.org.
+- **uv**, the Python tool, from docs.astral.sh/uv. It fetches the right Python (3.12) by itself.
+- **Google Chrome**, only if you want to run the end-to-end tests.
+
+**Install** (one time, and again after pulling new code): open a terminal in this folder and run `npm install`. This installs the web app's packages and, through uv, the server's.
+
+**Start the app:** run `npm run dev`, then open http://localhost:5173 in your browser. The first time, the app creates its database at `data/accountable.db` and fills it with sample data. Leave the terminal open while you use the app; press Ctrl+C in it to stop. Your changes are saved as you make them and are still there next time.
+
+**Start again with the sample data:** stop the app, run `npm run seed`, then `npm run dev`. This deletes everything in `data/accountable.db` and loads the sample data again.
+
+**Run the tests:** `npm test` runs all of them (server, web app, then the browser tests in Chrome) and ends with "All tests passed." They use their own database and ports, so they never touch your data and can run while the app is open. `npm run test:perf` checks speed with a large data set; it takes about a minute.
+
+**If something goes wrong:**
+- "Port 8000 (or 5173) is already in use": another program uses it. Close it, or pick other ports, e.g. `ACCOUNTABLE_API_PORT=8010 ACCOUNTABLE_WEB_PORT=5180 npm run dev` (in PowerShell: `$env:ACCOUNTABLE_API_PORT=8010; $env:ACCOUNTABLE_WEB_PORT=5180; npm run dev`).
+- "uv: command not found": install uv (above), open a new terminal and run `npm install` again.
+- The page says the server isn't running: check the terminal for errors from the `api` lines.
+
+## Walkthrough checklist (criteria 7, 11, 12)
+
+Tick each in a real browser with the developer console open; there should be no red errors.
+
+- [ ] Dashboard: the sentence, four figures and all charts show; hover a chart point; open a follow-up's contact; tick a follow-up done and undo it.
+- [ ] Rail: each icon opens its section, by mouse and by Tab + Enter.
+- [ ] Organizations, Contacts, Deals: search, sort a column, change page, filter (contact status, deal stage), add, edit and delete a record (the delete message names what is linked).
+- [ ] Record pages: an organization, a contact and a deal; edit; log a call with a follow-up; edit and delete an activity; move a deal with the stage stepper.
+- [ ] Pipeline: drag a card within a column and to another column; drag one to Won (its contact becomes a customer); move one with the keyboard (Space, arrows, Space) and with "Move to…"; Add deal in a column; the Late and Closing-this-month filters; the filter box.
+- [ ] Search: `/` or Ctrl+K, type part of a name, arrow down, Enter; "See all … matching".
+- [ ] Shortcuts: `?` lists them; try G then P, N then D, F, E, L.
+- [ ] Each screen looks like the option 2 mockups (`docs/mockups/option-2-*.png`).
+- [ ] Stop and restart `npm run dev`: your changes are still there. `npm run seed` brings back the sample data.
+- [ ] Open the app in Edge and Firefox (and Safari if you have it).
+- [ ] Sign-off: you've used it yourself and it does what `docs/intent.md` asks.
+
+## Log
+
 - 2026-12-08: Intent clarified with the user and `docs/intent.md` updated: what deleting does, stage probabilities, what winning a deal does, Won/Lost pipeline columns, required fields, global search, shortcuts, pagination, performance, browsers, accessibility, and more success criteria.
 - 2026-12-08: MVP requirements and design written in `docs/spec.md` (records and rules, requirements, architecture, data model, API, frontend structure, brand-based design system, screens, sample data, tests, commands, open decisions). Nothing built yet.
 - 2026-12-08: Three design options for the dashboard and pipeline in `docs/mockups/` (HTML with screenshots). The user chose option 2, "Midnight hero"; `docs/spec.md` updated to match (requirements R-SHELL, R-PIPE, R-DASH; design §9 and §10; decision 12).
 - 2026-12-08: Build plan written in `docs/plan.md`: files that change, order of work, risks, and ten phases (0–9), each with the unit and end-to-end tests that prove it. No code yet.
+- 2026-12-08: Phase 0 done. Skeleton and tooling: root `package.json` (npm workspace `frontend`, scripts `dev`, `test`, `seed`, `postinstall` → `uv sync`), `pyproject.toml`/`uv.lock` (Python 3.12, FastAPI), `GET /api/meta`, `config.py`, `clock.py`, Vite + React + TypeScript app with the `/api` proxy and bundled fonts, Vitest, pytest, Playwright on installed Chrome with its own database and ports. `npm test` runs all three suites.
+- 2026-12-08: Phase 1 done. `db.py` tables and indexes (foreign keys and WAL on every connection), Alembic `0001_initial` run on startup, `rules.py` with BR-1 to BR-13 as pure functions; `test_rules.py` and `test_migrations.py` pass.
+- 2026-12-08: Phase 2 done. `seed.py` (25 organizations, 120 contacts, 70 deals, 300 activities plus stage history), `seed_large.py`, `npm run seed` resets the database, startup seeds a new database. Change from spec §11: 10 New and 12 Lost deals (instead of about 12 and 10) so every one of the last 12 months has a Lost deal, keeping 70 deals in all.
+- 2026-12-08: Phase 3 done. The whole API: CRUD for the four records with validation, lists with search/sort/paging, contact status counts, delete-impact counts, timelines, follow-up done/undo, 409 on stage-change entries, `GET /api/pipeline` with column paging, quick filters (`filter=late|month`) and `POST /api/deals/{id}/move`, `GET /api/dashboard`, `GET /api/search`. 154 pytest tests pass, including every call under 300 ms on the large data set (about 20 ms each here).
+- 2026-12-08: Phase 4 done. Frontend foundation: design tokens, global styles, the Midnight icon rail with tooltips, the header with search box and "New" menu, routes, the TanStack Query client, the typed API client and hooks, Sonner toasts, shared UI components, and the pure `lib/` functions (money, dates, stages, probability, late, totals) with Vitest tests. End-to-end: rail navigation by mouse and keyboard with a visible focus ring, no console errors, axe scan of the shell.
+- 2026-12-08: Phase 5 done. Tables for organizations, contacts (status chips with counts) and deals (stage filter, late badges) with search, sort, paging and state in the URL; record forms in dialogs with Zod validation, searchable record pickers, Ctrl+Enter to save, Esc to cancel and an unsaved-changes prompt; delete confirmation with linked-record counts; organization, contact and deal pages (stage stepper on the deal page); timelines with logging, editing, deleting and follow-up done/undo. Changes: TanStack Table pinned to v8 (v9 is a new API); the e2e Vite server uses `--bypass-lock` so `npm test` can run beside `npm run dev`.
+- 2026-12-08: Phase 6 done. Pipeline board: totals strip with stage split, six columns with value and expected figures (Won and Lost kept out of board totals), cards with probability ring, contact initials and late badge; drag and drop within and across columns with an optimistic update and rollback toast; keyboard moves (Space, arrows, Space, Esc) with a visible live message bar; a "Move to…" menu per card; Add deal per column, "Show 30 more", Late and Closing-this-month filters and a card filter box. Changes: keyboard moves are handled by the board itself rather than dnd-kit's keyboard sensor (more predictable messages and focus); API routes now take the database connection with `Depends(get_conn, scope="function")` so the transaction commits before the response is sent (FastAPI 0.165 otherwise commits after, and an immediate refetch could read old data).
+- 2026-12-08: Phase 7 done. Dashboard: Midnight headline panel with the serif sentence (overdue follow-ups in Raspberry), four figures and the revenue-won line chart; full-width flowing funnel (custom SVG) with value, deals and share under each stage and the overall conversion; deals-closed paired bars with win rate; open pipeline by stage (pale value bar, solid expected bar, rows open the pipeline); follow-ups in tabs (All, Overdue, Today, Upcoming) with Done checkboxes and "Show all"; recent activity timeline. Each chart is a named figure with a hidden data table. Notes: the brand's stage colours fail the dataviz palette check for Proposal next to Negotiation (ΔE 14.5, just under 15) and for contrast on white, so every chart labels its marks directly, keeps gaps between bands and has a table view; the KPI figures carry the exact amount in a tooltip when shown short ($3.5M).
+- 2026-12-08: Phase 8 done. Global search palette (`/` or Ctrl/⌘+K, or the header box): organizations, contacts and deals grouped, up to 5 each, matching text highlighted, arrows/Enter/Esc, and "See all … matching" into the table with the search filled in; nothing is searched under 2 characters. Every shortcut in spec §3.11 works (sequences wait 1.2 s; single keys are ignored in fields, pickers and open dialogs), and `?` or the rail button lists them all. Change: the plan named react-hotkeys-hook, but the shortcuts are one small key handler of our own (`useShortcuts.ts` with a tested matcher in `lib/shortcuts.ts`), so react-hotkeys-hook was removed from the frontend dependencies.
+- 2026-12-08: Phase 9 in progress: everything automated is done and the "How to run" guide is above (place confirmed by the user: STATUS.md, decision 10). Still open: the walkthrough below, Edge/Firefox/Safari by hand, and the user's sign-off (criteria 11 and 12). Added: an axe scan of every screen, form dialog, record picker, row menu, delete dialog, global search and shortcuts panel (`accessibility.spec.ts`); `npm run seed` restoring the sample data (`persistence.spec.ts`); the migration upgrade test (a 0001 database with the sample data upgrades with every row intact); and `npm run test:perf`, an on-demand run on the large data set (on this machine: dashboard 317 ms, tables 180–226 ms, pipeline 545 ms, contact page 136 ms, search 4–13 ms; limits 1 s and 200 ms). A copy holding only the files a commit would contain passes `npm install` then `npm test` (155 pytest, 80 Vitest, 58 Playwright). Other browsers, run by hand with `E2E_BROWSER=firefox|webkit npm run test:e2e`: Firefox 55 of 58 pass, the other 3 are Playwright's Firefox crashing inside the axe scanner (the same scans pass in Chrome); WebKit (Playwright's Windows build, a stand-in for Safari) passes keyboard and menu moves and drag to Won, but three plain mouse drags on the pipeline don't register, Tab skips links (Safari's default), and cancelled requests are logged as errors: to check in real Safari if possible. Fixes found on the way: keyboard moves no longer cancel when a card re-renders in its new column (Firefox), and the tests wait for the board before reading cards.
