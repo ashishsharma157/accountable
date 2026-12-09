@@ -1,6 +1,6 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useContacts, useDeals, useOrganization } from "../api/hooks";
+import { isDeleted, useContacts, useDeals, useOrganization } from "../api/hooks";
 import { Header } from "../components/layout/Header";
 import { StageBadge, StatusBadge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -20,7 +20,7 @@ export default function OrganizationDetail() {
   const deals = useDeals({ organization_id: id, page_size: 100 }, !!org.data);
   const o = org.data;
   usePageActions({ edit: o ? () => ui.openForm({ kind: "organization", record: o }) : undefined });
-  if (org.isError) return <NotFound what="organization" />;
+  if (org.isError || isDeleted("organization", id)) return <NotFound what="organization" />;
   if (!o) return <Header title="Organization" />;
   return (
     <>

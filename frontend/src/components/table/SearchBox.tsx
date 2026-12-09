@@ -45,6 +45,11 @@ export const SearchBox = forwardRef<HTMLInputElement, { value: string; onChange:
             }
           }}
         />
+        {!text && (
+          <kbd className={s.hint} aria-hidden="true">
+            F
+          </kbd>
+        )}
         {text && (
           <button
             type="button"

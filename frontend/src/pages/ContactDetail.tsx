@@ -1,6 +1,6 @@
 import { NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useContact, useDeals, useTimeline } from "../api/hooks";
+import { isDeleted, useContact, useDeals, useTimeline } from "../api/hooks";
 import { Header } from "../components/layout/Header";
 import { Timeline } from "../components/timeline/Timeline";
 import { StageBadge, StatusBadge } from "../components/ui/Badge";
@@ -22,7 +22,7 @@ export default function ContactDetail() {
   const c = contact.data;
   const log = () => c && ui.openForm({ kind: "activity", prefill: { contact_id: c.id, contact_name: c.name } });
   usePageActions({ edit: c ? () => ui.openForm({ kind: "contact", record: c }) : undefined, log: c ? log : undefined });
-  if (contact.isError) return <NotFound what="contact" />;
+  if (contact.isError || isDeleted("contact", id)) return <NotFound what="contact" />;
   if (!c) return <Header title="Contact" />;
   return (
     <>

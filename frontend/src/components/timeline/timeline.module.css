@@ -12,7 +12,7 @@
 .links { font-size: 12px; color: var(--cerulean-text); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .links .gone { color: var(--ink-muted); font-style: italic; }
 .followUp { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.menu { margin: -4px -6px 0 0; opacity: 0.6; }
+.menu { margin: -6px -6px -8px 0; opacity: 0.6; } /* overhangs the line, so rows with a menu are as tall as rows without */
 .item:hover .menu, .item:focus-within .menu { opacity: 1; }
 .stageTo { font-weight: 600; }
 .empty { color: var(--ink-muted); padding: 8px 0 4px; }

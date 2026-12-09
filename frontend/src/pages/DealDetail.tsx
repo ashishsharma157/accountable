@@ -1,7 +1,7 @@
 import { NotebookPen, Pencil, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useDeal, useSave, useTimeline } from "../api/hooks";
+import { isDeleted, useDeal, useSave, useTimeline } from "../api/hooks";
 import type { Deal } from "../api/types";
 import { toastError } from "../components/forms/save";
 import { Header } from "../components/layout/Header";
@@ -28,7 +28,7 @@ export default function DealDetail() {
   const log = () =>
     d && ui.openForm({ kind: "activity", prefill: { deal_id: d.id, deal_name: d.name, contact_id: d.main_contact_id, contact_name: d.contact_name } });
   usePageActions({ edit: d ? () => ui.openForm({ kind: "deal", record: d }) : undefined, log: d ? log : undefined });
-  if (deal.isError) return <NotFound what="deal" />;
+  if (deal.isError || isDeleted("deal", id)) return <NotFound what="deal" />;
   if (!d) return <Header title="Deal" />;
   return (
     <>

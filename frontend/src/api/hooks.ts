@@ -53,22 +53,36 @@ export function useDeals(params: Params, enabled = true) {
 }
 
 // Records -------------------------------------------------------------------
+/**
+ * Records deleted in this session. Their page can still be mounted for a moment
+ * after the delete (until navigation finishes), and must not fetch them again:
+ * the 404 would be logged as a console error.
+ */
+const deleted = new Set<string>();
+export const isDeleted = (kind: Kind, id: number) => deleted.has(`${kind}:${id}`);
+
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<Organization>(`/organizations/${id}`), retry: false });
+  return useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<Organization>(`/organizations/${id}`),
+    retry: false,
+    enabled: !isDeleted("organization", id),
+  });
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<Contact>(`/contacts/${id}`), retry: false });
+  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<Contact>(`/contacts/${id}`), retry: false, enabled: !isDeleted("contact", id) });
 }
 
 export function useDeal(id: number) {
-  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<Deal>(`/deals/${id}`), retry: false });
+  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<Deal>(`/deals/${id}`), retry: false, enabled: !isDeleted("deal", id) });
 }
 
 export function useTimeline(kind: "contact" | "deal", id: number) {
   return useQuery({
     queryKey: keys.timeline(kind, id),
     queryFn: () => api.get<Paged<Activity>>(`/${kind === "contact" ? "contacts" : "deals"}/${id}/activities`),
+    enabled: !isDeleted(kind, id),
   });
 }
 
@@ -121,7 +135,12 @@ export function useSave<T>(kind: Kind) {
 /** Deletes without refreshing; call `refresh` after leaving a deleted record's page, so it isn't fetched again. */
 export function useDelete(kind: Kind) {
   const qc = useQueryClient();
-  const mutation = useMutation({ mutationFn: (id: number) => api.del(`${PATHS[kind]}/${id}`) });
+  const mutation = useMutation({
+    mutationFn: (id: number) => api.del(`${PATHS[kind]}/${id}`),
+    onSuccess: (_data, id) => {
+      deleted.add(`${kind}:${id}`);
+    },
+  });
   const refresh = (id: number) => {
     const group = `${kind === "activity" ? "activities" : `${kind}s`}`;
     qc.removeQueries({ queryKey: [group, "one", id] });

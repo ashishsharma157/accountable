@@ -9,6 +9,8 @@
 .searchBox:focus-within { box-shadow: 0 0 0 2px var(--cerulean); }
 .searchBox input { border: 0; outline: none; background: transparent; flex: 1; color: var(--ink); min-width: 0; }
 .searchBox input::placeholder { color: var(--ink-muted); }
+.hint { font: 500 11px var(--font-mono); background: var(--page); border-radius: 5px; padding: 2px 6px; color: var(--ink-muted); }
+.searchBox:focus-within .hint { visibility: hidden; }
 .clear { border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; padding: 2px; border-radius: 6px; display: grid; }
 
 .wrap { padding: 0; overflow: hidden; }
