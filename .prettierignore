@@ -8,6 +8,10 @@
 !scripts/
 !scripts/**
 !eslint.config.js
+!lefthook.yml
+!.claude/
+!.claude/hooks/
+!.claude/hooks/**
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/

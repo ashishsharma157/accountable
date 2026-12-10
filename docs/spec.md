@@ -560,6 +560,12 @@ Tests never touch `data/accountable.db` (NFR-8).
 | Types | `tsc` for the frontend and for `e2e/`; `ty check` for `backend/` |
 | Secrets | gitleaks (`scripts/gitleaks.mjs`, `.gitleaks.toml`): the git history and the working tree, with gitleaks' default rules; it allows the git-ignored `.env` and skips installed dependencies and generated output. The script downloads a pinned, checksum-checked gitleaks into `node_modules/.cache/` on first use, so nothing needs installing by hand. |
 
+**Hooks.**
+- *Git pre-commit* (`lefthook.yml`; `npm install` sets it up with `lefthook install`): formats the staged files with Prettier and ruff format and stages the result. Then it runs ESLint and ruff check on the staged files, tsc and ty on the whole project, and gitleaks on the staged changes (`scripts/gitleaks.mjs --staged`). It runs no tests, so it stays quick (about 4 s). `git commit --no-verify` skips it.
+- *Claude Code* (`.claude/settings.json`, scripts in `.claude/hooks/`):
+  - A Stop hook (`check-on-stop.mjs`) runs `npm run check:quick` when Claude finishes a turn. If it fails, the hook sends the failed checks' output back to Claude to fix. It blocks only once per turn: when Claude is already continuing because of it, it lets Claude stop.
+  - A PreToolUse hook (`protect-env.mjs`) refuses any edit to a `.env` file, whether by Claude's file tools or by a shell command that mentions `.env` and writes, copies, moves or deletes files or runs a script. It errs on the safe side, so a shell command that merely mentions `.env` next to such a command is refused too; `.env.example` stays editable.
+
 The frontend type-checks with TypeScript 7 (`frontend/`'s own `typescript`); typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the repo root installs `typescript` as an alias of `@typescript/typescript6` for ESLint only.
 
 ---
@@ -570,6 +576,8 @@ The frontend type-checks with TypeScript 7 (`frontend/`'s own `typescript`); typ
 package.json            npm workspaces: ["frontend"]; scripts below
 pyproject.toml, uv.lock
 scripts/                api.mjs, seed.mjs, test.mjs, check.mjs, gitleaks.mjs (Node, so they work on every OS)
+lefthook.yml            the git pre-commit hook
+.claude/                Claude Code settings; hooks/ (check-on-stop.mjs, protect-env.mjs); skills/
 backend/app/            main.py, config.py, clock.py, db.py (tables), migrate.py, deps.py, rules.py, stages.py,
                         money.py, schemas.py, services/, routers/, seed.py, seed_large.py
 backend/migrations/     Alembic (0001_initial)

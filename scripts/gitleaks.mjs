@@ -1,5 +1,6 @@
 // Scans the repo for secrets with gitleaks: the git history, then the working
-// tree. Downloads a pinned, checksum-verified gitleaks on first use.
+// tree; with `--staged`, only the changes staged for commit (the pre-commit
+// hook). Downloads a pinned, checksum-verified gitleaks on first use.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -60,7 +61,12 @@ function scan(args) {
   return result.status === 0;
 }
 
+function scanRepo() {
+  const historyClean = scan(["git", "."]);
+  const treeClean = scan(["dir", "."]);
+  return historyClean && treeClean;
+}
+
 if (!existsSync(binary)) await download();
-const historyClean = scan(["git", "."]);
-const treeClean = scan(["dir", "."]);
-if (!historyClean || !treeClean) fail("gitleaks found possible secrets (see above).");
+const clean = process.argv.includes("--staged") ? scan(["git", "--staged", "."]) : scanRepo();
+if (!clean) fail("gitleaks found possible secrets (see above).");

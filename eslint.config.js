@@ -16,7 +16,13 @@ export default tseslint.config(
     ],
   },
   {
-    files: ["frontend/**/*.{ts,tsx}", "e2e/**/*.ts", "scripts/**/*.mjs", "eslint.config.js"],
+    files: [
+      "frontend/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+      "scripts/**/*.mjs",
+      ".claude/hooks/*.mjs",
+      "eslint.config.js",
+    ],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     rules: {
       complexity: ["error", 15],
@@ -33,7 +39,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ["frontend/*.config.ts", "e2e/**/*.ts", "scripts/**/*.mjs", "eslint.config.js"],
+    files: [
+      "frontend/*.config.ts",
+      "e2e/**/*.ts",
+      "scripts/**/*.mjs",
+      ".claude/hooks/*.mjs",
+      "eslint.config.js",
+    ],
     languageOptions: { globals: globals.node },
   },
 );
