@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from pathlib import Path
 
 import sqlalchemy as sa
@@ -124,10 +123,15 @@ def _on_connect(dbapi_conn, _record) -> None:
     cur.close()
 
 
-@lru_cache(maxsize=8)
+_ENGINES: dict[str, Engine] = {}
+
+
 def _engine_for(path: str) -> Engine:
-    engine = sa.create_engine(f"sqlite:///{path}", future=True)
-    event.listen(engine, "connect", _on_connect)
+    engine = _ENGINES.get(path)
+    if engine is None:
+        engine = sa.create_engine(f"sqlite:///{path}", future=True)
+        event.listen(engine, "connect", _on_connect)
+        _ENGINES[path] = engine
     return engine
 
 
@@ -138,8 +142,10 @@ def get_engine(path: Path | None = None) -> Engine:
 
 
 def dispose_engine(path: Path | None = None) -> None:
-    path = path or config.db_path()
-    key = str(path)
-    engine = _engine_for(key)
-    engine.dispose()
-    _engine_for.cache_clear()
+    """Close every cached engine's connections (so the file can be deleted) and forget them.
+
+    `path` is accepted for callers that name the database; all engines are disposed.
+    """
+    for engine in list(_ENGINES.values()):
+        engine.dispose()
+    _ENGINES.clear()

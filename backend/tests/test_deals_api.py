@@ -141,3 +141,20 @@ def test_delete_impact_then_delete_keeps_activities(api):
 
 def test_stages_listed():
     assert STAGES[-2:] == ["won", "lost"]
+
+
+def test_form_style_patch_to_won_sets_close_date(api):
+    """BR-3 from the deal form, which sends every field, including the unchanged close date."""
+    d = api.deal(name="Form", stage="proposal", close_date="2027-02-01")
+    body = {"name": "Form", "stage": "won", "value_cents": d["value_cents"], "close_date": "2027-02-01",
+            "organization_id": None, "main_contact_id": None}
+    assert api.ok(api.c.patch(f"/api/deals/{d['id']}", json=body))["close_date"] == "2026-11-30"
+    blank = api.deal(name="Blank", stage="new")
+    body = {"stage": "lost", "close_date": None}
+    assert api.ok(api.c.patch(f"/api/deals/{blank['id']}", json=body))["close_date"] == "2026-11-30"
+
+
+def test_patch_to_won_with_a_new_close_date_keeps_it(api):
+    d = api.deal(name="Given", stage="proposal", close_date="2027-02-01")
+    got = api.ok(api.c.patch(f"/api/deals/{d['id']}", json={"stage": "won", "close_date": "2026-11-20"}))
+    assert got["close_date"] == "2026-11-20"

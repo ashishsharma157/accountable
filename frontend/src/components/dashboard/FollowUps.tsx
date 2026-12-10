@@ -1,6 +1,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAllFollowUps } from "../../api/hooks";
 import type { Dashboard } from "../../api/types";
 import { FOLLOW_UPS_SHOWN, tabCounts, tabItems, type FollowUpTab } from "../../lib/followups";
 import { FollowUpCheckbox } from "../timeline/FollowUpCheckbox";
@@ -26,6 +27,10 @@ const EMPTY: Record<FollowUpTab, string> = {
 export function FollowUps({ data }: { data: Dashboard }) {
   const [tab, setTab] = useState<FollowUpTab>("all");
   const [all, setAll] = useState(false);
+  // The dashboard holds the first 50 of each group; "Show all" fetches the rest when there are more.
+  const truncated = (["overdue", "today", "upcoming"] as const).some((g) => data.follow_ups[g].count > data.follow_ups[g].items.length);
+  const full = useAllFollowUps(all && truncated);
+  const source = all && full.data ? full.data : data.follow_ups;
   const counts = tabCounts(data.follow_ups);
   return (
     <section className={s.panel} aria-labelledby="fu-title" data-testid="follow-ups">
@@ -41,7 +46,7 @@ export function FollowUps({ data }: { data: Dashboard }) {
           ))}
         </Tabs.List>
         {TABS.map((t) => {
-          const items = tabItems(data.follow_ups, t.value);
+          const items = tabItems(source, t.value);
           const shown = all ? items : items.slice(0, FOLLOW_UPS_SHOWN);
           return (
             <Tabs.Content key={t.value} value={t.value}>
@@ -65,7 +70,7 @@ export function FollowUps({ data }: { data: Dashboard }) {
                   ))}
                 </ul>
               )}
-              {!all && items.length > FOLLOW_UPS_SHOWN && (
+              {!all && counts[t.value] > FOLLOW_UPS_SHOWN && (
                 <Button size="sm" variant="ghost" className={s.showAll} onClick={() => setAll(true)}>
                   Show all {counts[t.value]}
                 </Button>

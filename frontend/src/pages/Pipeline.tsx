@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { api } from "../api/client";
+import { toast } from "sonner";
+import { api, ApiError } from "../api/client";
 import { usePipeline } from "../api/hooks";
 import { keys } from "../api/keys";
 import type { Deal, PipelineBoard } from "../api/types";
@@ -61,6 +62,8 @@ export default function Pipeline() {
             }
           : b,
       );
+    } catch (err) {
+      toast.error(`Couldn't load more deals. ${err instanceof ApiError ? err.message : "Try again."}`);
     } finally {
       setLoadingMore(null);
     }

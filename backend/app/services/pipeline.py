@@ -72,12 +72,8 @@ def board(conn: Connection, q: str | None = None, flt: str | None = None) -> dic
     for stage in STAGES:
         t = column_totals(conn, stage, q, flt)
         columns.append({"stage": stage, **t, "deals": _cards(conn, stage, where, 0, FIRST_PAGE)})
-    today = clock.today()
-    late = conn.execute(
-        sa.select(sa.func.count())
-        .select_from(_from())
-        .where(deals.c.stage.in_(OPEN_STAGES), deals.c.close_date < today, *([search_clause(q)] if search_clause(q) is not None else []))
-    ).scalar()
+    # The Late chip's count follows the card filter but not the quick filter.
+    late = _totals(conn, _filters(q, "late"))["count"]
     return {
         "columns": columns,
         "board": board_totals(conn, q, flt),

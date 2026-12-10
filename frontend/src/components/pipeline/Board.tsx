@@ -17,11 +17,12 @@ import { MoveRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Deal, PipelineBoard } from "../../api/types";
 import { cancelledMessage, columnsOf, droppedMessage, moveCard, movingMessage, pickedUpMessage, type Columns } from "../../lib/move";
-import { STAGE_KEYS, type Stage } from "../../lib/stages";
+import { STAGE_KEYS, stageLabel, type Stage } from "../../lib/stages";
 import { KeyboardMoveContext, type KeyboardMove } from "./keyboardMove";
 import { Column } from "./Column";
 import { OverlayCard } from "./DealCard";
 import type { MoveTarget } from "./MoveMenu";
+import type { MoveOutcome } from "./usePipelineMove";
 import s from "./pipeline.module.css";
 
 const INSTRUCTIONS =
@@ -61,7 +62,7 @@ export function Board({
   loadingMore,
 }: {
   board: PipelineBoard;
-  move: (t: MoveTarget) => void;
+  move: (t: MoveTarget) => Promise<MoveOutcome | null>;
   onAdd: (stage: Stage) => void;
   onMore: (stage: Stage) => void;
   loadingMore: Stage | null;
@@ -153,7 +154,7 @@ export function Board({
         kbPos.current = null;
         say(droppedMessage(deal.name, pos.stage, pos.index + 1, cur[pos.stage].length), 5000);
         if (origin.current && origin.current.stage === pos.stage && origin.current.index === pos.index) setItems(null);
-        else move({ deal, stage: pos.stage, visibleIndex: pos.index });
+        else void move({ deal, stage: pos.stage, visibleIndex: pos.index });
         focusCard(deal.id);
         return;
       }
@@ -179,6 +180,22 @@ export function Board({
     clearTimeout(clearTimer.current);
     setMessage(text);
     if (clearAfter) clearTimer.current = setTimeout(() => setMessage(""), clearAfter);
+  };
+
+  /**
+   * "Move to…" (R-PIPE-6). When the card lands below the cards shown, it leaves view: say where
+   * it went, and move focus (which was on its menu) to the column's "Show more" button (NFR-6).
+   */
+  const menuMove = async (t: MoveTarget) => {
+    const r = await move(t);
+    if (!r || r.shown) return;
+    say(`Moved ${t.deal.name} to position ${r.index + 1} of ${r.count} in ${stageLabel(t.stage)}, below the cards shown. Use Show more to see it.`, 8000);
+    // After the menu has closed and tried to return focus to the card that's gone.
+    setTimeout(() => {
+      const col = document.querySelector(`[data-testid="column-${t.stage}"]`);
+      const target = col?.querySelector<HTMLElement>("[data-show-more]") ?? [...(col?.querySelectorAll<HTMLElement>("[data-deal-id] a") ?? [])].pop();
+      target?.focus();
+    }, 50);
   };
 
   function onDragStart(e: DragStartEvent) {
@@ -263,7 +280,7 @@ export function Board({
       setItems(null);
       return;
     }
-    move({ deal, stage, visibleIndex: index });
+    void move({ deal, stage, visibleIndex: index });
   }
 
   function onDragCancel() {
@@ -309,7 +326,7 @@ export function Board({
                 column={c}
                 deals={cols[c.stage].map((id) => dealsById.get(id)!).filter(Boolean)}
                 onAdd={() => onAdd(c.stage)}
-                onMove={move}
+                onMove={menuMove}
                 onMore={() => onMore(c.stage)}
                 loadingMore={loadingMore === c.stage}
               />

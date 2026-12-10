@@ -51,32 +51,50 @@ function dealTotals(d: Pick<Deal, "value_cents" | "probability">): Totals {
  * The optimistic board after a move (R-PIPE-5): the card in its new place, its new stage
  * and probability (BR-2), and column and board totals changed by the card's amounts.
  * Columns may hold only their first 50 cards, so totals change by difference, not by re-summing.
+ *
+ * `index` is the index sent to the server (its place in the whole column). Every card's
+ * `position` is renumbered as the server does (BR-8), so a second move made before the
+ * board reloads still works out the right index. A card that lands past the cards loaded
+ * so far (e.g. "Bottom of column" in a long column) is taken out of view: it is among the
+ * cards "Show more" will load.
  */
-export function applyMove(board: PipelineBoard, dealId: number, toStage: Stage, visibleIndex: number): PipelineBoard {
+export function applyMove(board: PipelineBoard, dealId: number, toStage: Stage, visibleIndex: number, index?: number): PipelineBoard {
   const from = board.columns.find((c) => c.deals.some((d) => d.id === dealId));
   if (!from) return board;
   const deal = from.deals.find((d) => d.id === dealId)!;
   const changed = deal.stage !== toStage;
+  const renumber = (d: Deal): Deal => {
+    if (index === undefined) return d;
+    let p = d.position;
+    if (d.stage === from.stage && p > deal.position) p -= 1;
+    if (d.stage === toStage && p >= index) p += 1;
+    return p === d.position ? d : { ...d, position: p };
+  };
+  const placed: Deal = index === undefined ? deal : { ...deal, position: index };
   const moved: Deal = changed
     ? (() => {
         const probability = defaultProbability(toStage);
         return {
-          ...deal,
+          ...placed,
           stage: toStage,
           probability,
           expected_revenue_cents: expectedRevenueCents(deal.value_cents, probability),
           is_late: deal.is_late && isOpenStage(toStage),
         };
       })()
-    : deal;
+    : placed;
   const columns = board.columns.map((c) => {
-    let deals = c.deals.filter((d) => d.id !== dealId);
+    let deals = c.deals.filter((d) => d.id !== dealId).map(renumber);
     let totals: Totals = { count: c.count, value_cents: c.value_cents, expected_cents: c.expected_cents };
     if (c.stage === from.stage && changed) totals = addTotals(totals, dealTotals(deal), -1);
     if (c.stage === toStage) {
-      const i = Math.max(0, Math.min(visibleIndex, deals.length));
-      deals = [...deals.slice(0, i), moved, ...deals.slice(i)];
       if (changed) totals = addTotals(totals, dealTotals(moved));
+      const last = deals[deals.length - 1];
+      const pastLoaded = index !== undefined && totals.count > deals.length + 1 && last !== undefined && index > last.position + 1;
+      if (!pastLoaded) {
+        const i = Math.max(0, Math.min(visibleIndex, deals.length));
+        deals = [...deals.slice(0, i), moved, ...deals.slice(i)];
+      }
     }
     return { ...c, ...totals, deals };
   });

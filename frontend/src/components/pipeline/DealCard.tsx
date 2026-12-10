@@ -56,11 +56,15 @@ export function SortableDealCard({
   onMove,
   position,
   count,
+  total = count,
 }: {
   deal: Deal;
   onMove: (t: MoveTarget) => void;
   position: number;
+  /** cards shown in the column */
   count: number;
+  /** cards in the column, including those "Show more" hasn't loaded */
+  total?: number;
 }) {
   const nav = useNavigate();
   const kb = useKeyboardMove();
@@ -111,6 +115,7 @@ export function SortableDealCard({
           deal={deal}
           position={position}
           count={count}
+          total={total}
           onMove={onMove}
           trigger={
             <Button size="sm" variant="ghost" iconOnly aria-label={`Move ${deal.name} to…`}>

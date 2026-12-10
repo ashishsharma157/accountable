@@ -132,3 +132,43 @@ test("keyboard move messages", () => {
   expect(droppedMessage("Acme renewal", "negotiation", 1, 4)).toBe("Dropped Acme renewal in Negotiation, position 1 of 4.");
   expect(cancelledMessage("Acme renewal", "proposal", 2, 7)).toBe("Move cancelled. Acme renewal is back in Proposal, position 2 of 7.");
 });
+
+test("positions are renumbered as the server does, so a second quick move gets the right index", () => {
+  // new: a0 b1 c2 d3; proposal: p0 q1
+  const [a, b, c, d] = [0, 1, 2, 3].map((p) => deal("new", 100, p));
+  const [p, q] = [0, 1].map((x) => deal("proposal", 100, x));
+  let bd = board([a, b, c, d, p, q]);
+  // a to the bottom of its column: server index 3
+  bd = applyMove(bd, a.id, "new", 3, serverIndex(bd.columns[0].deals, 3, a, "new"));
+  expect(bd.columns[0].deals.map((x) => [x.id, x.position])).toEqual([[b.id, 0], [c.id, 1], [d.id, 2], [a.id, 3]]);
+  // b into Proposal between p and q: index 1; New closes the gap, Proposal makes room
+  const bNow = bd.columns[0].deals[0];
+  bd = applyMove(bd, b.id, "proposal", 1, serverIndex(bd.columns[2].deals, 1, bNow, "proposal"));
+  expect(bd.columns[0].deals.map((x) => x.position)).toEqual([0, 1, 2]);
+  expect(bd.columns[2].deals.map((x) => [x.id, x.position])).toEqual([[p.id, 0], [b.id, 1], [q.id, 2]]);
+  // A second move using the renumbered cache: d (now position 1) above c (position 0)
+  const dNow = bd.columns[0].deals.find((x) => x.id === d.id)!;
+  expect(serverIndex(bd.columns[0].deals, 0, dNow, "new")).toBe(0);
+});
+
+test("a card sent past the loaded cards leaves the view", () => {
+  const shown = [0, 1].map((p) => deal("qualified", 100, p));
+  const bd = board(shown);
+  bd.columns[1] = { ...bd.columns[1], count: 60 }; // 58 more not loaded
+  const after = applyMove(bd, shown[0].id, "qualified", 1, 59); // bottom of column
+  expect(after.columns[1].deals.map((x) => [x.id, x.position])).toEqual([[shown[1].id, 0]]);
+  expect(after.columns[1].count).toBe(60);
+  // Just after the last loaded card is still in view.
+  const near = applyMove(bd, shown[0].id, "qualified", 1, 1);
+  expect(near.columns[1].deals.map((x) => x.id)).toEqual([shown[1].id, shown[0].id]);
+});
+
+test("Move down from the last card shown goes one place down in the whole column", () => {
+  const shown = [0, 1].map((p) => deal("negotiation", 100, p));
+  const bd = board(shown);
+  bd.columns[3] = { ...bd.columns[3], count: 70 }; // 68 more not loaded
+  // MoveMenu sends index position + 1 for the last card shown; it moves past the next, unloaded, card.
+  const after = applyMove(bd, shown[1].id, "negotiation", 1, shown[1].position + 1);
+  expect(after.columns[3].deals.map((x) => x.id)).toEqual([shown[0].id]);
+  expect(after.columns[3].count).toBe(70);
+});

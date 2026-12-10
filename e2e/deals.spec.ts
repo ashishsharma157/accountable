@@ -108,3 +108,19 @@ test("Ctrl+Enter saves, Esc cancels, and unsaved changes ask before closing", as
   const found = await (await page.request.get("/api/deals?q=Discard me")).json();
   expect(found.total).toBe(0);
 });
+
+test("winning a deal from the deal form sets its close date to today (BR-3)", async ({ page }) => {
+  const meta = await (await page.request.get("/api/meta")).json();
+  const created = await (
+    await page.request.post("/api/deals", { data: { name: "Quince fit-out", stage: "proposal", value_cents: 500_000, close_date: "2027-03-01" } })
+  ).json();
+  await page.goto(`/deals/${created.id}`);
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  const edit = page.getByRole("dialog", { name: "Edit deal" });
+  await edit.getByLabel("Stage").selectOption("won");
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Deal saved")).toBeVisible();
+  const saved = await (await page.request.get(`/api/deals/${created.id}`)).json();
+  expect(saved.stage).toBe("won");
+  expect(saved.close_date).toBe(meta.today);
+});

@@ -338,6 +338,7 @@ Search is a case-insensitive `LIKE '%q%'` across the listed columns, joined to t
 | Method and path | Returns |
 |---|---|
 | `GET /api/dashboard` | `kpis`, `revenue_by_month[12]`, `closed_by_month[12]` (won and lost counts and values), `funnel[5]`, `open_by_stage[4]`, `follow_ups {overdue, today, upcoming}`, `recent_activity[15]` |
+| `GET /api/follow-ups` | every open follow-up, `{overdue, today, upcoming}`, each `{count, items}` (the dashboard holds the first 50 of each; this is its "Show all", R-DASH-6) |
 | `GET /api/search?q=` | `{organizations[≤5], contacts[≤5], deals[≤5]}` |
 | `GET /api/meta` | stages with default probabilities, today's date, app version |
 

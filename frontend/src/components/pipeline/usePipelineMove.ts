@@ -2,10 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "../../api/client";
 import { invalidateAll, keys } from "../../api/keys";
-import type { MoveResult, PipelineBoard } from "../../api/types";
+import type { Deal, MoveResult, PipelineBoard } from "../../api/types";
 import { applyMove, serverIndex } from "../../lib/move";
 import { stageLabel } from "../../lib/stages";
 import type { MoveTarget } from "./MoveMenu";
+
+/** Where a move put the card: its place in the whole column, and whether it is among the cards shown. */
+export interface MoveOutcome {
+  index: number;
+  count: number;
+  shown: boolean;
+}
 
 /** R-PIPE-5: the board changes as soon as a card is dropped; a rejected move puts it back. */
 export function usePipelineMove(params: { q?: string; filter?: string }) {
@@ -34,14 +41,37 @@ export function usePipelineMove(params: { q?: string; filter?: string }) {
     onSettled: () => invalidateAll(qc),
   });
   /** Move a card; `visibleIndex` is its place among the cards shown in the target column. */
-  const move = (t: MoveTarget) => {
+  const move = async (t: MoveTarget): Promise<MoveOutcome | null> => {
+    let next: Deal | undefined;
+    if (t.pastNext) {
+      // The next card (matching the filter, if any) isn't loaded: fetch it to know where "below it" is.
+      const loaded = qc.getQueryData<PipelineBoard>(key)?.columns.find((c) => c.stage === t.stage)?.deals.length ?? 0;
+      try {
+        const res = await api.get<{ deals: Deal[] }>(`/pipeline/${t.stage}`, { offset: loaded, limit: 1, ...params });
+        next = res.deals[0];
+      } catch (err) {
+        toast.error(`Couldn't move ${t.deal.name}. ${err instanceof ApiError ? err.message : "Try again."}`);
+        return null;
+      }
+      if (!next) return null;
+    }
     const prev = qc.getQueryData<PipelineBoard>(key);
-    const shown = prev?.columns.find((c) => c.stage === t.stage)?.deals ?? [];
-    const index = serverIndex(shown, t.visibleIndex, t.deal, t.stage);
+    const target = prev?.columns.find((c) => c.stage === t.stage);
+    const shownDeals = target?.deals ?? [];
+    // The moving card's own position comes from the board, which earlier optimistic moves keep up to date.
+    const deal = prev?.columns.flatMap((c) => c.deals).find((d) => d.id === t.deal.id) ?? t.deal;
+    const index = next
+      ? serverIndex([...shownDeals, next], shownDeals.length, deal, t.stage)
+      : t.toEnd
+        ? Math.max(0, (target?.count ?? 0) - (deal.stage === t.stage ? 1 : 0))
+        : serverIndex(shownDeals, t.visibleIndex, deal, t.stage);
     // Optimistic update, applied at once so the card never jumps back (risk 1).
     void qc.cancelQueries({ queryKey: ["pipeline"] }, { revert: false });
-    if (prev) qc.setQueryData(key, applyMove(prev, t.deal.id, t.stage, t.visibleIndex));
+    const after = prev ? applyMove(prev, t.deal.id, t.stage, t.visibleIndex, index) : undefined;
+    if (after) qc.setQueryData(key, after);
     mutation.mutate({ ...t, index, prev });
+    const col = after?.columns.find((c) => c.stage === t.stage);
+    return { index, count: col?.count ?? 0, shown: !!col?.deals.some((d) => d.id === t.deal.id) };
   };
   return { move, isPending: mutation.isPending };
 }

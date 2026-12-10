@@ -53,11 +53,11 @@ export function Column({
       <SortableContext id={column.stage} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className={s.cards} data-cards="">
           {deals.map((d, i) => (
-            <SortableDealCard key={d.id} deal={d} onMove={onMove} position={i + 1} count={deals.length} />
+            <SortableDealCard key={d.id} deal={d} onMove={onMove} position={i + 1} count={deals.length} total={column.count} />
           ))}
           {deals.length === 0 && <div className={s.emptyCol}>No deals here. Drop a card or add one.</div>}
           {remaining > 0 && (
-            <Button size="sm" className={s.more} onClick={onMore} disabled={loadingMore}>
+            <Button size="sm" className={s.more} onClick={onMore} disabled={loadingMore} data-show-more="">
               {loadingMore ? "Loading…" : `Show ${Math.min(30, remaining)} more`}
             </Button>
           )}

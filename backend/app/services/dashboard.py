@@ -34,6 +34,34 @@ def _sum_value(conn, *where) -> tuple[int, int]:
     return row[0], row[1]
 
 
+def open_follow_ups(conn: Connection, limit: int | None = None) -> dict:
+    """BR-12: open follow-ups by group, oldest first, each with its full count.
+
+    The dashboard takes the first `limit` of each group; GET /api/follow-ups (the
+    dashboard's "Show all") takes them all.
+    """
+    today = clock.today()
+    horizon = today + timedelta(days=UPCOMING_DAYS)
+    open_fu = sa.and_(acts.c.done.is_(False), acts.c.follow_up_date.is_not(None))
+    groups = {
+        "overdue": acts.c.follow_up_date < today,
+        "today": acts.c.follow_up_date == today,
+        "upcoming": sa.and_(acts.c.follow_up_date > today, acts.c.follow_up_date <= horizon),
+    }
+    out = {}
+    for name, cond in groups.items():
+        n = conn.execute(sa.select(sa.func.count()).select_from(acts).where(open_fu, cond)).scalar()
+        stmt = (
+            select_activities()
+            .where(open_fu, cond)
+            .order_by(acts.c.follow_up_date, acts.c.occurred_at, acts.c.id)
+        )
+        if limit is not None:
+            stmt = stmt.limit(limit)
+        out[name] = {"count": n, "items": [act_serialize(r) for r in conn.execute(stmt).mappings()]}
+    return out
+
+
 def dashboard(conn: Connection) -> dict:
     today = clock.today()
     months = _months(today)
@@ -87,24 +115,7 @@ def dashboard(conn: Connection) -> dict:
         conn.execute(sa.select(deals.c.stage, deals.c.furthest_stage, deals.c.value_cents)).mappings()
     )
 
-    # Follow-ups (BR-12).
-    horizon = today + timedelta(days=UPCOMING_DAYS)
-    open_fu = sa.and_(acts.c.done.is_(False), acts.c.follow_up_date.is_not(None))
-    groups = {
-        "overdue": acts.c.follow_up_date < today,
-        "today": acts.c.follow_up_date == today,
-        "upcoming": sa.and_(acts.c.follow_up_date > today, acts.c.follow_up_date <= horizon),
-    }
-    follow_ups = {}
-    for name, cond in groups.items():
-        n = conn.execute(sa.select(sa.func.count()).select_from(acts).where(open_fu, cond)).scalar()
-        items = conn.execute(
-            select_activities()
-            .where(open_fu, cond)
-            .order_by(acts.c.follow_up_date, acts.c.occurred_at, acts.c.id)
-            .limit(FOLLOW_UP_LIMIT)
-        ).mappings()
-        follow_ups[name] = {"count": n, "items": [act_serialize(r) for r in items]}
+    follow_ups = open_follow_ups(conn, FOLLOW_UP_LIMIT)
 
     recent = [
         act_serialize(r)

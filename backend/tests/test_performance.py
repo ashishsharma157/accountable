@@ -37,6 +37,7 @@ CALLS = [
     "/api/pipeline?q=renewal",
     "/api/pipeline/new?offset=50&limit=30",
     "/api/dashboard",
+    "/api/follow-ups",
     "/api/search?q=an",
     "/api/search?q=harbour",
     "/api/contacts/42/activities",
@@ -59,6 +60,14 @@ def test_move_under_300ms(big):
     r = big.post("/api/deals/7/move", json={"stage": "proposal", "index": 3})
     assert r.status_code == 200
     assert (time.perf_counter() - start) * 1000 < 300
+
+
+def test_follow_ups_show_all_is_complete(big):
+    """The large set has hundreds of open follow-ups; "Show all" gets every one."""
+    f = big.get("/api/follow-ups").json()
+    assert f["overdue"]["count"] > 50
+    for g in ("overdue", "today", "upcoming"):
+        assert len(f[g]["items"]) == f[g]["count"]
 
 
 def test_board_first_load_at_most_50_per_column(big):

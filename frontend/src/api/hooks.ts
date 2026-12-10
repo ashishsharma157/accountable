@@ -87,10 +87,39 @@ export function useTimeline(kind: "contact" | "deal", id: number) {
 }
 
 // Views ---------------------------------------------------------------------
+/** The board loads this many cards per column at first (R-PIPE-10); "Show more" adds to them. */
+export const FIRST_CARDS = 50;
+
+/**
+ * The board. A refetch (after any change, or on coming back to the page) loads as many
+ * cards per column as the cached board already shows, so cards loaded with "Show more"
+ * stay for as long as the board is cached (R-PIPE-10).
+ */
 export function usePipeline(params: { q?: string; filter?: string }) {
+  const qc = useQueryClient();
+  const key = keys.pipeline(params);
   return useQuery({
-    queryKey: keys.pipeline(params),
-    queryFn: () => api.get<PipelineBoard>("/pipeline", params),
+    queryKey: key,
+    queryFn: async () => {
+      const shown = qc.getQueryData<PipelineBoard>(key);
+      const board = await api.get<PipelineBoard>("/pipeline", params);
+      const columns = await Promise.all(
+        board.columns.map(async (c) => {
+          let deals = c.deals;
+          const had = shown?.columns.find((x) => x.stage === c.stage)?.deals.length ?? 0;
+          let left = Math.min(Math.max(0, had - FIRST_CARDS), c.count - deals.length);
+          while (left > 0) {
+            const limit = Math.min(left, 200);
+            const res = await api.get<{ deals: Deal[] }>(`/pipeline/${c.stage}`, { offset: deals.length, limit, ...params });
+            if (!res.deals.length) break;
+            deals = [...deals, ...res.deals.filter((d) => !deals.some((x) => x.id === d.id))];
+            left -= limit;
+          }
+          return deals === c.deals ? c : { ...c, deals };
+        }),
+      );
+      return { ...board, columns };
+    },
     placeholderData: keepPreviousData,
   });
 }
@@ -101,6 +130,15 @@ export function useDashboard() {
     queryFn: () => api.get<Dashboard>("/dashboard"),
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
+  });
+}
+
+/** Every open follow-up, for the dashboard's "Show all" (R-DASH-6); the dashboard itself has the first 50 per group. */
+export function useAllFollowUps(enabled: boolean) {
+  return useQuery({
+    queryKey: ["follow-ups"],
+    queryFn: () => api.get<Dashboard["follow_ups"]>("/follow-ups"),
+    enabled,
   });
 }
 

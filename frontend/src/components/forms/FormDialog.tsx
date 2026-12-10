@@ -17,7 +17,7 @@ export function FormDialog({
   width,
 }: {
   title: string;
-  onSubmit: (e?: FormEvent) => void;
+  onSubmit: (e?: FormEvent) => void | Promise<void>;
   onClose: () => void;
   dirty: boolean;
   saving?: boolean;
@@ -28,6 +28,17 @@ export function FormDialog({
   const [asking, setAsking] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
+  // One save at a time: Ctrl/⌘+Enter pressed twice (or held) must not create the record twice.
+  const submitting = useRef(false);
+  const save = async (e?: FormEvent) => {
+    if (submitting.current || saving) return;
+    submitting.current = true;
+    try {
+      await onSubmit(e);
+    } finally {
+      submitting.current = false;
+    }
+  };
   const attemptClose = () => {
     if (dirty && !asking) {
       setAsking(true);
@@ -51,12 +62,12 @@ export function FormDialog({
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit(e);
+          void save(e);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
-            onSubmit();
+            if (!e.repeat) void save();
           }
         }}
       >

@@ -36,6 +36,42 @@ Tick each in a real browser with the developer console open; there should be no 
 - [ ] Open the app in Edge and Firefox (and Safari if you have it).
 - [ ] Sign-off: you've used it yourself and it does what `docs/intent.md` asks.
 
+## Review findings (2026-12-09, `mvp` against `main`, per `docs/REVIEW.md`)
+
+Important:
+1. [x] Moving a deal to Won or Lost from the deal form doesn't set its close date to today (BR-3): the form always sends `close_date`, and the server only applies BR-3 when it's left out (`DealForm.tsx`, `services/deals.py`).
+
+Others:
+2. [x] Two pipeline moves in quick succession can place the second card wrongly: after a move only the moved card's `position` is updated in the cache, so the next move's index uses stale positions (`usePipelineMove.ts`, `lib/move.ts`).
+3. [x] Cards loaded with "Show 30 more" disappear after any change, because every write refetches the board with only its first 50 cards per column (`pages/Pipeline.tsx`).
+4. [x] Ctrl/⌘+Enter can save a form twice (duplicate records): the shortcut doesn't check that a save is already running (`FormDialog.tsx`).
+5. [x] "Show all N" follow-ups can list fewer than N: the dashboard returns at most 50 per group (`services/dashboard.py`, `FollowUps.tsx`).
+6. [x] "Bottom of column" in "Move to…" places the card after the last loaded card, not at the real bottom, when a column has more than 50 deals (`MoveMenu.tsx`).
+
+Nits:
+7. [x] Creating a deal at Won makes its contact a customer without updating the contact's `updated_at` (`services/deals.py`).
+8. [x] `dispose_engine` builds an engine if none was cached, and clears the cache without disposing the other engines (`db.py`).
+9. [x] The pipeline's late count computes the search clause twice in one long line (`services/pipeline.py`).
+10. [x] "Show 30 more" fails silently if the request fails; errors should show in a toast (R-SHELL-4) (`pages/Pipeline.tsx`).
+
+## Review findings, second pass (2026-12-09, `mvp` with the fixes above)
+
+No Important findings. Others:
+11. [x] "Move down" and "Bottom of column" are disabled on the last loaded card of a column with more than 50 deals, because the menu gets the number of loaded cards, not the column's count (`Column.tsx`, `MoveMenu.tsx`).
+12. [x] Cards loaded with "Show more" are still dropped after leaving the pipeline and coming back: the extra-card counts live in a `useRef` that unmounts, while the cached board outlives it (`pages/Pipeline.tsx`).
+13. [x] `GET /api/follow-ups` returns every open follow-up with no limit (about 1,600 with the large data set) and isn't in the performance test (NFR-4) (`services/dashboard.py`, `test_performance.py`).
+14. [x] `GET /api/follow-ups` isn't listed in `spec.md` §7.
+
+Nit:
+15. [x] `_apply_stage_change` has two branches that do the same thing for the close date (`services/deals.py`).
+
+## Review findings, third pass (2026-12-09)
+
+No Important findings and no nits. Others:
+16. [x] When a "Move to…" action takes the card past the loaded cards ("Move down" from the last card shown, "Bottom of column" in a long column), the card leaves view and keyboard focus is lost; the message bar doesn't say where it went (NFR-6) (`MoveMenu.tsx`, `lib/move.ts`).
+17. [x] In a filtered pipeline with more than 50 matching cards, "Move down" from the last card shown moves it one place in the whole column, possibly past a hidden card only, and the card then vanishes though it's still the last matching card (`MoveMenu.tsx`).
+18. Seen while testing, not from the review: the large-data timing test's pipeline load (limit 1 s) measured 721–1,044 ms over several runs here, both with and without these fixes (the committed code also hit 1,016 ms), so it fails now and then. It was 545 ms when phase 9 was logged. Not fixed: needs a look at the pipeline's first load (six columns of 50 cards) before sign-off.
+
 ## Log
 
 - 2026-12-08: Intent clarified with the user and `docs/intent.md` updated: what deleting does, stage probabilities, what winning a deal does, Won/Lost pipeline columns, required fields, global search, shortcuts, pagination, performance, browsers, accessibility, and more success criteria.
@@ -54,3 +90,6 @@ Tick each in a real browser with the developer console open; there should be no 
 - 2026-12-08: Phase 9 in progress: everything automated is done and the "How to run" guide is above (place confirmed by the user: STATUS.md, decision 10). Still open: the walkthrough below, Edge/Firefox/Safari by hand, and the user's sign-off (criteria 11 and 12). Added: an axe scan of every screen, form dialog, record picker, row menu, delete dialog, global search and shortcuts panel (`accessibility.spec.ts`); `npm run seed` restoring the sample data (`persistence.spec.ts`); the migration upgrade test (a 0001 database with the sample data upgrades with every row intact); and `npm run test:perf`, an on-demand run on the large data set (on this machine: dashboard 317 ms, tables 180–226 ms, pipeline 545 ms, contact page 136 ms, search 4–13 ms; limits 1 s and 200 ms). A copy holding only the files a commit would contain passes `npm install` then `npm test` (155 pytest, 80 Vitest, 58 Playwright). Other browsers, run by hand with `E2E_BROWSER=firefox|webkit npm run test:e2e`: Firefox 55 of 58 pass, the other 3 are Playwright's Firefox crashing inside the axe scanner (the same scans pass in Chrome); WebKit (Playwright's Windows build, a stand-in for Safari) passes keyboard and menu moves and drag to Won, but three plain mouse drags on the pipeline don't register, Tab skips links (Safari's default), and cancelled requests are logged as errors: to check in real Safari if possible. Fixes found on the way: keyboard moves no longer cancel when a card re-renders in its new column (Firefox), and the tests wait for the board before reading cards.
 - 2026-12-08: `AGENTS.md` now has a Testing section: `npm test` runs pytest, Vitest and Playwright, stops at the first suite that fails and exits non-zero. Fixed a bug it found: after deleting a record from its own page, the page could still be mounted when the data refreshed and fetched the deleted record again (a 404 in the console, failing `delete.spec.ts`). Deleted records are now remembered and their page queries switched off; their pages show "not found". `npm test`: 155 pytest, 80 Vitest, 58 Playwright, all pass.
 - 2026-12-08: Compared the running app with the option 2 mockups in Chrome at 1425 px (Playwright). Fixed: on the dashboard's recent activity (and every timeline), rows with an edit/delete "…" button were about 7 px taller, with a bigger gap under the title, than stage-change rows; all rows are now the same height. Added the "F" key hint the mockup shows in the pipeline's filter box, in every table and board search box (F focuses them). Different from the mockup on purpose: no user avatar in the rail (decision 12), a shortcuts button at the bottom of the rail, columns that scroll inside themselves (spec §10), and 15 recent activities (R-DASH-7). `npm test` passes.
+- 2026-12-09: Reviewed `mvp` against `main` per `docs/REVIEW.md` (findings above) and fixed all ten. (1) The server now applies BR-3 when a request repeats the deal's current close date, as the deal form does; a new close date in the same request is still kept. (2) Optimistic pipeline moves renumber every card's `position` as BR-8 does, so a quick second move sends the right index. (3) The board remembers how many cards "Show more" loaded per column and loads them again on refetch. (4) Forms save once per Ctrl/⌘+Enter, ignoring repeats and presses while saving. (5) New `GET /api/follow-ups` returns every open follow-up; the dashboard's "Show all" uses it when a group has more than 50. (6) "Bottom of column" sends the column's full length; a card placed past the loaded cards leaves the view until "Show more". Nits: contact `updated_at` set when a deal is created at Won; `dispose_engine` disposes every cached engine; the Late count reuses the pipeline filters; "Show more" errors show a toast. New tests: 3 pytest, 2 Vitest, 1 Playwright. `npm test`: 158 pytest, 82 Vitest, 59 Playwright, all pass.
+- 2026-12-09: Second review pass (findings 11–15 above), all fixed. (11) The "Move to…" menu now knows the column's full count: "Move down" and "Bottom of column" work from the last card shown, and "Move down" there sends the server index one place down. (12) The board now works out on each refetch how many cards to reload from the cached board itself, so cards loaded with "Show more" stay as long as the board is cached, including after leaving the pipeline and coming back (replaces the page-level ref). (13) `GET /api/follow-ups` is in the performance test, and it answers in under 300 ms with the large data set (about 1,600 open follow-ups). (14) `spec.md` §7 lists `GET /api/follow-ups`. (15) The close-date rule is one branch. New tests: 2 pytest (performance), 1 Vitest, and a long-column browser test in `npm run test:perf` (Show more, Move down from the last card shown, leaving and coming back). `npm test`: 160 pytest, 83 Vitest, 59 Playwright, all pass; `npm run test:perf`: 3 pass.
+- 2026-12-09: Third review pass (findings 16–17 above), both fixed. (16) When "Move to…" puts a card below the cards shown, the board's message bar says where it went ("Moved … to position 81 of 120 in Proposal, below the cards shown. Use Show more to see it.") and focus moves to the column's "Show more" button. (17) "Move down" from the last card shown now fetches the next card (the next matching one when the board is filtered) and moves below it, so it always passes a card the user could see. New browser tests in `npm run test:perf`: focus and message after a card leaves view, and Move down on the Late-filtered board. `npm test`: 160 pytest, 83 Vitest, 59 Playwright, all pass. `npm run test:perf`: the 3 functional tests pass; the timing test is flaky (finding 18).

@@ -120,7 +120,9 @@ def _apply_stage_change(conn: Connection, deal: dict, new_stage: str, values: di
     out["probability"] = rules.probability_after_update(
         old, new_stage, deal["probability"], values.get("probability")
     )
-    if "close_date" not in values:
+    # BR-3, unless the same request sets a new close date. A form that sends the date
+    # unchanged (or blank when there is none) hasn't set one.
+    if "close_date" not in values or values["close_date"] == deal["close_date"]:
         out["close_date"] = rules.close_date_after_stage_change(
             old, new_stage, deal["close_date"], clock.today()
         )
@@ -158,7 +160,11 @@ def create(conn: Connection, values: dict) -> dict:
     write_positions(conn, stage, [id_, *ids])  # BR-8: top of its column
     customer = row.get("main_contact_id") if stage == "won" else None  # BR-4
     if customer is not None:
-        conn.execute(sa.update(contacts).where(contacts.c.id == customer).values(status="customer"))
+        conn.execute(
+            sa.update(contacts)
+            .where(contacts.c.id == customer)
+            .values(status="customer", updated_at=clock.now())
+        )
     return get(conn, id_)
 
 

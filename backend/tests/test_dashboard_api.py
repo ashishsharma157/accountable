@@ -96,3 +96,15 @@ def test_winning_a_deal_and_adding_a_follow_up_change_the_figures(data):
     assert after["follow_ups"]["today"]["count"] == before["follow_ups"]["today"]["count"] + 1
     assert after["recent_activity"][0]["type"] in ("note", "stage_change")
     assert any(r["description"] == "Moved from Negotiation to Won" for r in after["recent_activity"])
+
+
+def test_follow_ups_show_all_returns_every_item(api):
+    """R-DASH-6: the dashboard lists the first 50 per group; /api/follow-ups lists them all."""
+    c = api.contact(name="Many")
+    for i in range(55):
+        api.activity(contact_id=c["id"], description=f"late {i}", follow_up_date="2026-11-01")
+    dash = get(api)["follow_ups"]["overdue"]
+    assert dash["count"] == 55 and len(dash["items"]) == 50
+    full = api.ok(api.c.get("/api/follow-ups"))
+    assert full["overdue"]["count"] == 55 and len(full["overdue"]["items"]) == 55
+    assert set(full) == {"overdue", "today", "upcoming"}
