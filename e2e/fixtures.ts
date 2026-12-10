@@ -12,7 +12,11 @@ export const test = base.extend<Fixtures>({
       const errors: string[] = [];
       page.on("console", (msg) => {
         // Firefox reports a font download cut short by navigating away (NS_BINDING_ABORTED) as an error.
-        if (msg.type() === "error" && !/downloadable font: download failed .*status=2152398850/.test(msg.text())) errors.push(msg.text());
+        if (
+          msg.type() === "error" &&
+          !/downloadable font: download failed .*status=2152398850/.test(msg.text())
+        )
+          errors.push(msg.text());
       });
       page.on("pageerror", (err) => errors.push(String(err)));
       await use(errors);
@@ -50,13 +54,27 @@ import AxeBuilder from "@axe-core/playwright";
 /** An axe scan with no serious or critical issues (NFR-6). */
 export async function expectAccessible(page: Page, include?: string) {
   // Let open/close animations finish, so colours are measured at full opacity.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-  let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running"),
+  );
+  let builder = new AxeBuilder({ page }).withTags([
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+  ]);
   if (include) builder = builder.include(include);
   const results = await builder.analyze();
   const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(
-    bad.map((v) => `${v.id}: ${v.help} — ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`),
+    bad.map(
+      (v) =>
+        `${v.id}: ${v.help} — ${v.nodes
+          .slice(0, 3)
+          .map((n) => n.target.join(" "))
+          .join(", ")}`,
+    ),
     "serious or critical accessibility issues",
   ).toEqual([]);
 }
@@ -93,14 +111,19 @@ export async function pick(page: Page, label: string, search: string, option?: R
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: label, exact: true }).click();
   await page.getByRole("combobox", { name: /^Find / }).fill(search);
-  await page.getByRole("option", { name: option ?? new RegExp(search, "i") }).first().click();
+  await page
+    .getByRole("option", { name: option ?? new RegExp(search, "i") })
+    .first()
+    .click();
 }
 
 /** Wait for a table search to settle (200 ms debounce + request). */
 export async function tableSearch(page: Page, label: string, text: string) {
   const box = page.getByRole("searchbox", { name: label });
   await box.fill(text);
-  await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(text).replace(/%20/g, "(\+|%20)")}`));
+  await expect(page).toHaveURL(
+    new RegExp(`q=${encodeURIComponent(text).replace(/%20/g, "(\\+|%20)")}`),
+  );
 }
 
 export function row(page: Page, name: string) {
@@ -121,7 +144,12 @@ export async function cardNames(page: Page, stage: string): Promise<string[]> {
 }
 
 /** Drag a card with the mouse in small steps (risk 3), dropping on the upper or lower half of the target. */
-export async function dragTo(page: Page, card: import("@playwright/test").Locator, target: import("@playwright/test").Locator, where: "upper" | "lower" | "center" = "center") {
+export async function dragTo(
+  page: Page,
+  card: import("@playwright/test").Locator,
+  target: import("@playwright/test").Locator,
+  where: "upper" | "lower" | "center" = "center",
+) {
   await card.scrollIntoViewIfNeeded();
   const a = (await card.boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + 14);
@@ -129,7 +157,12 @@ export async function dragTo(page: Page, card: import("@playwright/test").Locato
   await page.mouse.move(a.x + a.width / 2 + 8, a.y + 22, { steps: 4 });
   await target.scrollIntoViewIfNeeded();
   const b = (await target.boundingBox())!;
-  const y = where === "upper" ? b.y + b.height * 0.2 : where === "lower" ? b.y + b.height * 0.8 : b.y + b.height / 2;
+  const y =
+    where === "upper"
+      ? b.y + b.height * 0.2
+      : where === "lower"
+        ? b.y + b.height * 0.8
+        : b.y + b.height / 2;
   await page.mouse.move(b.x + b.width / 2, y, { steps: 18 });
   await page.mouse.move(b.x + b.width / 2, y + 2, { steps: 3 });
   await page.mouse.up();

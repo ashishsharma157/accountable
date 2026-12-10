@@ -2,7 +2,9 @@ import { test, expect, freshData, tableSearch, row, pick, expectAccessible } fro
 
 freshData();
 
-test("the status filter shows the right counts and keeps its value after a reload", async ({ page }) => {
+test("the status filter shows the right counts and keeps its value after a reload", async ({
+  page,
+}) => {
   await page.goto("/contacts");
   const group = page.getByRole("group", { name: "Filter by status" });
   await expect(group.getByRole("button", { name: "All 120" })).toBeVisible();
@@ -12,19 +14,29 @@ test("the status filter shows the right counts and keeps its value after a reloa
   await group.getByRole("button", { name: /Customers/ }).click();
   await expect(page).toHaveURL(/status=customer/);
   await expect(page.getByText("1–25 of 35")).toBeVisible();
-  for (const badge of await page.getByRole("row").locator("td:nth-child(6)").allInnerTexts()) expect(badge).toBe("Customer");
+  for (const badge of await page.getByRole("row").locator("td:nth-child(6)").allInnerTexts())
+    expect(badge).toBe("Customer");
   await page.reload();
-  await expect(page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /Customers/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page
+      .getByRole("group", { name: "Filter by status" })
+      .getByRole("button", { name: /Customers/ }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("1–25 of 35")).toBeVisible();
   // Page 2, then a new filter goes back to page 1.
   await page.getByRole("button", { name: "Next page" }).click();
   await expect(page.getByText("26–35 of 35")).toBeVisible();
-  await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /Leads/ }).click();
+  await page
+    .getByRole("group", { name: "Filter by status" })
+    .getByRole("button", { name: /Leads/ })
+    .click();
   await expect(page.getByText("1–25 of 50")).toBeVisible();
   await expectAccessible(page);
 });
 
-test("add, search, sort, edit and delete a contact; each change survives a reload", async ({ page }) => {
+test("add, search, sort, edit and delete a contact; each change survives a reload", async ({
+  page,
+}) => {
   await page.goto("/contacts");
   await page.getByRole("button", { name: "Add contact" }).click();
   const dialog = page.getByRole("dialog", { name: "New contact" });
@@ -38,7 +50,10 @@ test("add, search, sort, edit and delete a contact; each change survives a reloa
   // Sort by name descending; still the one row.
   await page.getByRole("columnheader", { name: /Name/ }).getByRole("button").click();
   await page.getByRole("columnheader", { name: /Name/ }).getByRole("button").click();
-  await expect(page.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "descending");
+  await expect(page.getByRole("columnheader", { name: /Name/ })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
 
   await page.getByRole("button", { name: "Edit Quentin Zarkov" }).click();
   const edit = page.getByRole("dialog", { name: "Edit contact" });
@@ -57,7 +72,10 @@ test("add, search, sort, edit and delete a contact; each change survives a reloa
 
   await page.getByRole("button", { name: "More actions for Quentin Zarkov" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  await page.getByRole("dialog", { name: "Delete Quentin Zarkov?" }).getByRole("button", { name: "Delete" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete Quentin Zarkov?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
   await expect(page.getByText("Contact deleted")).toBeVisible();
   await page.reload();
   await expect(page.getByText("No contacts match “zarkov”")).toBeVisible();
@@ -73,11 +91,15 @@ test("the contact page links to its organization and lists its deals", async ({ 
     const contact = await (await page.request.get(`/api/contacts/${deal.main_contact_id}`)).json();
     if (contact.organization_name) {
       await details.getByRole("link", { name: contact.organization_name }).click();
-      await expect(page.getByRole("heading", { level: 1, name: contact.organization_name })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 1, name: contact.organization_name }),
+      ).toBeVisible();
       await page.goBack();
     }
   }
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: deal.name })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: deal.name }),
+  ).toBeVisible();
   await expect(page.getByRole("list", { name: /Timeline for/ })).toBeVisible();
   await expectAccessible(page);
 });

@@ -3,8 +3,9 @@
 Revision ID: 0001
 Revises:
 """
-from alembic import op
+
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0001"
 down_revision = None
@@ -42,16 +43,22 @@ def upgrade() -> None:
         sa.Column("email", sa.Text),
         sa.Column("phone", sa.Text),
         sa.Column("job_title", sa.Text),
-        sa.Column("organization_id", sa.Integer, sa.ForeignKey("organizations.id", ondelete="SET NULL")),
+        sa.Column(
+            "organization_id", sa.Integer, sa.ForeignKey("organizations.id", ondelete="SET NULL")
+        ),
         sa.Column("status", sa.Text, nullable=False, server_default="lead"),
         *_ts(),
-        sa.CheckConstraint(_in("status", ["lead", "qualified", "customer"]), name="ck_contacts_status"),
+        sa.CheckConstraint(
+            _in("status", ["lead", "qualified", "customer"]), name="ck_contacts_status"
+        ),
     )
     op.create_table(
         "deals",
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("name", sa.Text, nullable=False),
-        sa.Column("organization_id", sa.Integer, sa.ForeignKey("organizations.id", ondelete="SET NULL")),
+        sa.Column(
+            "organization_id", sa.Integer, sa.ForeignKey("organizations.id", ondelete="SET NULL")
+        ),
         sa.Column("main_contact_id", sa.Integer, sa.ForeignKey("contacts.id", ondelete="SET NULL")),
         sa.Column("stage", sa.Text, nullable=False),
         sa.Column("value_cents", sa.Integer, nullable=False),
@@ -77,7 +84,9 @@ def upgrade() -> None:
         sa.Column("from_stage", sa.Text),
         sa.Column("to_stage", sa.Text),
         *_ts(),
-        sa.CheckConstraint(_in("type", ["note", "call", "email", "stage_change"]), name="ck_activities_type"),
+        sa.CheckConstraint(
+            _in("type", ["note", "call", "email", "stage_change"]), name="ck_activities_type"
+        ),
     )
     op.create_index("ix_organizations_name_lower", "organizations", [sa.text("lower(name)")])
     op.create_index("ix_organizations_industry", "organizations", ["industry"])

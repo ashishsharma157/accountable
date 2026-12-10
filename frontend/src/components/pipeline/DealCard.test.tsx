@@ -7,9 +7,20 @@ import { TooltipProvider } from "../ui/Tooltip";
 import { SortableDealCard, initials } from "./DealCard";
 
 const base: Deal = {
-  id: 7, name: "Acme renewal", organization_id: 1, organization_name: "Acme", main_contact_id: 2, contact_name: "Ann van Lee",
-  stage: "proposal", value_cents: 1_250_000, probability: 50, close_date: "2026-11-28", position: 0, furthest_stage: "proposal",
-  expected_revenue_cents: 625_000, is_late: false,
+  id: 7,
+  name: "Acme renewal",
+  organization_id: 1,
+  organization_name: "Acme",
+  main_contact_id: 2,
+  contact_name: "Ann van Lee",
+  stage: "proposal",
+  value_cents: 1_250_000,
+  probability: 50,
+  close_date: "2026-11-28",
+  position: 0,
+  furthest_stage: "proposal",
+  expected_revenue_cents: 625_000,
+  is_late: false,
 };
 
 function renderCard(deal: Deal) {
@@ -44,6 +55,10 @@ test("the probability ring shows the percentage, with the value and contact init
   expect(screen.getByRole("img", { name: "65% probability" })).toHaveTextContent("65");
   expect(screen.getByText("$12,500")).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Main contact Ann van Lee" })).toHaveTextContent("AL");
-  expect(screen.getByRole("link", { name: /^Acme renewal, Proposal, position 2 of 7/ })).toHaveAttribute("href", "/deals/7");
+  expect(
+    screen.getByRole("link", { name: /^Acme renewal, Proposal, position 2 of 7/ }),
+  ).toHaveAttribute("href", "/deals/7");
   expect(initials("Cher")).toBe("C");
+  expect(initials(null)).toBe("");
+  expect(initials("  ")).toBe("");
 });

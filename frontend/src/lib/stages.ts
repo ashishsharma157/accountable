@@ -15,12 +15,60 @@ export interface StageInfo {
 
 /** Spec §2.2 and decision 1: the fixed stages in order, with their colours. */
 export const STAGES: StageInfo[] = [
-  { key: "new", label: "New", open: true, defaultProbability: 10, color: "var(--cerulean)", text: "var(--cerulean-text)", tint: "var(--cerulean-tint)" },
-  { key: "qualified", label: "Qualified", open: true, defaultProbability: 25, color: "var(--sea)", text: "var(--sea-text)", tint: "var(--sea-tint)" },
-  { key: "proposal", label: "Proposal", open: true, defaultProbability: 50, color: "var(--marigold)", text: "var(--marigold-text)", tint: "var(--marigold-tint)" },
-  { key: "negotiation", label: "Negotiation", open: true, defaultProbability: 75, color: "var(--coral)", text: "var(--coral-text)", tint: "var(--coral-tint)" },
-  { key: "won", label: "Won", open: false, defaultProbability: 100, color: "var(--sea-text)", text: "var(--sea-text)", tint: "var(--sea-tint)" },
-  { key: "lost", label: "Lost", open: false, defaultProbability: 0, color: "var(--raspberry)", text: "var(--raspberry-text)", tint: "var(--raspberry-tint)" },
+  {
+    key: "new",
+    label: "New",
+    open: true,
+    defaultProbability: 10,
+    color: "var(--cerulean)",
+    text: "var(--cerulean-text)",
+    tint: "var(--cerulean-tint)",
+  },
+  {
+    key: "qualified",
+    label: "Qualified",
+    open: true,
+    defaultProbability: 25,
+    color: "var(--sea)",
+    text: "var(--sea-text)",
+    tint: "var(--sea-tint)",
+  },
+  {
+    key: "proposal",
+    label: "Proposal",
+    open: true,
+    defaultProbability: 50,
+    color: "var(--marigold)",
+    text: "var(--marigold-text)",
+    tint: "var(--marigold-tint)",
+  },
+  {
+    key: "negotiation",
+    label: "Negotiation",
+    open: true,
+    defaultProbability: 75,
+    color: "var(--coral)",
+    text: "var(--coral-text)",
+    tint: "var(--coral-tint)",
+  },
+  {
+    key: "won",
+    label: "Won",
+    open: false,
+    defaultProbability: 100,
+    color: "var(--sea-text)",
+    text: "var(--sea-text)",
+    tint: "var(--sea-tint)",
+  },
+  {
+    key: "lost",
+    label: "Lost",
+    open: false,
+    defaultProbability: 0,
+    color: "var(--raspberry)",
+    text: "var(--raspberry-text)",
+    tint: "var(--raspberry-tint)",
+  },
 ];
 
 export const STAGE_KEYS = STAGES.map((s) => s.key);

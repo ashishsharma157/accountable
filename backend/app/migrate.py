@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from alembic import command
-from alembic.runtime.migration import MigrationContext
 from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
 
 from .db import get_engine
 

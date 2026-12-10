@@ -2,7 +2,15 @@ import * as T from "@radix-ui/react-tooltip";
 import type { ReactNode } from "react";
 import s from "./ui.module.css";
 
-export function Tooltip({ content, children, side = "right" }: { content: ReactNode; children: ReactNode; side?: "right" | "top" | "bottom" | "left" }) {
+export function Tooltip({
+  content,
+  children,
+  side = "right",
+}: {
+  content: ReactNode;
+  children: ReactNode;
+  side?: "right" | "top" | "bottom" | "left";
+}) {
   return (
     <T.Root delayDuration={200}>
       <T.Trigger asChild>{children}</T.Trigger>

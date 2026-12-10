@@ -12,15 +12,26 @@
     "dev:api": "node scripts/api.mjs --reload",
     "dev:web": "npm run dev --workspace frontend",
     "test": "node scripts/test.mjs",
-    "test:api": "uv run pytest",
+    "test:api": "uv run pytest --cov",
     "test:web": "npm run test --workspace frontend",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "test:perf": "playwright test --config e2e/perf/playwright.perf.config.ts",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "prettier --write . && uv run ruff format"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.75.0"
   }
 }

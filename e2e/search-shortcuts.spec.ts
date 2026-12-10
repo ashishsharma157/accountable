@@ -10,7 +10,9 @@ async function aContact(page: import("./fixtures").Page): Promise<Contact> {
   return list.items[7];
 }
 
-test("/ opens search; results are grouped and highlighted; arrows and Enter open a contact", async ({ page }) => {
+test("/ opens search; results are grouped and highlighted; arrows and Enter open a contact", async ({
+  page,
+}) => {
   await page.goto("/");
   const contact = await aContact(page);
   await page.locator("body").press("/");
@@ -24,7 +26,10 @@ test("/ opens search; results are grouped and highlighted; arrows and Enter open
   await expect(option.locator("mark")).toHaveText(contact.name);
   await expect(option).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowDown");
-  await expect(list.getByRole("option", { name: /See all contacts matching/ })).toHaveAttribute("aria-selected", "true");
+  await expect(list.getByRole("option", { name: /See all contacts matching/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await page.keyboard.press("ArrowUp");
   await expect(option).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
@@ -51,7 +56,9 @@ test("Ctrl+K opens search, Esc closes it, and one character searches nothing", a
   // Ctrl+K works from inside a field too.
   await page.getByRole("searchbox", { name: "Search deals" }).focus();
   await page.keyboard.press("Control+k");
-  await expect(page.getByRole("combobox", { name: "Search organizations, contacts and deals" })).toBeFocused();
+  await expect(
+    page.getByRole("combobox", { name: "Search organizations, contacts and deals" }),
+  ).toBeFocused();
   await expectAccessible(page);
 });
 
@@ -67,7 +74,9 @@ test("See all contacts matching… opens the contacts table with that search", a
   await expect(page.getByRole("heading", { level: 1, name: "Contacts" })).toBeVisible();
 });
 
-test("G then P opens the pipeline; G then H goes home; N then D opens the new deal form", async ({ page }) => {
+test("G then P opens the pipeline; G then H goes home; N then D opens the new deal form", async ({
+  page,
+}) => {
   await page.goto("/contacts");
   await page.locator("body").press("g");
   await page.keyboard.press("p");
@@ -82,7 +91,9 @@ test("G then P opens the pipeline; G then H goes home; N then D opens the new de
   await expect(page.getByRole("dialog", { name: "New deal" })).toHaveCount(0);
 });
 
-test("F focuses the table's search box, E edits the record, L logs an activity", async ({ page }) => {
+test("F focuses the table's search box, E edits the record, L logs an activity", async ({
+  page,
+}) => {
   await page.goto("/organizations");
   await page.locator("body").press("f");
   await expect(page.getByRole("searchbox", { name: "Search organizations" })).toBeFocused();
@@ -100,7 +111,9 @@ test("F focuses the table's search box, E edits the record, L logs an activity",
   await page.keyboard.press("l");
   const log = page.getByRole("dialog", { name: "Log activity" });
   await expect(log).toBeVisible();
-  await expect(log.getByRole("button", { name: "Contact", exact: true })).not.toContainText("Choose");
+  await expect(log.getByRole("button", { name: "Contact", exact: true })).not.toContainText(
+    "Choose",
+  );
 });
 
 test("? lists every shortcut", async ({ page }) => {
@@ -109,7 +122,14 @@ test("? lists every shortcut", async ({ page }) => {
   const panel = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId("shortcut")).toHaveCount(17);
-  for (const label of ["Open global search", "New deal", "Pipeline", "Focus the table's or board's search box", "Edit the record on its page", "Show keyboard shortcuts"]) {
+  for (const label of [
+    "Open global search",
+    "New deal",
+    "Pipeline",
+    "Focus the table's or board's search box",
+    "Edit the record on its page",
+    "Show keyboard shortcuts",
+  ]) {
     await expect(panel.getByText(label, { exact: true })).toBeVisible();
   }
   await expectAccessible(page);

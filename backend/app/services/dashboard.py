@@ -8,10 +8,12 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
 from .. import clock, rules
-from ..db import activities as acts, deals
+from ..db import activities as acts
+from ..db import deals
 from ..seed import months_back
 from ..stages import OPEN_STAGES
-from .activities import NEWEST_FIRST, select_activities, serialize as act_serialize
+from .activities import NEWEST_FIRST, select_activities
+from .activities import serialize as act_serialize
 from .deals import EXPECTED
 
 FOLLOW_UP_LIMIT = 50
@@ -29,7 +31,9 @@ def _months(today: date) -> list[tuple[str, date, date]]:
 
 def _sum_value(conn, *where) -> tuple[int, int]:
     row = conn.execute(
-        sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(deals.c.value_cents), 0)).where(*where)
+        sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(deals.c.value_cents), 0)).where(
+            *where
+        )
     ).one()
     return row[0], row[1]
 
@@ -72,7 +76,11 @@ def dashboard(conn: Connection) -> dict:
     month = sa.func.strftime("%Y-%m", deals.c.close_date)
     rows = conn.execute(
         sa.select(month, deals.c.stage, sa.func.count(), sa.func.sum(deals.c.value_cents))
-        .where(deals.c.stage.in_(["won", "lost"]), deals.c.close_date >= months[0][1], deals.c.close_date <= today)
+        .where(
+            deals.c.stage.in_(["won", "lost"]),
+            deals.c.close_date >= months[0][1],
+            deals.c.close_date <= today,
+        )
         .group_by(month, deals.c.stage)
     ).all()
     by = {(m, s): (n, v) for m, s, n, v in rows}
@@ -83,17 +91,32 @@ def dashboard(conn: Connection) -> dict:
         ln, lv = by.get((key, "lost"), (0, 0))
         revenue_by_month.append({"month": key, "value_cents": wv, "count": wn})
         closed_by_month.append(
-            {"month": key, "won_count": wn, "won_value_cents": wv, "lost_count": ln, "lost_value_cents": lv}
+            {
+                "month": key,
+                "won_count": wn,
+                "won_value_cents": wv,
+                "lost_count": ln,
+                "lost_value_cents": lv,
+            }
         )
 
-    won_this = _sum_value(conn, deals.c.stage == "won", deals.c.close_date.between(first_this, today))
-    won_last = _sum_value(conn, deals.c.stage == "won", deals.c.close_date.between(first_last, last_last))
+    won_this = _sum_value(
+        conn, deals.c.stage == "won", deals.c.close_date.between(first_this, today)
+    )
+    won_last = _sum_value(
+        conn, deals.c.stage == "won", deals.c.close_date.between(first_last, last_last)
+    )
 
     # Open deals by stage.
-    stage_rows = {
-        s: (n, v, e)
+    stage_rows: dict[str, tuple[int, int, int]] = {
+        s: (n, v or 0, e or 0)
         for s, n, v, e in conn.execute(
-            sa.select(deals.c.stage, sa.func.count(), sa.func.sum(deals.c.value_cents), sa.func.sum(EXPECTED))
+            sa.select(
+                deals.c.stage,
+                sa.func.count(),
+                sa.func.sum(deals.c.value_cents),
+                sa.func.sum(EXPECTED),
+            )
             .where(deals.c.stage.in_(OPEN_STAGES))
             .group_by(deals.c.stage)
         ).all()
@@ -101,18 +124,21 @@ def dashboard(conn: Connection) -> dict:
     open_by_stage = [
         {
             "stage": s,
-            "count": stage_rows.get(s, (0, 0, 0))[0],
-            "value_cents": stage_rows.get(s, (0, 0, 0))[1] or 0,
-            "expected_cents": stage_rows.get(s, (0, 0, 0))[2] or 0,
+            "count": count,
+            "value_cents": value,
+            "expected_cents": expected,
         }
         for s in OPEN_STAGES
+        for count, value, expected in [stage_rows.get(s, (0, 0, 0))]
     ]
-    open_count = sum(r["count"] for r in open_by_stage)
-    open_value = sum(r["value_cents"] for r in open_by_stage)
-    open_expected = sum(r["expected_cents"] for r in open_by_stage)
+    open_count = sum(count for count, _, _ in stage_rows.values())
+    open_value = sum(value for _, value, _ in stage_rows.values())
+    open_expected = sum(expected for _, _, expected in stage_rows.values())
 
     funnel = rules.funnel(
-        conn.execute(sa.select(deals.c.stage, deals.c.furthest_stage, deals.c.value_cents)).mappings()
+        conn.execute(
+            sa.select(deals.c.stage, deals.c.furthest_stage, deals.c.value_cents)
+        ).mappings()
     )
 
     follow_ups = open_follow_ups(conn, FOLLOW_UP_LIMIT)

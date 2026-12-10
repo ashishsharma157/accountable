@@ -25,7 +25,11 @@ export default defineConfig({
   timeout: 120_000,
   reporter: [["list"]],
   outputDir: path.join(root, "test-results", "perf"),
-  use: { baseURL: `http://localhost:${WEB_PORT}`, channel: "chrome", viewport: { width: 1440, height: 900 } },
+  use: {
+    baseURL: `http://localhost:${WEB_PORT}`,
+    channel: "chrome",
+    viewport: { width: 1440, height: 900 },
+  },
   webServer: [
     {
       command: "node scripts/seed.mjs --large && node scripts/api.mjs",

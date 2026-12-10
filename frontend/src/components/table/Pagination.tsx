@@ -32,10 +32,22 @@ export function Pagination({
       <span className={s.range} aria-live="polite">
         {rangeLabel(page, pageSize, total)}
       </span>
-      <Button size="sm" iconOnly aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+      <Button
+        size="sm"
+        iconOnly
+        aria-label="Previous page"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
         <ChevronLeft size={16} aria-hidden="true" />
       </Button>
-      <Button size="sm" iconOnly aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)}>
+      <Button
+        size="sm"
+        iconOnly
+        aria-label="Next page"
+        disabled={page >= last}
+        onClick={() => onPage(page + 1)}
+      >
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </div>

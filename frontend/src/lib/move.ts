@@ -11,7 +11,9 @@ export type Columns = Record<Stage, number[]>;
 
 /** BR-8: remove the card, insert it at `index` (clamped) in `toStage`. Mirrors rules.move_card. */
 export function moveCard(columns: Columns, dealId: number, toStage: Stage, index: number): Columns {
-  const out = Object.fromEntries(STAGE_KEYS.map((s) => [s, (columns[s] ?? []).filter((id) => id !== dealId)])) as Columns;
+  const out = Object.fromEntries(
+    STAGE_KEYS.map((s) => [s, (columns[s] ?? []).filter((id) => id !== dealId)]),
+  ) as Columns;
   const target = out[toStage];
   const i = Math.max(0, Math.min(index, target.length));
   target.splice(i, 0, dealId);
@@ -19,7 +21,9 @@ export function moveCard(columns: Columns, dealId: number, toStage: Stage, index
 }
 
 export function columnsOf(board: PipelineBoard): Columns {
-  return Object.fromEntries(board.columns.map((c) => [c.stage, c.deals.map((d) => d.id)])) as Columns;
+  return Object.fromEntries(
+    board.columns.map((c) => [c.stage, c.deals.map((d) => d.id)]),
+  ) as Columns;
 }
 
 export function findStage(columns: Columns, id: number): Stage | null {
@@ -32,7 +36,12 @@ export function findStage(columns: Columns, id: number): Stage | null {
  * so the drop is placed just after the card above it (or just before the card below it)
  * using those cards' real positions.
  */
-export function serverIndex(visible: Deal[], dropIndex: number, moving: Deal, toStage: Stage): number {
+export function serverIndex(
+  visible: Deal[],
+  dropIndex: number,
+  moving: Deal,
+  toStage: Stage,
+): number {
   const others = visible.filter((d) => d.id !== moving.id);
   const same = moving.stage === toStage;
   const adjust = (pos: number) => (same && moving.position < pos ? pos - 1 : pos);
@@ -44,7 +53,11 @@ export function serverIndex(visible: Deal[], dropIndex: number, moving: Deal, to
 }
 
 function dealTotals(d: Pick<Deal, "value_cents" | "probability">): Totals {
-  return { count: 1, value_cents: d.value_cents, expected_cents: expectedRevenueCents(d.value_cents, d.probability) };
+  return {
+    count: 1,
+    value_cents: d.value_cents,
+    expected_cents: expectedRevenueCents(d.value_cents, d.probability),
+  };
 }
 
 /**
@@ -58,7 +71,13 @@ function dealTotals(d: Pick<Deal, "value_cents" | "probability">): Totals {
  * so far (e.g. "Bottom of column" in a long column) is taken out of view: it is among the
  * cards "Show more" will load.
  */
-export function applyMove(board: PipelineBoard, dealId: number, toStage: Stage, visibleIndex: number, index?: number): PipelineBoard {
+export function applyMove(
+  board: PipelineBoard,
+  dealId: number,
+  toStage: Stage,
+  visibleIndex: number,
+  index?: number,
+): PipelineBoard {
   const from = board.columns.find((c) => c.deals.some((d) => d.id === dealId));
   if (!from) return board;
   const deal = from.deals.find((d) => d.id === dealId)!;
@@ -85,12 +104,20 @@ export function applyMove(board: PipelineBoard, dealId: number, toStage: Stage, 
     : placed;
   const columns = board.columns.map((c) => {
     let deals = c.deals.filter((d) => d.id !== dealId).map(renumber);
-    let totals: Totals = { count: c.count, value_cents: c.value_cents, expected_cents: c.expected_cents };
+    let totals: Totals = {
+      count: c.count,
+      value_cents: c.value_cents,
+      expected_cents: c.expected_cents,
+    };
     if (c.stage === from.stage && changed) totals = addTotals(totals, dealTotals(deal), -1);
     if (c.stage === toStage) {
       if (changed) totals = addTotals(totals, dealTotals(moved));
       const last = deals[deals.length - 1];
-      const pastLoaded = index !== undefined && totals.count > deals.length + 1 && last !== undefined && index > last.position + 1;
+      const pastLoaded =
+        index !== undefined &&
+        totals.count > deals.length + 1 &&
+        last !== undefined &&
+        index > last.position + 1;
       if (!pastLoaded) {
         const i = Math.max(0, Math.min(visibleIndex, deals.length));
         deals = [...deals.slice(0, i), moved, ...deals.slice(i)];
@@ -99,7 +126,11 @@ export function applyMove(board: PipelineBoard, dealId: number, toStage: Stage, 
     return { ...c, ...totals, deals };
   });
   const open = columns.filter((c) => isOpenStage(c.stage));
-  const boardTotals = open.reduce<Totals>((t, c) => addTotals(t, c), { count: 0, value_cents: 0, expected_cents: 0 });
+  const boardTotals = open.reduce<Totals>((t, c) => addTotals(t, c), {
+    count: 0,
+    value_cents: 0,
+    expected_cents: 0,
+  });
   return { ...board, columns, board: boardTotals };
 }
 
@@ -109,7 +140,12 @@ export function openTotalsOf(board: PipelineBoard): Totals {
 }
 
 // Keyboard move messages (R-PIPE-6) --------------------------------------------
-export function pickedUpMessage(name: string, stage: Stage, position: number, count: number): string {
+export function pickedUpMessage(
+  name: string,
+  stage: Stage,
+  position: number,
+  count: number,
+): string {
   return `Picked up ${name}. ${stageLabel(stage)}, position ${position} of ${count}. Use arrow keys to move, Space to drop, Esc to cancel.`;
 }
 
@@ -117,10 +153,20 @@ export function movingMessage(name: string, stage: Stage, position: number, coun
   return `${name}: ${stageLabel(stage)}, position ${position} of ${count}.`;
 }
 
-export function droppedMessage(name: string, stage: Stage, position: number, count: number): string {
+export function droppedMessage(
+  name: string,
+  stage: Stage,
+  position: number,
+  count: number,
+): string {
   return `Dropped ${name} in ${stageLabel(stage)}, position ${position} of ${count}.`;
 }
 
-export function cancelledMessage(name: string, stage: Stage, position: number, count: number): string {
+export function cancelledMessage(
+  name: string,
+  stage: Stage,
+  position: number,
+  count: number,
+): string {
   return `Move cancelled. ${name} is back in ${stageLabel(stage)}, position ${position} of ${count}.`;
 }

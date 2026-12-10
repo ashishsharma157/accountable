@@ -27,8 +27,15 @@ def test_timelines_newest_first_by_occurred_at_then_id(api):
     c = api.contact()
     d = api.deal(main_contact_id=c["id"])
     a1 = api.activity(contact_id=c["id"], description="old", occurred_at="2026-10-01T09:00:00")
-    a2 = api.activity(contact_id=c["id"], deal_id=d["id"], description="same time 1", occurred_at="2026-11-01T09:00:00")
-    a3 = api.activity(contact_id=c["id"], description="same time 2", occurred_at="2026-11-01T09:00:00")
+    a2 = api.activity(
+        contact_id=c["id"],
+        deal_id=d["id"],
+        description="same time 1",
+        occurred_at="2026-11-01T09:00:00",
+    )
+    a3 = api.activity(
+        contact_id=c["id"], description="same time 2", occurred_at="2026-11-01T09:00:00"
+    )
     items = api.ok(api.c.get(f"/api/contacts/{c['id']}/activities"))["items"]
     assert [i["id"] for i in items] == [a3["id"], a2["id"], a1["id"]]
     deal_items = api.ok(api.c.get(f"/api/deals/{d['id']}/activities"))["items"]
@@ -39,7 +46,9 @@ def test_timelines_newest_first_by_occurred_at_then_id(api):
 def test_edit_and_delete(api):
     c = api.contact()
     a = api.activity(contact_id=c["id"])
-    got = api.ok(api.c.patch(f"/api/activities/{a['id']}", json={"description": "Edited", "type": "call"}))
+    got = api.ok(
+        api.c.patch(f"/api/activities/{a['id']}", json={"description": "Edited", "type": "call"})
+    )
     assert got["description"] == "Edited" and got["type"] == "call"
     assert api.c.patch(f"/api/activities/{a['id']}", json={"contact_id": None}).status_code == 422
     api.ok(api.c.delete(f"/api/activities/{a['id']}"), 204)
@@ -51,7 +60,9 @@ def test_stage_change_entry_refuses_patch_and_delete(api):
     api.ok(api.c.patch(f"/api/deals/{d['id']}", json={"stage": "qualified"}))
     entry = api.ok(api.c.get(f"/api/deals/{d['id']}/activities"))["items"][0]
     assert entry["type"] == "stage_change"
-    assert api.c.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    assert (
+        api.c.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 409
+    )
     assert api.c.delete(f"/api/activities/{entry['id']}").status_code == 409
 
 

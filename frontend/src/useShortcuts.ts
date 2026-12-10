@@ -1,7 +1,42 @@
 import { useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, type NavigateFunction } from "react-router-dom";
 import { createKeyMatcher, isTypingTarget, type ShortcutId } from "./lib/shortcuts";
 import { useUI } from "./ui";
+
+type UI = ReturnType<typeof useUI>;
+
+/** What each shortcut does; Ctrl+Enter (save) and Esc (close) are handled by forms and dialogs. */
+function shortcutActions(ui: UI, nav: NavigateFunction): Partial<Record<ShortcutId, () => void>> {
+  return {
+    search: ui.openSearch,
+    "search-k": ui.openSearch,
+    help: ui.openShortcuts,
+    "new-organization": () => ui.openForm({ kind: "organization" }),
+    "new-contact": () => ui.openForm({ kind: "contact" }),
+    "new-deal": () => ui.openForm({ kind: "deal" }),
+    "new-activity": () => ui.openForm({ kind: "activity" }),
+    "go-home": () => nav("/"),
+    "go-organizations": () => nav("/organizations"),
+    "go-contacts": () => nav("/contacts"),
+    "go-deals": () => nav("/deals"),
+    "go-pipeline": () => nav("/pipeline"),
+    "focus-search": () => ui.pageActions().focusSearch?.(),
+    edit: () => ui.pageActions().edit?.(),
+    log: () => ui.pageActions().log?.(),
+  };
+}
+
+function isSearchChord(e: KeyboardEvent): boolean {
+  return (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k";
+}
+
+function hasModifier(e: KeyboardEvent): boolean {
+  return e.ctrlKey || e.metaKey || e.altKey;
+}
+
+function isTyping(e: KeyboardEvent): boolean {
+  return isTypingTarget(e.target as Element) || isTypingTarget(document.activeElement);
+}
 
 /** The global key handler for spec §3.11. Forms handle Ctrl+Enter and dialogs handle Esc. */
 export function useShortcuts() {
@@ -10,62 +45,25 @@ export function useShortcuts() {
   const matcher = useMemo(() => createKeyMatcher(), []);
 
   useEffect(() => {
-    const run = (id: ShortcutId) => {
-      const page = ui.pageActions.current;
-      switch (id) {
-        case "search":
-        case "search-k":
-          return ui.openSearch();
-        case "help":
-          return ui.openShortcuts();
-        case "new-organization":
-          return ui.openForm({ kind: "organization" });
-        case "new-contact":
-          return ui.openForm({ kind: "contact" });
-        case "new-deal":
-          return ui.openForm({ kind: "deal" });
-        case "new-activity":
-          return ui.openForm({ kind: "activity" });
-        case "go-home":
-          return nav("/");
-        case "go-organizations":
-          return nav("/organizations");
-        case "go-contacts":
-          return nav("/contacts");
-        case "go-deals":
-          return nav("/deals");
-        case "go-pipeline":
-          return nav("/pipeline");
-        case "focus-search":
-          return page.focusSearch?.();
-        case "edit":
-          return page.edit?.();
-        case "log":
-          return page.log?.();
-      }
-    };
+    const actions = shortcutActions(ui, nav);
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.repeat) return;
       // Ctrl/⌘+K works anywhere, even in a field, unless a form or confirmation is open.
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+      if (isSearchChord(e)) {
         if (ui.form || ui.deleting) return;
         e.preventDefault();
         matcher.reset();
         ui.openSearch();
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (ui.anyOpen() || isTypingTarget(e.target as Element) || isTypingTarget(document.activeElement)) {
+      if (hasModifier(e)) return;
+      if (ui.anyOpen() || isTyping(e)) {
         matcher.reset();
         return;
       }
       const id = matcher.press(e.key, performance.now());
-      if (id) {
-        e.preventDefault();
-        run(id);
-      } else if (matcher.waiting) {
-        e.preventDefault();
-      }
+      if (id || matcher.waiting) e.preventDefault();
+      if (id) actions[id]?.();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

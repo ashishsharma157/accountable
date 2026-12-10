@@ -3,10 +3,11 @@ from __future__ import annotations
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from ..db import contacts, deals, organizations as orgs
+from ..db import contacts, deals
+from ..db import organizations as orgs
 from ..stages import OPEN_STAGES
 from . import listing
-from .common import count, require, stamp_new, stamp_update
+from .common import count, insert, require, stamp_new, stamp_update
 
 
 def _counts():
@@ -66,14 +67,14 @@ def get(conn: Connection, id_: int) -> dict:
     row["deal_count"] = count(conn, deals, deals.c.organization_id == id_)
     open_deals = sa.and_(deals.c.organization_id == id_, deals.c.stage.in_(OPEN_STAGES))
     row["open_deal_count"] = count(conn, deals, open_deals)
-    row["open_value_cents"] = (
-        conn.execute(sa.select(sa.func.coalesce(sa.func.sum(deals.c.value_cents), 0)).where(open_deals)).scalar()
-    )
+    row["open_value_cents"] = conn.execute(
+        sa.select(sa.func.coalesce(sa.func.sum(deals.c.value_cents), 0)).where(open_deals)
+    ).scalar()
     return row
 
 
 def create(conn: Connection, values: dict) -> dict:
-    id_ = conn.execute(sa.insert(orgs).values(**stamp_new(values))).inserted_primary_key[0]
+    id_ = insert(conn, orgs, stamp_new(values))
     return get(conn, id_)
 
 

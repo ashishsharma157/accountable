@@ -44,7 +44,11 @@ export function CommandPalette() {
     nav(path);
   };
   const seeAll = (kind: string, label: string) => (
-    <Command.Item value={`all-${kind}`} className={s.item} onSelect={() => go(`/${kind}?q=${encodeURIComponent(term)}`)}>
+    <Command.Item
+      value={`all-${kind}`}
+      className={s.item}
+      onSelect={() => go(`/${kind}?q=${encodeURIComponent(term)}`)}
+    >
       <span className={s.icon} aria-hidden="true">
         <Search size={15} />
       </span>
@@ -84,7 +88,12 @@ export function CommandPalette() {
               {data && data.organizations.length > 0 && (
                 <Command.Group heading="Organizations">
                   {data.organizations.map((o) => (
-                    <Command.Item key={o.id} value={`org-${o.id}`} className={s.item} onSelect={() => go(`/organizations/${o.id}`)}>
+                    <Command.Item
+                      key={o.id}
+                      value={`org-${o.id}`}
+                      className={s.item}
+                      onSelect={() => go(`/organizations/${o.id}`)}
+                    >
                       <span className={s.icon} aria-hidden="true">
                         <Building2 size={15} />
                       </span>
@@ -107,7 +116,12 @@ export function CommandPalette() {
               {data && data.contacts.length > 0 && (
                 <Command.Group heading="Contacts">
                   {data.contacts.map((c) => (
-                    <Command.Item key={c.id} value={`contact-${c.id}`} className={s.item} onSelect={() => go(`/contacts/${c.id}`)}>
+                    <Command.Item
+                      key={c.id}
+                      value={`contact-${c.id}`}
+                      className={s.item}
+                      onSelect={() => go(`/contacts/${c.id}`)}
+                    >
                       <span className={s.icon} aria-hidden="true">
                         <Users size={15} />
                       </span>
@@ -129,7 +143,12 @@ export function CommandPalette() {
               {data && data.deals.length > 0 && (
                 <Command.Group heading="Deals">
                   {data.deals.map((d) => (
-                    <Command.Item key={d.id} value={`deal-${d.id}`} className={s.item} onSelect={() => go(`/deals/${d.id}`)}>
+                    <Command.Item
+                      key={d.id}
+                      value={`deal-${d.id}`}
+                      className={s.item}
+                      onSelect={() => go(`/deals/${d.id}`)}
+                    >
                       <span className={s.icon} aria-hidden="true">
                         <CircleDollarSign size={15} />
                       </span>

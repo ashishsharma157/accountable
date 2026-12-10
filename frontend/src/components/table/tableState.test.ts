@@ -1,9 +1,24 @@
 import { nextSort, rangeLabel, readTableState, writeTableState } from "./tableState";
 
 test("reads q, sort, dir, page, page size and the filter", () => {
-  const st = readTableState(new URLSearchParams("q=smi&sort=name&dir=desc&page=3&page_size=50&status=lead"), "status");
-  expect(st).toEqual({ q: "smi", sort: "name", dir: "desc", page: 3, pageSize: 50, filter: "lead" });
-  expect(readTableState(new URLSearchParams("page=-2&page_size=7"))).toMatchObject({ page: 1, pageSize: 25, dir: "asc", sort: null });
+  const st = readTableState(
+    new URLSearchParams("q=smi&sort=name&dir=desc&page=3&page_size=50&status=lead"),
+    "status",
+  );
+  expect(st).toEqual({
+    q: "smi",
+    sort: "name",
+    dir: "desc",
+    page: 3,
+    pageSize: 50,
+    filter: "lead",
+  });
+  expect(readTableState(new URLSearchParams("page=-2&page_size=7"))).toMatchObject({
+    page: 1,
+    pageSize: 25,
+    dir: "asc",
+    sort: null,
+  });
 });
 
 test("writes changes and a new search goes back to page 1", () => {

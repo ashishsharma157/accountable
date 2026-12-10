@@ -9,7 +9,12 @@ const GROUPS: Shortcut["group"][] = ["General", "Go to", "Create", "On a page"];
 export function ShortcutsPanel() {
   const ui = useUI();
   return (
-    <Dialog open={ui.shortcutsOpen} onOpenChange={(o) => (o ? ui.openShortcuts() : ui.closeShortcuts())} title="Keyboard shortcuts" width={720}>
+    <Dialog
+      open={ui.shortcutsOpen}
+      onOpenChange={(o) => (o ? ui.openShortcuts() : ui.closeShortcuts())}
+      title="Keyboard shortcuts"
+      width={720}
+    >
       <div className={s.groups}>
         {GROUPS.map((g) => (
           <section key={g} className={s.group} aria-labelledby={`sc-${g}`}>
@@ -32,7 +37,9 @@ export function ShortcutsPanel() {
           </section>
         ))}
       </div>
-      <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 0 }}>Single keys don't work while you're typing in a field.</p>
+      <p style={{ fontSize: 13, color: "var(--ink-muted)", marginBottom: 0 }}>
+        Single keys don't work while you're typing in a field.
+      </p>
     </Dialog>
   );
 }

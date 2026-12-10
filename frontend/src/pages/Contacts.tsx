@@ -16,12 +16,46 @@ import { usePageActions } from "../usePageActions";
 import s from "./pages.module.css";
 
 const columns: ColumnDef<Contact, unknown>[] = [
-  { id: "name", header: "Name", cell: (c) => <span className={s.name}>{c.row.original.name}</span>, meta: { sortKey: "name" } },
-  { id: "organization", header: "Organization", cell: (c) => c.row.original.organization_name ?? "", meta: { sortKey: "organization" } },
-  { id: "job_title", header: "Job title", cell: (c) => c.row.original.job_title ?? "", meta: { sortKey: "job_title" } },
-  { id: "email", header: "Email", cell: (c) => c.row.original.email ?? "", meta: { sortKey: "email" } },
-  { id: "phone", header: "Phone", cell: (c) => <span className="mono" style={{ fontSize: 13 }}>{c.row.original.phone ?? ""}</span>, meta: { sortKey: "phone" } },
-  { id: "status", header: "Status", cell: (c) => <StatusBadge status={c.row.original.status} />, meta: { sortKey: "status" } },
+  {
+    id: "name",
+    header: "Name",
+    cell: (c) => <span className={s.name}>{c.row.original.name}</span>,
+    meta: { sortKey: "name" },
+  },
+  {
+    id: "organization",
+    header: "Organization",
+    cell: (c) => c.row.original.organization_name ?? "",
+    meta: { sortKey: "organization" },
+  },
+  {
+    id: "job_title",
+    header: "Job title",
+    cell: (c) => c.row.original.job_title ?? "",
+    meta: { sortKey: "job_title" },
+  },
+  {
+    id: "email",
+    header: "Email",
+    cell: (c) => c.row.original.email ?? "",
+    meta: { sortKey: "email" },
+  },
+  {
+    id: "phone",
+    header: "Phone",
+    cell: (c) => (
+      <span className="mono" style={{ fontSize: 13 }}>
+        {c.row.original.phone ?? ""}
+      </span>
+    ),
+    meta: { sortKey: "phone" },
+  },
+  {
+    id: "status",
+    header: "Status",
+    cell: (c) => <StatusBadge status={c.row.original.status} />,
+    meta: { sortKey: "status" },
+  },
 ];
 
 type StatusFilter = "all" | "lead" | "qualified" | "customer";
@@ -31,8 +65,17 @@ export default function Contacts() {
   const nav = useNavigate();
   const ui = useUI();
   const search = useRef<HTMLInputElement>(null);
-  const status = (["lead", "qualified", "customer"].includes(st.filter ?? "") ? st.filter : "all") as StatusFilter;
-  const q = useContacts({ q: st.q, status: status === "all" ? undefined : status, sort: st.sort, dir: st.sort ? st.dir : undefined, page: st.page, page_size: st.pageSize });
+  const status = (
+    ["lead", "qualified", "customer"].includes(st.filter ?? "") ? st.filter : "all"
+  ) as StatusFilter;
+  const q = useContacts({
+    q: st.q,
+    status: status === "all" ? undefined : status,
+    sort: st.sort,
+    dir: st.sort ? st.dir : undefined,
+    page: st.page,
+    page_size: st.pageSize,
+  });
   const counts = useContactCounts(st.q);
   usePageActions({ focusSearch: () => search.current?.focus() });
   const total = q.data?.total ?? 0;
@@ -41,7 +84,13 @@ export default function Contacts() {
     <>
       <Header title="Contacts" />
       <div className={s.toolbar}>
-        <SearchBox ref={search} value={st.q} onChange={(v) => update({ q: v }, { replace: true })} label="Search contacts" placeholder="Search by name, email, phone, job or organization" />
+        <SearchBox
+          ref={search}
+          value={st.q}
+          onChange={(v) => update({ q: v }, { replace: true })}
+          label="Search contacts"
+          placeholder="Search by name, email, phone, job or organization"
+        />
         <Chips<StatusFilter>
           label="Filter by status"
           value={status}

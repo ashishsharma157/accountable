@@ -22,14 +22,34 @@ export function Funnel({ data }: { data: Dashboard }) {
         <span className={s.sub}>Value that reached each stage</span>
         {conv !== null && (
           <span className={s.right}>
-            Overall conversion <span className={s.strong} data-testid="conversion">{conv}%</span>
+            Overall conversion{" "}
+            <span className={s.strong} data-testid="conversion">
+              {conv}%
+            </span>
           </span>
         )}
       </div>
-      <svg className={s.funnelSvg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-        {bands.map((b, i) => (b.path ? <path key={data.funnel[i].stage} d={b.path} fill={stageInfo(data.funnel[i].stage).color} /> : null))}
+      <svg
+        className={s.funnelSvg}
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {bands.map((b, i) =>
+          b.path ? (
+            <path
+              key={data.funnel[i].stage}
+              d={b.path}
+              fill={stageInfo(data.funnel[i].stage).color}
+            />
+          ) : null,
+        )}
       </svg>
-      <div className={s.funnelLabels} style={{ gridTemplateColumns: `repeat(${data.funnel.length}, minmax(0, 1fr))` }} aria-hidden="true">
+      <div
+        className={s.funnelLabels}
+        style={{ gridTemplateColumns: `repeat(${data.funnel.length}, minmax(0, 1fr))` }}
+        aria-hidden="true"
+      >
         {data.funnel.map((f, i) => {
           const share = shareOfPrevious(values, i);
           const info = stageInfo(f.stage);
@@ -48,7 +68,11 @@ export function Funnel({ data }: { data: Dashboard }) {
           );
         })}
       </div>
-      <ChartTable caption={title} headers={["Stage", "Value", "Deals", "Share"]} rows={funnelRows(data)} />
+      <ChartTable
+        caption={title}
+        headers={["Stage", "Value", "Deals", "Share"]}
+        rows={funnelRows(data)}
+      />
     </figure>
   );
 }

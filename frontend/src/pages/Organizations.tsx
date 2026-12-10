@@ -15,12 +15,42 @@ import { usePageActions } from "../usePageActions";
 import s from "./pages.module.css";
 
 const columns: ColumnDef<Organization, unknown>[] = [
-  { id: "name", header: "Name", cell: (c) => <span className={s.name}>{c.row.original.name}</span>, meta: { sortKey: "name" } },
-  { id: "industry", header: "Industry", cell: (c) => c.row.original.industry ?? "", meta: { sortKey: "industry" } },
-  { id: "website", header: "Website", cell: (c) => c.row.original.website?.replace(/^https?:\/\//, "") ?? "", meta: { sortKey: "website" } },
-  { id: "contacts", header: "Contacts", cell: (c) => <span className="mono">{c.row.original.contact_count}</span>, meta: { sortKey: "contact_count", numeric: true } },
-  { id: "open", header: "Open deals", cell: (c) => <span className="mono">{c.row.original.open_deal_count}</span>, meta: { sortKey: "open_deal_count", numeric: true } },
-  { id: "value", header: "Open value (USD)", cell: (c) => <Money cents={c.row.original.open_value_cents} />, meta: { sortKey: "open_value", numeric: true } },
+  {
+    id: "name",
+    header: "Name",
+    cell: (c) => <span className={s.name}>{c.row.original.name}</span>,
+    meta: { sortKey: "name" },
+  },
+  {
+    id: "industry",
+    header: "Industry",
+    cell: (c) => c.row.original.industry ?? "",
+    meta: { sortKey: "industry" },
+  },
+  {
+    id: "website",
+    header: "Website",
+    cell: (c) => c.row.original.website?.replace(/^https?:\/\//, "") ?? "",
+    meta: { sortKey: "website" },
+  },
+  {
+    id: "contacts",
+    header: "Contacts",
+    cell: (c) => <span className="mono">{c.row.original.contact_count}</span>,
+    meta: { sortKey: "contact_count", numeric: true },
+  },
+  {
+    id: "open",
+    header: "Open deals",
+    cell: (c) => <span className="mono">{c.row.original.open_deal_count}</span>,
+    meta: { sortKey: "open_deal_count", numeric: true },
+  },
+  {
+    id: "value",
+    header: "Open value (USD)",
+    cell: (c) => <Money cents={c.row.original.open_value_cents} />,
+    meta: { sortKey: "open_value", numeric: true },
+  },
 ];
 
 export default function Organizations() {
@@ -28,15 +58,31 @@ export default function Organizations() {
   const nav = useNavigate();
   const ui = useUI();
   const search = useRef<HTMLInputElement>(null);
-  const q = useOrganizations({ q: st.q, sort: st.sort, dir: st.sort ? st.dir : undefined, page: st.page, page_size: st.pageSize });
+  const q = useOrganizations({
+    q: st.q,
+    sort: st.sort,
+    dir: st.sort ? st.dir : undefined,
+    page: st.page,
+    page_size: st.pageSize,
+  });
   usePageActions({ focusSearch: () => search.current?.focus() });
   const total = q.data?.total ?? 0;
   return (
     <>
       <Header title="Organizations" />
       <div className={s.toolbar}>
-        <SearchBox ref={search} value={st.q} onChange={(v) => update({ q: v }, { replace: true })} label="Search organizations" placeholder="Search by name, industry or website" />
-        <span className={s.count}>{q.data ? `${total.toLocaleString("en-US")} ${total === 1 ? "organization" : "organizations"}` : ""}</span>
+        <SearchBox
+          ref={search}
+          value={st.q}
+          onChange={(v) => update({ q: v }, { replace: true })}
+          label="Search organizations"
+          placeholder="Search by name, industry or website"
+        />
+        <span className={s.count}>
+          {q.data
+            ? `${total.toLocaleString("en-US")} ${total === 1 ? "organization" : "organizations"}`
+            : ""}
+        </span>
         <span className={s.spacer} />
         <Button variant="primary" onClick={() => ui.openForm({ kind: "organization" })}>
           <Plus size={16} aria-hidden="true" /> Add organization

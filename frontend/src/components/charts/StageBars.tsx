@@ -27,8 +27,12 @@ export function StageBars({ data }: { data: Dashboard }) {
                   {info.label}
                 </span>
                 <span className={s.track} aria-hidden="true">
-                  <span style={{ width: `${(x.value_cents / max) * 100}%`, background: info.tint }} />
-                  <span style={{ width: `${(x.expected_cents / max) * 100}%`, background: info.color }} />
+                  <span
+                    style={{ width: `${(x.value_cents / max) * 100}%`, background: info.tint }}
+                  />
+                  <span
+                    style={{ width: `${(x.expected_cents / max) * 100}%`, background: info.color }}
+                  />
                 </span>
                 <span className={s.figs}>
                   <b>{formatMoneyShort(x.value_cents)}</b>
@@ -39,8 +43,14 @@ export function StageBars({ data }: { data: Dashboard }) {
           );
         })}
       </ul>
-      <p className={s.foot}>Pale bar: value · solid bar: expected revenue · total {formatMoney(total)} USD</p>
-      <ChartTable caption={title} headers={["Stage", "Value", "Expected", "Deals"]} rows={stageRows(data)} />
+      <p className={s.foot}>
+        Pale bar: value · solid bar: expected revenue · total {formatMoney(total)} USD
+      </p>
+      <ChartTable
+        caption={title}
+        headers={["Stage", "Value", "Expected", "Deals"]}
+        rows={stageRows(data)}
+      />
     </figure>
   );
 }

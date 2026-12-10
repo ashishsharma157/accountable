@@ -54,7 +54,17 @@ export function FormDialog({
       width={width}
       onOpenChange={(o) => !o && onClose()}
       onAttemptClose={attemptClose}
-      initialFocus={() => formRef.current?.querySelector<HTMLElement>("input:not([type=radio]),textarea,select,button[aria-haspopup]") ?? null}
+      initialFocus={() =>
+        formRef.current?.querySelector<HTMLElement>(
+          "input:not([type=radio]),textarea,select,button[aria-haspopup]",
+        ) ?? null
+      }
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          if (!e.repeat) void save();
+        }
+      }}
     >
       <form
         ref={formRef}
@@ -63,12 +73,6 @@ export function FormDialog({
         onSubmit={(e) => {
           e.preventDefault();
           void save(e);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-            e.preventDefault();
-            if (!e.repeat) void save();
-          }
         }}
       >
         {children}

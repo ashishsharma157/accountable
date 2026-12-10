@@ -60,7 +60,9 @@ def test_search_and_stage_filter(api):
     api.deal(name="Fleet tracking", organization_id=o["id"], stage="won")
     api.deal(name="Renewal", main_contact_id=c["id"], stage="proposal")
     api.deal(name="Other", stage="lost")
-    names = lambda **p: sorted(i["name"] for i in api.ok(api.c.get("/api/deals", params=p))["items"])
+    names = lambda **p: sorted(
+        i["name"] for i in api.ok(api.c.get("/api/deals", params=p))["items"]
+    )
     assert names(q="fleet") == ["Fleet tracking"]
     assert names(q="bright") == ["Fleet tracking"]
     assert names(q="quinn") == ["Renewal"]
@@ -75,21 +77,41 @@ def test_every_sort_key_both_ways(api):
     api.deal(name="A", value_cents=300, probability=10, close_date="2026-12-01", stage="new")
     api.deal(name="B", value_cents=200, probability=90, close_date="2026-12-03", stage="proposal")
     api.deal(name="C", value_cents=100, probability=50, close_date="2026-12-02", stage="lost")
-    for key in ["name", "organization", "contact", "stage", "value", "probability", "expected", "close_date"]:
+    for key in [
+        "name",
+        "organization",
+        "contact",
+        "stage",
+        "value",
+        "probability",
+        "expected",
+        "close_date",
+    ]:
         asc = [i["name"] for i in api.ok(api.c.get("/api/deals", params={"sort": key}))["items"]]
-        desc = [i["name"] for i in api.ok(api.c.get("/api/deals", params={"sort": key, "dir": "desc"}))["items"]]
+        desc = [
+            i["name"]
+            for i in api.ok(api.c.get("/api/deals", params={"sort": key, "dir": "desc"}))["items"]
+        ]
         assert sorted(asc) == ["A", "B", "C"]
         if key not in ("organization", "contact"):
             assert asc == list(reversed(desc)), key
     default = [i["name"] for i in api.ok(api.c.get("/api/deals"))["items"]]
     assert default == ["A", "C", "B"]  # close date, soonest first
-    assert [i["name"] for i in api.ok(api.c.get("/api/deals", params={"sort": "expected"}))["items"]] == ["A", "C", "B"]
+    assert [
+        i["name"] for i in api.ok(api.c.get("/api/deals", params={"sort": "expected"}))["items"]
+    ] == ["A", "C", "B"]
 
 
 def test_patch_with_stage_change_applies_rules(api):
     c = api.contact(name="Ann", status="qualified")
     other = api.deal(name="Already there", stage="won", main_contact_id=None)
-    d = api.deal(name="Big", stage="negotiation", main_contact_id=c["id"], probability=60, close_date="2027-02-01")
+    d = api.deal(
+        name="Big",
+        stage="negotiation",
+        main_contact_id=c["id"],
+        probability=60,
+        close_date="2027-02-01",
+    )
     got = api.ok(api.c.patch(f"/api/deals/{d['id']}", json={"stage": "won"}))
     assert got["probability"] == 100  # BR-2
     assert got["close_date"] == "2026-11-30"  # BR-3
@@ -107,7 +129,9 @@ def test_patch_with_stage_change_applies_rules(api):
 
 def test_patch_stage_and_probability_together_keeps_probability(api):
     d = api.deal(stage="new")
-    got = api.ok(api.c.patch(f"/api/deals/{d['id']}", json={"stage": "proposal", "probability": 42}))
+    got = api.ok(
+        api.c.patch(f"/api/deals/{d['id']}", json={"stage": "proposal", "probability": 42})
+    )
     assert got["probability"] == 42
 
 
@@ -131,7 +155,10 @@ def test_delete_impact_then_delete_keeps_activities(api):
     d = api.deal(name="Gone", main_contact_id=c["id"])
     a = api.activity(deal_id=d["id"], contact_id=c["id"])
     b = api.activity(deal_id=d["id"])
-    assert api.ok(api.c.get(f"/api/deals/{d['id']}/delete-impact")) == {"name": "Gone", "activities": 2}
+    assert api.ok(api.c.get(f"/api/deals/{d['id']}/delete-impact")) == {
+        "name": "Gone",
+        "activities": 2,
+    }
     api.ok(api.c.delete(f"/api/deals/{d['id']}"), 204)
     assert api.ok(api.c.get(f"/api/activities/{a['id']}"))["deal_id"] is None
     recent = api.ok(api.c.get("/api/dashboard"))["recent_activity"]
@@ -146,8 +173,14 @@ def test_stages_listed():
 def test_form_style_patch_to_won_sets_close_date(api):
     """BR-3 from the deal form, which sends every field, including the unchanged close date."""
     d = api.deal(name="Form", stage="proposal", close_date="2027-02-01")
-    body = {"name": "Form", "stage": "won", "value_cents": d["value_cents"], "close_date": "2027-02-01",
-            "organization_id": None, "main_contact_id": None}
+    body = {
+        "name": "Form",
+        "stage": "won",
+        "value_cents": d["value_cents"],
+        "close_date": "2027-02-01",
+        "organization_id": None,
+        "main_contact_id": None,
+    }
     assert api.ok(api.c.patch(f"/api/deals/{d['id']}", json=body))["close_date"] == "2026-11-30"
     blank = api.deal(name="Blank", stage="new")
     body = {"stage": "lost", "close_date": None}
@@ -156,5 +189,7 @@ def test_form_style_patch_to_won_sets_close_date(api):
 
 def test_patch_to_won_with_a_new_close_date_keeps_it(api):
     d = api.deal(name="Given", stage="proposal", close_date="2027-02-01")
-    got = api.ok(api.c.patch(f"/api/deals/{d['id']}", json={"stage": "won", "close_date": "2026-11-20"}))
+    got = api.ok(
+        api.c.patch(f"/api/deals/{d['id']}", json={"stage": "won", "close_date": "2026-11-20"})
+    )
     assert got["close_date"] == "2026-11-20"

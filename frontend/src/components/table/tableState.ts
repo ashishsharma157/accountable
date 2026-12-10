@@ -26,32 +26,60 @@ export function readTableState(sp: URLSearchParams, filterKey?: string): TableSt
   };
 }
 
+type SetParam = (key: string, value: string | null | undefined) => void;
+
 /** Apply a change; a new search, filter or page size goes back to page 1 (R-TABLE-3). */
-export function writeTableState(sp: URLSearchParams, patch: Partial<TableState>, filterKey?: string): URLSearchParams {
+export function writeTableState(
+  sp: URLSearchParams,
+  patch: Partial<TableState>,
+  filterKey?: string,
+): URLSearchParams {
   const next = new URLSearchParams(sp);
-  const set = (k: string, v: string | null | undefined) => (v ? next.set(k, v) : next.delete(k));
+  const set: SetParam = (k, v) => (v ? next.set(k, v) : next.delete(k));
   if ("q" in patch) set("q", patch.q?.trim() ? patch.q : null);
-  if ("sort" in patch) {
-    set("sort", patch.sort ?? null);
-    if (!patch.sort) next.delete("dir");
-  }
-  if ("dir" in patch && patch.sort !== null) set("dir", patch.dir === "desc" ? "desc" : null);
-  if ("pageSize" in patch) set("page_size", patch.pageSize && patch.pageSize !== 25 ? String(patch.pageSize) : null);
+  writeSort(patch, set);
+  if ("pageSize" in patch) set("page_size", pageSizeParam(patch.pageSize));
   if (filterKey && "filter" in patch) set(filterKey, patch.filter ?? null);
-  const resets = "q" in patch || "filter" in patch || "pageSize" in patch;
-  if (resets) next.delete("page");
-  else if ("page" in patch) set("page", patch.page && patch.page > 1 ? String(patch.page) : null);
+  if (resetsPage(patch)) next.delete("page");
+  else if ("page" in patch) set("page", pageParam(patch.page));
   return next;
 }
 
+function writeSort(patch: Partial<TableState>, set: SetParam) {
+  if ("sort" in patch) {
+    set("sort", patch.sort ?? null);
+    if (!patch.sort) set("dir", null);
+  }
+  if ("dir" in patch && patch.sort !== null) set("dir", patch.dir === "desc" ? "desc" : null);
+}
+
+function resetsPage(patch: Partial<TableState>): boolean {
+  return "q" in patch || "filter" in patch || "pageSize" in patch;
+}
+
+/** The defaults (page 1, 25 rows) are left out of the URL. */
+function pageSizeParam(size?: number): string | null {
+  return size && size !== 25 ? String(size) : null;
+}
+
+function pageParam(page?: number): string | null {
+  return page && page > 1 ? String(page) : null;
+}
+
 /** R-TABLE-2: click once ascending, again descending, a third time back to the default. */
-export function nextSort(current: { sort: string | null; dir: Dir }, key: string): { sort: string | null; dir: Dir } {
+export function nextSort(
+  current: { sort: string | null; dir: Dir },
+  key: string,
+): { sort: string | null; dir: Dir } {
   if (current.sort !== key) return { sort: key, dir: "asc" };
   if (current.dir === "asc") return { sort: key, dir: "desc" };
   return { sort: null, dir: "asc" };
 }
 
-export function ariaSort(current: { sort: string | null; dir: Dir }, key: string): "ascending" | "descending" | "none" {
+export function ariaSort(
+  current: { sort: string | null; dir: Dir },
+  key: string,
+): "ascending" | "descending" | "none" {
   if (current.sort !== key) return "none";
   return current.dir === "asc" ? "ascending" : "descending";
 }

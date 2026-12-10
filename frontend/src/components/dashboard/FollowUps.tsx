@@ -28,7 +28,9 @@ export function FollowUps({ data }: { data: Dashboard }) {
   const [tab, setTab] = useState<FollowUpTab>("all");
   const [all, setAll] = useState(false);
   // The dashboard holds the first 50 of each group; "Show all" fetches the rest when there are more.
-  const truncated = (["overdue", "today", "upcoming"] as const).some((g) => data.follow_ups[g].count > data.follow_ups[g].items.length);
+  const truncated = (["overdue", "today", "upcoming"] as const).some(
+    (g) => data.follow_ups[g].count > data.follow_ups[g].items.length,
+  );
   const full = useAllFollowUps(all && truncated);
   const source = all && full.data ? full.data : data.follow_ups;
   const counts = tabCounts(data.follow_ups);
@@ -37,10 +39,20 @@ export function FollowUps({ data }: { data: Dashboard }) {
       <div className={s.chartHead}>
         <h2 id="fu-title">Follow-ups</h2>
       </div>
-      <Tabs.Root value={tab} onValueChange={(v) => { setTab(v as FollowUpTab); setAll(false); }}>
+      <Tabs.Root
+        value={tab}
+        onValueChange={(v) => {
+          setTab(v as FollowUpTab);
+          setAll(false);
+        }}
+      >
         <Tabs.List className={s.tabs} aria-label="Follow-ups by due date">
           {TABS.map((t) => (
-            <Tabs.Trigger key={t.value} value={t.value} className={`${s.tab} ${t.value === "overdue" ? s.over : ""}`}>
+            <Tabs.Trigger
+              key={t.value}
+              value={t.value}
+              className={`${s.tab} ${t.value === "overdue" ? s.over : ""}`}
+            >
               {t.label} <span>{counts[t.value]}</span>
             </Tabs.Trigger>
           ))}
@@ -60,7 +72,9 @@ export function FollowUps({ data }: { data: Dashboard }) {
                       <div>
                         <div className={s.fuDesc}>{a.description}</div>
                         <div className={s.fuLinks}>
-                          {a.contact_id && <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>}
+                          {a.contact_id && (
+                            <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>
+                          )}
                           {a.contact_id && a.deal_id && <span aria-hidden="true">·</span>}
                           {a.deal_id && <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>}
                         </div>
@@ -71,7 +85,12 @@ export function FollowUps({ data }: { data: Dashboard }) {
                 </ul>
               )}
               {!all && counts[t.value] > FOLLOW_UPS_SHOWN && (
-                <Button size="sm" variant="ghost" className={s.showAll} onClick={() => setAll(true)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className={s.showAll}
+                  onClick={() => setAll(true)}
+                >
                   Show all {counts[t.value]}
                 </Button>
               )}

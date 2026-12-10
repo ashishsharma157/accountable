@@ -1,5 +1,14 @@
 The MVP is built (phases 0–8 of `docs/changes/mvp/plan.md`); phase 9 (guide, walkthrough, sign-off) is in progress.
 
+## Code checks (2026-12-10, branch `harness`)
+
+Done: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and accessibility rules, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with unit coverage of at least 80%), `npm run check:quick` (without the end-to-end tests) and `npm run format`; see spec §12 "Code checks". All checks pass. What they found was fixed without weakening rules, apart from `react-hooks/incompatible-library`, which is off by the user's decision. Frontend unit coverage went from about 40% to about 98%; the backend's is about 94%.
+
+Open questions found along the way (behaviour unchanged):
+- [ ] Pipeline: a card picked up with Space stays picked up if you Tab to its "Move … to…" button and then Tab away; only leaving the card's link cancels the move.
+- [ ] Pipeline: dragging a card by its name and dropping it on that same name might follow the link (dnd-kit blocks clicks for 50 ms after a drag, so the card's own guard doesn't run). Not checked in a real browser.
+- [ ] `components/ui/VisuallyHidden.tsx` isn't used anywhere; delete it?
+
 ## How to run
 
 **You need** (one time):

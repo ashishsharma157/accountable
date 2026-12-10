@@ -2,7 +2,9 @@ import { test, expect, freshData, tableSearch, row, pick, expectAccessible } fro
 
 freshData();
 
-test("add, search, sort, edit and delete a deal; each change survives a reload", async ({ page }) => {
+test("add, search, sort, edit and delete a deal; each change survives a reload", async ({
+  page,
+}) => {
   await page.goto("/deals");
   await page.getByRole("button", { name: "Add deal" }).click();
   const dialog = page.getByRole("dialog", { name: "New deal" });
@@ -20,8 +22,14 @@ test("add, search, sort, edit and delete a deal; each change survives a reload",
   await expect(r).toContainText("50%");
   await expect(r).toContainText("$6,250");
 
-  await page.getByRole("columnheader", { name: /^Value/ }).getByRole("button").click();
-  await expect(page.getByRole("columnheader", { name: /^Value/ })).toHaveAttribute("aria-sort", "ascending");
+  await page
+    .getByRole("columnheader", { name: /^Value/ })
+    .getByRole("button")
+    .click();
+  await expect(page.getByRole("columnheader", { name: /^Value/ })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
 
   await page.getByRole("button", { name: "Edit Yarrow solar install" }).click();
   const edit = page.getByRole("dialog", { name: "Edit deal" });
@@ -38,20 +46,27 @@ test("add, search, sort, edit and delete a deal; each change survives a reload",
 
   await page.getByRole("button", { name: "More actions for Yarrow solar install" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
-  await page.getByRole("dialog", { name: "Delete Yarrow solar install?" }).getByRole("button", { name: "Delete" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete Yarrow solar install?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
   await expect(page.getByText("Deal deleted")).toBeVisible();
   await page.reload();
   await expect(page.getByText("No deals match “yarrow”")).toBeVisible();
 });
 
-test("choosing a contact on a deal with no organization fills in the organization", async ({ page }) => {
+test("choosing a contact on a deal with no organization fills in the organization", async ({
+  page,
+}) => {
   await page.goto("/deals");
   await page.getByRole("button", { name: "Add deal" }).click();
   const dialog = page.getByRole("dialog", { name: "New deal" });
   const contacts = await (await page.request.get("/api/contacts?q=Brightline&page_size=1")).json();
   const c = contacts.items[0];
   await pick(page, "Main contact", c.name, new RegExp(c.name));
-  await expect(dialog.getByRole("button", { name: "Organization", exact: true })).toContainText(c.organization_name);
+  await expect(dialog.getByRole("button", { name: "Organization", exact: true })).toContainText(
+    c.organization_name,
+  );
 });
 
 test("a late deal shows the Late badge", async ({ page }) => {
@@ -62,19 +77,32 @@ test("a late deal shows the Late badge", async ({ page }) => {
   await expectAccessible(page);
 });
 
-test("the deal page links its organization and contact; the stepper changes stage", async ({ page }) => {
+test("the deal page links its organization and contact; the stepper changes stage", async ({
+  page,
+}) => {
   const list = await (await page.request.get("/api/deals?stage=proposal&page_size=50")).json();
-  const deal = list.items.find((d: { main_contact_id: number | null; organization_id: number | null }) => d.main_contact_id && d.organization_id);
+  const deal = list.items.find(
+    (d: { main_contact_id: number | null; organization_id: number | null }) =>
+      d.main_contact_id && d.organization_id,
+  );
   await page.goto(`/deals/${deal.id}`);
   await expect(page.getByRole("heading", { level: 1, name: deal.name })).toBeVisible();
   const details = page.getByRole("region", { name: "Details" });
-  await expect(details.getByRole("link", { name: deal.organization_name })).toHaveAttribute("href", `/organizations/${deal.organization_id}`);
-  await expect(details.getByRole("link", { name: deal.contact_name })).toHaveAttribute("href", `/contacts/${deal.main_contact_id}`);
+  await expect(details.getByRole("link", { name: deal.organization_name })).toHaveAttribute(
+    "href",
+    `/organizations/${deal.organization_id}`,
+  );
+  await expect(details.getByRole("link", { name: deal.contact_name })).toHaveAttribute(
+    "href",
+    `/contacts/${deal.main_contact_id}`,
+  );
   await page.getByRole("button", { name: "Move to Negotiation" }).click();
   await expect(page.getByText("Moved to Negotiation")).toBeVisible();
   await expect(page.getByRole("button", { name: "Negotiation, current stage" })).toBeVisible();
   const timeline = page.getByRole("list", { name: `Timeline for ${deal.name}` });
-  await expect(timeline.getByRole("listitem").first()).toContainText("Moved from Proposal → to Negotiation");
+  await expect(timeline.getByRole("listitem").first()).toContainText(
+    "Moved from Proposal → to Negotiation",
+  );
   await page.reload();
   await expect(page.getByText("75%")).toBeVisible();
   await expectAccessible(page);
@@ -112,7 +140,14 @@ test("Ctrl+Enter saves, Esc cancels, and unsaved changes ask before closing", as
 test("winning a deal from the deal form sets its close date to today (BR-3)", async ({ page }) => {
   const meta = await (await page.request.get("/api/meta")).json();
   const created = await (
-    await page.request.post("/api/deals", { data: { name: "Quince fit-out", stage: "proposal", value_cents: 500_000, close_date: "2027-03-01" } })
+    await page.request.post("/api/deals", {
+      data: {
+        name: "Quince fit-out",
+        stage: "proposal",
+        value_cents: 500_000,
+        close_date: "2027-03-01",
+      },
+    })
   ).json();
   await page.goto(`/deals/${created.id}`);
   await page.getByRole("button", { name: "Edit" }).first().click();

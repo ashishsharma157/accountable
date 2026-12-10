@@ -20,7 +20,11 @@ def test_record_counts():
     assert len(d["organizations"]) == 25
     assert len({o["industry"] for o in d["organizations"]}) >= 8
     assert len(d["contacts"]) == 120
-    assert Counter(c["status"] for c in d["contacts"]) == {"lead": 50, "qualified": 35, "customer": 35}
+    assert Counter(c["status"] for c in d["contacts"]) == {
+        "lead": 50,
+        "qualified": 35,
+        "customer": 35,
+    }
     assert len(d["deals"]) == 70
     user = [a for a in d["activities"] if a["type"] != "stage_change"]
     assert len(user) == 300
@@ -34,15 +38,17 @@ def test_every_stage_has_deals_and_every_month_has_won_and_lost():
     for n in range(12):
         first, last = seed.months_back(TODAY, n)
         for s in ("won", "lost"):
-            assert any(
-                x["stage"] == s and first <= x["close_date"] <= last for x in d["deals"]
-            ), f"no {s} deal {n} months back"
+            assert any(x["stage"] == s and first <= x["close_date"] <= last for x in d["deals"]), (
+                f"no {s} deal {n} months back"
+            )
 
 
 def test_late_deals_and_follow_ups():
     d = data()
     assert sum(rules.is_late(x["stage"], x["close_date"], TODAY) for x in d["deals"]) == 5
-    groups = Counter(rules.follow_up_group(a["follow_up_date"], a["done"], TODAY) for a in d["activities"])
+    groups = Counter(
+        rules.follow_up_group(a["follow_up_date"], a["done"], TODAY) for a in d["activities"]
+    )
     assert groups["overdue"] == 6
     assert groups["today"] == 3
     assert groups["upcoming"] == 16
@@ -79,7 +85,9 @@ def test_stage_history_leads_to_current_stage_and_furthest_is_consistent():
         stage, furthest = "new", "new"
         for e in entries:
             assert e["from_stage"] == stage
-            assert e["description"] == rules.stage_change_description(e["from_stage"], e["to_stage"])
+            assert e["description"] == rules.stage_change_description(
+                e["from_stage"], e["to_stage"]
+            )
             stage = e["to_stage"]
             furthest = rules.furthest_stage_after(furthest, stage)
         assert stage == x["stage"], x["name"]

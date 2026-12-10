@@ -19,7 +19,17 @@ if (args.includes("--reset")) {
   for (const f of [db, `${db}-wal`, `${db}-shm`]) if (existsSync(f)) rmSync(f);
 }
 
-const uvArgs = ["run", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", port];
+const uvArgs = [
+  "run",
+  "uvicorn",
+  "app.main:app",
+  "--app-dir",
+  "backend",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  port,
+];
 if (args.includes("--reload")) uvArgs.push("--reload", "--reload-dir", "backend");
 if (process.env.ACCOUNTABLE_TEST_MODE) uvArgs.push("--log-level", "warning");
 

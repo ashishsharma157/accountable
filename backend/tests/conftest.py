@@ -9,13 +9,13 @@ _tmpdir = tempfile.mkdtemp(prefix="accountable-test-")
 os.environ["ACCOUNTABLE_DB_PATH"] = str(Path(_tmpdir) / "test.db")
 os.environ["ACCOUNTABLE_TODAY"] = "2026-11-30"
 
-from app import config  # noqa: E402
+from app import config
 
 config.refuse_real_db(config.db_path())
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from app.main import create_app  # noqa: E402
+from app.main import create_app
 
 
 @pytest.fixture()
@@ -24,9 +24,9 @@ def client():
         yield c
 
 
-from app import clock  # noqa: E402
-from app import seed as seed_module  # noqa: E402
-from app.db import get_engine  # noqa: E402
+from app import clock
+from app import seed as seed_module
+from app.db import get_engine
 
 
 @pytest.fixture()

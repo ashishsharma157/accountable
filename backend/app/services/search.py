@@ -3,7 +3,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from ..db import contacts, deals, organizations as orgs
+from ..db import contacts, deals
+from ..db import organizations as orgs
 from . import listing
 from .deals import select_deals, serialize
 
@@ -17,20 +18,26 @@ def search(conn: Connection, q: str) -> dict:
         return {"q": q, "organizations": [], "contacts": [], "deals": []}
     o = conn.execute(
         sa.select(orgs.c.id, orgs.c.name, orgs.c.industry)
-        .where(listing.contains_any(q, orgs.c.name, orgs.c.industry))
+        .where(listing.contains(q, orgs.c.name, orgs.c.industry))
         .order_by(sa.func.lower(orgs.c.name))
         .limit(LIMIT)
     ).mappings()
     c = conn.execute(
-        sa.select(contacts.c.id, contacts.c.name, contacts.c.email, contacts.c.status, orgs.c.name.label("organization_name"))
+        sa.select(
+            contacts.c.id,
+            contacts.c.name,
+            contacts.c.email,
+            contacts.c.status,
+            orgs.c.name.label("organization_name"),
+        )
         .select_from(contacts.outerjoin(orgs, contacts.c.organization_id == orgs.c.id))
-        .where(listing.contains_any(q, contacts.c.name, contacts.c.email))
+        .where(listing.contains(q, contacts.c.name, contacts.c.email))
         .order_by(sa.func.lower(contacts.c.name))
         .limit(LIMIT)
     ).mappings()
     d = conn.execute(
         select_deals()
-        .where(listing.contains_any(q, deals.c.name))
+        .where(listing.contains(q, deals.c.name))
         .order_by(sa.func.lower(deals.c.name))
         .limit(LIMIT)
     ).mappings()

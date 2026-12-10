@@ -1,10 +1,23 @@
 /** Keyboard shortcuts (spec §3.11): the one list the `?` panel shows and the key handler uses. */
 
 export type ShortcutId =
-  | "search" | "search-k"
-  | "new-organization" | "new-contact" | "new-deal" | "new-activity"
-  | "go-home" | "go-organizations" | "go-contacts" | "go-deals" | "go-pipeline"
-  | "focus-search" | "edit" | "log" | "save" | "close" | "help";
+  | "search"
+  | "search-k"
+  | "new-organization"
+  | "new-contact"
+  | "new-deal"
+  | "new-activity"
+  | "go-home"
+  | "go-organizations"
+  | "go-contacts"
+  | "go-deals"
+  | "go-pipeline"
+  | "focus-search"
+  | "edit"
+  | "log"
+  | "save"
+  | "close"
+  | "help";
 
 export interface Shortcut {
   id: ShortcutId;
@@ -25,23 +38,143 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  { id: "search", key: "/", keys: ["/"], join: "or", group: "General", label: "Open global search" },
-  { id: "search-k", key: "k", keys: ["Ctrl", "K"], join: "+", inFields: true, group: "General", label: "Open global search (also ⌘K)" },
-  { id: "help", key: "?", keys: ["?"], join: "or", group: "General", label: "Show keyboard shortcuts" },
-  { id: "close", keys: ["Esc"], join: "or", handledElsewhere: true, group: "General", label: "Close a dialog, search or menu" },
-  { id: "save", keys: ["Ctrl", "Enter"], join: "+", handledElsewhere: true, group: "General", label: "Save the open form (also ⌘Enter)" },
-  { id: "new-organization", sequence: ["n", "o"], keys: ["N", "O"], join: "then", group: "Create", label: "New organization" },
-  { id: "new-contact", sequence: ["n", "c"], keys: ["N", "C"], join: "then", group: "Create", label: "New contact" },
-  { id: "new-deal", sequence: ["n", "d"], keys: ["N", "D"], join: "then", group: "Create", label: "New deal" },
-  { id: "new-activity", sequence: ["n", "a"], keys: ["N", "A"], join: "then", group: "Create", label: "Log a new activity" },
-  { id: "go-home", sequence: ["g", "h"], keys: ["G", "H"], join: "then", group: "Go to", label: "Dashboard" },
-  { id: "go-organizations", sequence: ["g", "o"], keys: ["G", "O"], join: "then", group: "Go to", label: "Organizations" },
-  { id: "go-contacts", sequence: ["g", "c"], keys: ["G", "C"], join: "then", group: "Go to", label: "Contacts" },
-  { id: "go-deals", sequence: ["g", "d"], keys: ["G", "D"], join: "then", group: "Go to", label: "Deals" },
-  { id: "go-pipeline", sequence: ["g", "p"], keys: ["G", "P"], join: "then", group: "Go to", label: "Pipeline" },
-  { id: "focus-search", key: "f", keys: ["F"], join: "or", group: "On a page", label: "Focus the table's or board's search box" },
-  { id: "edit", key: "e", keys: ["E"], join: "or", group: "On a page", label: "Edit the record on its page" },
-  { id: "log", key: "l", keys: ["L"], join: "or", group: "On a page", label: "Log activity on this contact or deal" },
+  {
+    id: "search",
+    key: "/",
+    keys: ["/"],
+    join: "or",
+    group: "General",
+    label: "Open global search",
+  },
+  {
+    id: "search-k",
+    key: "k",
+    keys: ["Ctrl", "K"],
+    join: "+",
+    inFields: true,
+    group: "General",
+    label: "Open global search (also ⌘K)",
+  },
+  {
+    id: "help",
+    key: "?",
+    keys: ["?"],
+    join: "or",
+    group: "General",
+    label: "Show keyboard shortcuts",
+  },
+  {
+    id: "close",
+    keys: ["Esc"],
+    join: "or",
+    handledElsewhere: true,
+    group: "General",
+    label: "Close a dialog, search or menu",
+  },
+  {
+    id: "save",
+    keys: ["Ctrl", "Enter"],
+    join: "+",
+    handledElsewhere: true,
+    group: "General",
+    label: "Save the open form (also ⌘Enter)",
+  },
+  {
+    id: "new-organization",
+    sequence: ["n", "o"],
+    keys: ["N", "O"],
+    join: "then",
+    group: "Create",
+    label: "New organization",
+  },
+  {
+    id: "new-contact",
+    sequence: ["n", "c"],
+    keys: ["N", "C"],
+    join: "then",
+    group: "Create",
+    label: "New contact",
+  },
+  {
+    id: "new-deal",
+    sequence: ["n", "d"],
+    keys: ["N", "D"],
+    join: "then",
+    group: "Create",
+    label: "New deal",
+  },
+  {
+    id: "new-activity",
+    sequence: ["n", "a"],
+    keys: ["N", "A"],
+    join: "then",
+    group: "Create",
+    label: "Log a new activity",
+  },
+  {
+    id: "go-home",
+    sequence: ["g", "h"],
+    keys: ["G", "H"],
+    join: "then",
+    group: "Go to",
+    label: "Dashboard",
+  },
+  {
+    id: "go-organizations",
+    sequence: ["g", "o"],
+    keys: ["G", "O"],
+    join: "then",
+    group: "Go to",
+    label: "Organizations",
+  },
+  {
+    id: "go-contacts",
+    sequence: ["g", "c"],
+    keys: ["G", "C"],
+    join: "then",
+    group: "Go to",
+    label: "Contacts",
+  },
+  {
+    id: "go-deals",
+    sequence: ["g", "d"],
+    keys: ["G", "D"],
+    join: "then",
+    group: "Go to",
+    label: "Deals",
+  },
+  {
+    id: "go-pipeline",
+    sequence: ["g", "p"],
+    keys: ["G", "P"],
+    join: "then",
+    group: "Go to",
+    label: "Pipeline",
+  },
+  {
+    id: "focus-search",
+    key: "f",
+    keys: ["F"],
+    join: "or",
+    group: "On a page",
+    label: "Focus the table's or board's search box",
+  },
+  {
+    id: "edit",
+    key: "e",
+    keys: ["E"],
+    join: "or",
+    group: "On a page",
+    label: "Edit the record on its page",
+  },
+  {
+    id: "log",
+    key: "l",
+    keys: ["L"],
+    join: "or",
+    group: "On a page",
+    label: "Log activity on this contact or deal",
+  },
 ];
 
 /** How long the second key of a sequence may wait (ms). */
@@ -55,7 +188,9 @@ export function isTypingTarget(el: Element | null): boolean {
   if (tag === "TEXTAREA" || tag === "SELECT") return true;
   if (tag === "INPUT") {
     const type = (el as HTMLInputElement).type;
-    return !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes(type);
+    return !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes(
+      type,
+    );
   }
   return !!el.closest('[role="combobox"], [role="listbox"], [cmdk-root], [role="menu"]');
 }
@@ -74,7 +209,9 @@ export function createKeyMatcher(shortcuts: Shortcut[] = SHORTCUTS, timeout = SE
       if (pending && now - pending.at <= timeout) {
         const first = pending.key;
         pending = null;
-        const hit = shortcuts.find((s) => s.sequence && s.sequence[0] === first && s.sequence[1] === key);
+        const hit = shortcuts.find(
+          (s) => s.sequence && s.sequence[0] === first && s.sequence[1] === key,
+        );
         // A wrong second key ends the sequence and does nothing else.
         return hit ? hit.id : null;
       }
@@ -83,7 +220,9 @@ export function createKeyMatcher(shortcuts: Shortcut[] = SHORTCUTS, timeout = SE
         pending = { key, at: now };
         return null;
       }
-      const single = shortcuts.find((s) => s.key && !s.inFields && (s.key === rawKey || s.key === key));
+      const single = shortcuts.find(
+        (s) => s.key && !s.inFields && (s.key === rawKey || s.key === key),
+      );
       return single ? single.id : null;
     },
     get waiting() {

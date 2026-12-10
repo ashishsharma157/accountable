@@ -33,7 +33,11 @@ function messageFrom(status: number, detail: unknown): string {
   return "The request couldn't be completed.";
 }
 
-export async function request<T>(method: string, path: string, opts: { params?: Params; body?: unknown } = {}): Promise<T> {
+export async function request<T>(
+  method: string,
+  path: string,
+  opts: { params?: Params; body?: unknown } = {},
+): Promise<T> {
   let resp: Response;
   try {
     resp = await fetch(`/api${path}${queryString(opts.params)}`, {

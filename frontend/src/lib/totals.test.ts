@@ -31,5 +31,9 @@ test("open totals leave out Won and Lost", () => {
 });
 
 test("column totals include everything given", () => {
-  expect(sumDeals(FIXTURE.filter((d) => d.stage === "won"))).toEqual({ count: 1, value_cents: 9_999_900, expected_cents: 9_999_900 });
+  expect(sumDeals(FIXTURE.filter((d) => d.stage === "won"))).toEqual({
+    count: 1,
+    value_cents: 9_999_900,
+    expected_cents: 9_999_900,
+  });
 });

@@ -14,7 +14,15 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
   neutral: { bg: "var(--neutral-tint)", fg: "var(--ink-muted)" },
 };
 
-export function Badge({ tone = "neutral", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
+export function Badge({
+  tone = "neutral",
+  children,
+  title,
+}: {
+  tone?: Tone;
+  children: ReactNode;
+  title?: string;
+}) {
   const t = TONES[tone];
   return (
     <span className={s.badge} style={{ background: t.bg, color: t.fg }} title={title}>

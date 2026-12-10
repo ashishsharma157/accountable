@@ -1,6 +1,9 @@
 import { highlightParts } from "./highlight";
 
-const marked = (t: string, q: string) => highlightParts(t, q).map((p) => (p.match ? `[${p.text}]` : p.text)).join("");
+const marked = (t: string, q: string) =>
+  highlightParts(t, q)
+    .map((p) => (p.match ? `[${p.text}]` : p.text))
+    .join("");
 
 test("case is ignored and the original case is kept", () => {
   expect(marked("Maria Lopez", "mar")).toBe("[Mar]ia Lopez");

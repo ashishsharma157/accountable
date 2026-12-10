@@ -26,8 +26,20 @@ export default function DealDetail() {
   const save = useSave<Deal>("deal");
   const d = deal.data;
   const log = () =>
-    d && ui.openForm({ kind: "activity", prefill: { deal_id: d.id, deal_name: d.name, contact_id: d.main_contact_id, contact_name: d.contact_name } });
-  usePageActions({ edit: d ? () => ui.openForm({ kind: "deal", record: d }) : undefined, log: d ? log : undefined });
+    d &&
+    ui.openForm({
+      kind: "activity",
+      prefill: {
+        deal_id: d.id,
+        deal_name: d.name,
+        contact_id: d.main_contact_id,
+        contact_name: d.contact_name,
+      },
+    });
+  usePageActions({
+    edit: d ? () => ui.openForm({ kind: "deal", record: d }) : undefined,
+    log: d ? log : undefined,
+  });
   if (deal.isError || isDeleted("deal", id)) return <NotFound what="deal" />;
   if (!d) return <Header title="Deal" />;
   return (
@@ -49,7 +61,10 @@ export default function DealDetail() {
         <div className={s.figures}>
           <div className={s.figure}>
             <div className={s.lab}>Value</div>
-            <div className={s.val}><Money cents={d.value_cents} /><small>USD</small></div>
+            <div className={s.val}>
+              <Money cents={d.value_cents} />
+              <small>USD</small>
+            </div>
           </div>
           <div className={s.figure}>
             <div className={s.lab}>Probability of close</div>
@@ -57,7 +72,10 @@ export default function DealDetail() {
           </div>
           <div className={s.figure}>
             <div className={s.lab}>Expected revenue</div>
-            <div className={s.val}><Money cents={d.expected_revenue_cents} /><small>USD</small></div>
+            <div className={s.val}>
+              <Money cents={d.expected_revenue_cents} />
+              <small>USD</small>
+            </div>
           </div>
         </div>
       </section>
@@ -69,20 +87,49 @@ export default function DealDetail() {
               <Button size="sm" onClick={() => ui.openForm({ kind: "deal", record: d })}>
                 <Pencil size={14} aria-hidden="true" /> Edit
               </Button>
-              <Button size="sm" variant="ghost" iconOnly aria-label={`Delete ${d.name}`} onClick={() => ui.confirmDelete({ kind: "deal", id: d.id, name: d.name, onDeleted: () => nav("/deals") })}>
+              <Button
+                size="sm"
+                variant="ghost"
+                iconOnly
+                aria-label={`Delete ${d.name}`}
+                onClick={() =>
+                  ui.confirmDelete({
+                    kind: "deal",
+                    id: d.id,
+                    name: d.name,
+                    onDeleted: () => nav("/deals"),
+                  })
+                }
+              >
                 <Trash2 size={15} aria-hidden="true" />
               </Button>
             </div>
           </div>
           <dl className={s.dl}>
             <dt>Stage</dt>
-            <dd><StageBadge stage={d.stage} /></dd>
+            <dd>
+              <StageBadge stage={d.stage} />
+            </dd>
             <dt>Organization</dt>
-            <dd>{d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : <span className="muted">No organization</span>}</dd>
+            <dd>
+              {d.organization_id ? (
+                <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+              ) : (
+                <span className="muted">No organization</span>
+              )}
+            </dd>
             <dt>Main contact</dt>
-            <dd>{d.main_contact_id ? <Link to={`/contacts/${d.main_contact_id}`}>{d.contact_name}</Link> : <span className="muted">No contact</span>}</dd>
+            <dd>
+              {d.main_contact_id ? (
+                <Link to={`/contacts/${d.main_contact_id}`}>{d.contact_name}</Link>
+              ) : (
+                <span className="muted">No contact</span>
+              )}
+            </dd>
             <dt>Close date</dt>
-            <dd><CloseDate date={d.close_date} late={d.is_late} /></dd>
+            <dd>
+              <CloseDate date={d.close_date} late={d.is_late} />
+            </dd>
           </dl>
         </section>
         <section className="panel" aria-labelledby="deal-timeline">
@@ -94,7 +141,12 @@ export default function DealDetail() {
               </Button>
             </div>
           </div>
-          <Timeline items={timeline.data?.items ?? []} context="deal" label={`Timeline for ${d.name}`} emptyText="Nothing logged yet. Log a call, email or note." />
+          <Timeline
+            items={timeline.data?.items ?? []}
+            context="deal"
+            label={`Timeline for ${d.name}`}
+            emptyText="Nothing logged yet. Log a call, email or note."
+          />
         </section>
       </div>
     </>

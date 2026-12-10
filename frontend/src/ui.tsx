@@ -1,5 +1,13 @@
 /** App-wide UI state: which form, search or panel is open, and the current page's actions. */
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Activity, Contact, Deal, Organization } from "./api/types";
 
 export type FormRequest =
@@ -34,7 +42,9 @@ interface UI {
   shortcutsOpen: boolean;
   openShortcuts: () => void;
   closeShortcuts: () => void;
-  pageActions: React.MutableRefObject<PageActions>;
+  /** The current page's actions, read when a shortcut is pressed. */
+  pageActions: () => PageActions;
+  setPageActions: (actions: PageActions) => void;
   anyOpen: () => boolean;
 }
 
@@ -45,12 +55,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [deleting, setDeleting] = useState<DeleteRequest | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const pageActions = useRef<PageActions>({});
-  const state = useRef({ form, deleting, searchOpen, shortcutsOpen });
-  state.current = { form, deleting, searchOpen, shortcutsOpen };
-  const anyOpen = useCallback(() => {
-    const s = state.current;
-    return !!(s.form || s.deleting || s.searchOpen || s.shortcutsOpen);
+  const pageActionsRef = useRef<PageActions>({});
+  const pageActions = useCallback(() => pageActionsRef.current, []);
+  const setPageActions = useCallback((actions: PageActions) => {
+    pageActionsRef.current = actions;
   }, []);
 
   const value = useMemo<UI>(
@@ -68,9 +76,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
       openShortcuts: () => setShortcutsOpen(true),
       closeShortcuts: () => setShortcutsOpen(false),
       pageActions,
-      anyOpen,
+      setPageActions,
+      anyOpen: () => !!(form || deleting || searchOpen || shortcutsOpen),
     }),
-    [form, deleting, searchOpen, shortcutsOpen, anyOpen],
+    [form, deleting, searchOpen, shortcutsOpen, pageActions, setPageActions],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

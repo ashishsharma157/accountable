@@ -17,5 +17,7 @@ export const keys = {
 
 /** After any write, refresh every screen's data so they all show the change (spec §8). */
 export function invalidateAll(qc: QueryClient) {
-  return qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "meta" && q.queryKey[0] !== "delete-impact" });
+  return qc.invalidateQueries({
+    predicate: (q) => q.queryKey[0] !== "meta" && q.queryKey[0] !== "delete-impact",
+  });
 }

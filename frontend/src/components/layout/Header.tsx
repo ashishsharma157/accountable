@@ -8,7 +8,15 @@ import s from "./layout.module.css";
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** R-SHELL-2: page title, global search box, and the "New" menu. */
-export function Header({ title, newDeal, right }: { title: string; newDeal?: () => void; right?: ReactNode }) {
+export function Header({
+  title,
+  newDeal,
+  right,
+}: {
+  title: string;
+  newDeal?: () => void;
+  right?: ReactNode;
+}) {
   const ui = useUI();
   return (
     <header className={s.top}>
@@ -16,7 +24,12 @@ export function Header({ title, newDeal, right }: { title: string; newDeal?: () 
         <div className={s.crumb}>Accountable</div>
         <h1 className={s.title}>{title}</h1>
       </div>
-      <button type="button" className={s.search} onClick={() => ui.openSearch()} aria-keyshortcuts="/ Control+K">
+      <button
+        type="button"
+        className={s.search}
+        onClick={() => ui.openSearch()}
+        aria-keyshortcuts="/ Control+K"
+      >
         <Search size={16} aria-hidden="true" />
         Search organizations, contacts, deals
         <kbd aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
@@ -37,10 +50,30 @@ export function Header({ title, newDeal, right }: { title: string; newDeal?: () 
             </Button>
           }
           items={[
-            { label: "Organization", icon: <Building2 size={16} aria-hidden="true" />, shortcut: "N O", onSelect: () => ui.openForm({ kind: "organization" }) },
-            { label: "Contact", icon: <Users size={16} aria-hidden="true" />, shortcut: "N C", onSelect: () => ui.openForm({ kind: "contact" }) },
-            { label: "Deal", icon: <CircleDollarSign size={16} aria-hidden="true" />, shortcut: "N D", onSelect: () => ui.openForm({ kind: "deal" }) },
-            { label: "Activity", icon: <NotebookPen size={16} aria-hidden="true" />, shortcut: "N A", onSelect: () => ui.openForm({ kind: "activity" }) },
+            {
+              label: "Organization",
+              icon: <Building2 size={16} aria-hidden="true" />,
+              shortcut: "N O",
+              onSelect: () => ui.openForm({ kind: "organization" }),
+            },
+            {
+              label: "Contact",
+              icon: <Users size={16} aria-hidden="true" />,
+              shortcut: "N C",
+              onSelect: () => ui.openForm({ kind: "contact" }),
+            },
+            {
+              label: "Deal",
+              icon: <CircleDollarSign size={16} aria-hidden="true" />,
+              shortcut: "N D",
+              onSelect: () => ui.openForm({ kind: "deal" }),
+            },
+            {
+              label: "Activity",
+              icon: <NotebookPen size={16} aria-hidden="true" />,
+              shortcut: "N A",
+              onSelect: () => ui.openForm({ kind: "activity" }),
+            },
           ]}
         />
       )}

@@ -5,8 +5,8 @@ from __future__ import annotations
 from decimal import ROUND_HALF_UP, Decimal
 
 
-def dollars_to_cents(dollars: float | int | str | Decimal) -> int:
-    return int((Decimal(str(dollars)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+def dollars_to_cents(dollars: float | str | Decimal) -> int:
+    return int((Decimal(str(dollars)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def cents_to_dollars(cents: int) -> Decimal:

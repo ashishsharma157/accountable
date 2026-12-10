@@ -1,14 +1,29 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useSetDone } from "../../api/hooks";
 import { toastError } from "../forms/save";
 import s from "./timeline.module.css";
 
 /** R-ACT-4: mark a follow-up done, or undo it, with one click or Space. Updates at once, rolls back on error. */
-export function FollowUpCheckbox({ id, done, label, showLabel }: { id: number; done: boolean; label: string; showLabel?: boolean }) {
+export function FollowUpCheckbox({
+  id,
+  done,
+  label,
+  showLabel,
+}: {
+  id: number;
+  done: boolean;
+  label: string;
+  showLabel?: boolean;
+}) {
   const setDone = useSetDone();
   const [checked, setChecked] = useState(done);
-  useEffect(() => setChecked(done), [done]);
+  // Follow the saved value when it changes from outside, such as an undo.
+  const [savedDone, setSavedDone] = useState(done);
+  if (done !== savedDone) {
+    setSavedDone(done);
+    setChecked(done);
+  }
   return (
     <label className={s.check}>
       <input
@@ -21,7 +36,9 @@ export function FollowUpCheckbox({ id, done, label, showLabel }: { id: number; d
           try {
             await setDone.mutateAsync({ id, done: next });
             toast.success(next ? "Follow-up done" : "Follow-up reopened", {
-              action: next ? { label: "Undo", onClick: () => setDone.mutate({ id, done: false }) } : undefined,
+              action: next
+                ? { label: "Undo", onClick: () => setDone.mutate({ id, done: false }) }
+                : undefined,
             });
           } catch (err) {
             setChecked(!next);

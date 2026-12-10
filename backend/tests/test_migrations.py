@@ -3,7 +3,8 @@ from datetime import datetime
 import sqlalchemy as sa
 
 from app import migrate
-from app.db import contacts, deals, activities, get_engine, organizations
+from app.db import activities, contacts, deals, get_engine, organizations
+from app.services.common import insert
 
 
 def test_new_database_upgrades_to_head(tmp_path):
@@ -31,19 +32,28 @@ def test_deleting_parent_sets_child_links_to_null(tmp_path):
     now = datetime(2026, 11, 30, 10, 0)
     ts = {"created_at": now, "updated_at": now}
     with get_engine(path).begin() as c:
-        org = c.execute(sa.insert(organizations).values(name="Org", **ts)).inserted_primary_key[0]
-        con = c.execute(sa.insert(contacts).values(name="Ann", organization_id=org, **ts)).inserted_primary_key[0]
-        deal = c.execute(
-            sa.insert(deals).values(
-                name="D", organization_id=org, main_contact_id=con, stage="new",
-                value_cents=100, probability=10, position=0, furthest_stage="new", **ts
-            )
-        ).inserted_primary_key[0]
-        act = c.execute(
-            sa.insert(activities).values(
-                type="note", description="x", occurred_at=now, contact_id=con, deal_id=deal, **ts
-            )
-        ).inserted_primary_key[0]
+        org = insert(c, organizations, {"name": "Org", **ts})
+        con = insert(c, contacts, {"name": "Ann", "organization_id": org, **ts})
+        deal = insert(
+            c,
+            deals,
+            dict(
+                name="D",
+                organization_id=org,
+                main_contact_id=con,
+                stage="new",
+                value_cents=100,
+                probability=10,
+                position=0,
+                furthest_stage="new",
+                **ts,
+            ),
+        )
+        act = insert(
+            c,
+            activities,
+            dict(type="note", description="x", occurred_at=now, contact_id=con, deal_id=deal, **ts),
+        )
     with get_engine(path).begin() as c:
         c.execute(sa.delete(organizations).where(organizations.c.id == org))
         assert c.execute(sa.select(contacts.c.organization_id)).scalar() is None
@@ -59,7 +69,10 @@ def test_deleting_parent_sets_child_links_to_null(tmp_path):
 def _snapshot(path):
     """Every row of every table, for comparing before and after an upgrade."""
     with get_engine(path).connect() as c:
-        return {t.name: [tuple(r) for r in c.execute(sa.select(t).order_by(t.c.id))] for t in (organizations, contacts, deals, activities)}
+        return {
+            t.name: [tuple(r) for r in c.execute(sa.select(t).order_by(t.c.id))]
+            for t in (organizations, contacts, deals, activities)
+        }
 
 
 def test_old_database_with_sample_data_upgrades_with_every_row_intact(tmp_path):

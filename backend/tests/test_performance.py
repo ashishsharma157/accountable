@@ -8,6 +8,9 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.seed_large import reset_large
 
+# Coverage tracing slows every call; timing tests measure the app, not the tracer.
+pytestmark = pytest.mark.no_cover
+
 
 @pytest.fixture(scope="module")
 def big(tmp_path_factory):

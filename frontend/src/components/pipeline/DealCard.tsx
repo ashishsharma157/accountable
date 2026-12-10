@@ -17,7 +17,9 @@ import s from "./pipeline.module.css";
 export function initials(name: string | null): string {
   if (!name) return "";
   const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  return (
+    (parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")
+  ).toUpperCase();
 }
 
 /** R-PIPE-3: the card's content. */
@@ -34,7 +36,12 @@ export function CardBody({ deal, linkProps }: { deal: Deal; linkProps?: Record<s
       <div className={s.org}>{deal.organization_name ?? ""}</div>
       <div className={s.foot}>
         {deal.contact_name && (
-          <span className={s.av} title={deal.contact_name} aria-label={`Main contact ${deal.contact_name}`} role="img">
+          <span
+            className={s.av}
+            title={deal.contact_name}
+            aria-label={`Main contact ${deal.contact_name}`}
+            role="img"
+          >
             {initials(deal.contact_name)}
           </span>
         )}
@@ -69,16 +76,28 @@ export function SortableDealCard({
   const nav = useNavigate();
   const kb = useKeyboardMove();
   const lifted = kb.activeId === deal.id;
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id, data: { deal } });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: deal.id, data: { deal } });
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const { role: _role, ...attrs } = attributes;
   void _role;
   return (
+    // The card's click is a mouse shortcut for its link, which is what keyboards and screen readers use.
     <div
       ref={setNodeRef}
+      role="presentation"
       data-testid="deal-card"
       data-deal-id={deal.id}
-      className={[s.card, deal.is_late && s.late, isDragging && s.placeholder, lifted && s.lifted].filter(Boolean).join(" ")}
+      className={[s.card, deal.is_late && s.late, isDragging && s.placeholder, lifted && s.lifted]
+        .filter(Boolean)
+        .join(" ")}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;
@@ -106,7 +125,8 @@ export function SortableDealCard({
           onBlur: () => kb.onBlur(deal),
           onClick: (e: React.MouseEvent) => {
             const start = pointerStart.current;
-            if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) e.preventDefault();
+            if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4)
+              e.preventDefault();
           },
         }}
       />

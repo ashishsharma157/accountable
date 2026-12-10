@@ -21,12 +21,22 @@ export function funnelRows(d: Dashboard) {
   const values = d.funnel.map((f) => f.value_cents);
   return d.funnel.map((f, i) => {
     const share = shareOfPrevious(values, i);
-    return [stageLabel(f.stage), formatMoney(f.value_cents), f.count, share === null ? "—" : `${share}% of ${stageLabel(d.funnel[i - 1].stage)}`];
+    return [
+      stageLabel(f.stage),
+      formatMoney(f.value_cents),
+      f.count,
+      share === null ? "—" : `${share}% of ${stageLabel(d.funnel[i - 1].stage)}`,
+    ];
   });
 }
 
 export function stageRows(d: Dashboard) {
-  return d.open_by_stage.map((s) => [stageLabel(s.stage), formatMoney(s.value_cents), formatMoney(s.expected_cents), s.count]);
+  return d.open_by_stage.map((s) => [
+    stageLabel(s.stage),
+    formatMoney(s.value_cents),
+    formatMoney(s.expected_cents),
+    s.count,
+  ]);
 }
 
 export function winRate(d: Dashboard): number | null {

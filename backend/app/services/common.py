@@ -16,6 +16,11 @@ def stamp_update(values: dict) -> dict:
     return {**values, "updated_at": clock.now()}
 
 
+def insert(conn: Connection, table: sa.Table, values: dict) -> int:
+    """Insert one row and return its new id."""
+    return conn.execute(sa.insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+
 def require(conn: Connection, table: sa.Table, id_: int, label: str):
     row = conn.execute(sa.select(table).where(table.c.id == id_)).mappings().first()
     if row is None:

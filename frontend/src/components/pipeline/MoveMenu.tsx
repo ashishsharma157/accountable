@@ -48,10 +48,26 @@ export function MoveMenu({
         })),
         "separator",
         { heading: "Position in this column" },
-        { label: "Move up", disabled: i <= 0, onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: i - 1 }) },
-        { label: "Move down", disabled: i >= total - 1, onSelect: () => onMove({ deal, stage: deal.stage, ...down }) },
-        { label: "Top of column", disabled: i <= 0, onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: 0 }) },
-        { label: "Bottom of column", disabled: i >= total - 1, onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: count - 1, toEnd: true }) },
+        {
+          label: "Move up",
+          disabled: i <= 0,
+          onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: i - 1 }),
+        },
+        {
+          label: "Move down",
+          disabled: i >= total - 1,
+          onSelect: () => onMove({ deal, stage: deal.stage, ...down }),
+        },
+        {
+          label: "Top of column",
+          disabled: i <= 0,
+          onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: 0 }),
+        },
+        {
+          label: "Bottom of column",
+          disabled: i >= total - 1,
+          onSelect: () => onMove({ deal, stage: deal.stage, visibleIndex: count - 1, toEnd: true }),
+        },
       ]}
     />
   );

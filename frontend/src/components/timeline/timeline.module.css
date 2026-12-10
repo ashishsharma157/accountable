@@ -1,28 +1,121 @@
-.list { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; }
-.list::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--line); border-radius: 1px; }
-.item { position: relative; padding: 0 0 16px; }
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  position: relative;
+}
+.list::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+  border-radius: 1px;
+}
+.item {
+  position: relative;
+  padding: 0 0 16px;
+}
 .item::before {
-  content: ""; position: absolute; left: -24px; top: 5px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--dot, #cdd8db); box-shadow: 0 0 0 3px #fff;
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot, #cdd8db);
+  box-shadow: 0 0 0 3px #fff;
 }
-.head { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
-.head .icon { flex: none; margin-top: 2px; color: var(--ink-muted); }
-.desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.when { margin-left: auto; font: 12px var(--font-mono); color: var(--ink-muted); white-space: nowrap; padding-left: 8px; }
-.links { font-size: 12px; color: var(--cerulean-text); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
-.links .gone { color: var(--ink-muted); font-style: italic; }
-.followUp { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.menu { margin: -6px -6px -8px 0; opacity: 0.6; } /* overhangs the line, so rows with a menu are as tall as rows without */
-.item:hover .menu, .item:focus-within .menu { opacity: 1; }
-.stageTo { font-weight: 600; }
-.empty { color: var(--ink-muted); padding: 8px 0 4px; }
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 500;
+}
+.head .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-muted);
+}
+.desc {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.when {
+  margin-left: auto;
+  font: 12px var(--font-mono);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  padding-left: 8px;
+}
+.links {
+  font-size: 12px;
+  color: var(--cerulean-text);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 2px;
+}
+.links .gone {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.followUp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.menu {
+  margin: -6px -6px -8px 0;
+  opacity: 0.6;
+} /* overhangs the line, so rows with a menu are as tall as rows without */
+.item:hover .menu,
+.item:focus-within .menu {
+  opacity: 1;
+}
+.stageTo {
+  font-weight: 600;
+}
+.empty {
+  color: var(--ink-muted);
+  padding: 8px 0 4px;
+}
 
-.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
-.check input {
-  appearance: none; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--checkbox-line);
-  margin: 0; display: grid; place-items: center; cursor: pointer; background: #fff; flex: none;
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
 }
-.check input:checked { background: var(--sea-text); border-color: var(--sea-text); }
+.check input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid var(--checkbox-line);
+  margin: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: #fff;
+  flex: none;
+}
+.check input:checked {
+  background: var(--sea-text);
+  border-color: var(--sea-text);
+}
 .check input:checked::after {
-  content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px);
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
 }

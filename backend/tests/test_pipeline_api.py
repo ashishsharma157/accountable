@@ -14,7 +14,11 @@ def test_board_has_six_columns_with_totals_and_board_leaves_out_closed(api):
     b = api.ok(api.c.get("/api/pipeline"))
     assert [c["stage"] for c in b["columns"]] == STAGES
     cols = {c["stage"]: c for c in b["columns"]}
-    assert (cols["proposal"]["count"], cols["proposal"]["value_cents"], cols["proposal"]["expected_cents"]) == (1, 333, 167)
+    assert (
+        cols["proposal"]["count"],
+        cols["proposal"]["value_cents"],
+        cols["proposal"]["expected_cents"],
+    ) == (1, 333, 167)
     assert cols["won"]["value_cents"] == 50_000 and cols["won"]["expected_cents"] == 50_000
     assert b["board"] == {"count": 2, "value_cents": 1333, "expected_cents": 267}
     assert b["filtered"] is False
@@ -62,8 +66,14 @@ def test_move_within_column_creates_no_history(api):
 
 def test_bad_move_is_422(api):
     d = api.deal()
-    assert api.c.post(f"/api/deals/{d['id']}/move", json={"stage": "nowhere", "index": 0}).status_code == 422
-    assert api.c.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": -1}).status_code == 422
+    assert (
+        api.c.post(f"/api/deals/{d['id']}/move", json={"stage": "nowhere", "index": 0}).status_code
+        == 422
+    )
+    assert (
+        api.c.post(f"/api/deals/{d['id']}/move", json={"stage": "new", "index": -1}).status_code
+        == 422
+    )
 
 
 def test_column_paging(api):
@@ -82,8 +92,13 @@ def test_q_and_filters_narrow_board_and_totals(api):
     api.deal(name="Other", value_cents=900, close_date="2026-12-15")
     api.deal(name="Month", value_cents=50, close_date="2026-11-30", stage="proposal")
     b = api.ok(api.c.get("/api/pipeline", params={"q": "acme"}))
-    assert names(b, "new") == ["Acme renewal"] and b["board"]["value_cents"] == 100 and b["filtered"]
+    assert (
+        names(b, "new") == ["Acme renewal"] and b["board"]["value_cents"] == 100 and b["filtered"]
+    )
     late = api.ok(api.c.get("/api/pipeline", params={"filter": "late"}))
     assert late["board"]["count"] == 1 and late["late_count"] == 1
     month = api.ok(api.c.get("/api/pipeline", params={"filter": "month"}))
-    assert sorted(d["name"] for c in month["columns"] for d in c["deals"]) == ["Acme renewal", "Month"]
+    assert sorted(d["name"] for c in month["columns"] for d in c["deals"]) == [
+        "Acme renewal",
+        "Month",
+    ]

@@ -8,7 +8,12 @@ def test_create_with_only_name_defaults_to_lead(api):
 
 @pytest.mark.parametrize(
     "body",
-    [{"name": ""}, {"name": "A", "email": "nope"}, {"name": "A", "status": "vip"}, {"name": "A", "organization_id": 999}],
+    [
+        {"name": ""},
+        {"name": "A", "email": "nope"},
+        {"name": "A", "status": "vip"},
+        {"name": "A", "organization_id": 999},
+    ],
 )
 def test_validation(api, body):
     assert api.c.post("/api/contacts", json=body).status_code == 422
@@ -25,7 +30,9 @@ def test_search_covers_listed_columns(api):
     o = api.org(name="Northgate")
     api.contact(name="Ann Lee", email="ann@x.com", phone="555-0101", job_title="Buyer")
     api.contact(name="Bob Ray", organization_id=o["id"])
-    names = lambda q: [i["name"] for i in api.ok(api.c.get("/api/contacts", params={"q": q}))["items"]]
+    names = lambda q: [
+        i["name"] for i in api.ok(api.c.get("/api/contacts", params={"q": q}))["items"]
+    ]
     assert names("ann l") == ["Ann Lee"]
     assert names("ANN@X") == ["Ann Lee"]
     assert names("0101") == ["Ann Lee"]
@@ -36,18 +43,37 @@ def test_search_covers_listed_columns(api):
 def test_sorts_and_status_filter_and_counts(api):
     o = api.org(name="Zeta")
     api.contact(name="Cara", status="customer", email="c@x.com", phone="3", job_title="c")
-    api.contact(name="Abe", status="lead", organization_id=o["id"], email="a@x.com", phone="1", job_title="a")
+    api.contact(
+        name="Abe",
+        status="lead",
+        organization_id=o["id"],
+        email="a@x.com",
+        phone="1",
+        job_title="a",
+    )
     api.contact(name="Bea", status="qualified", email="b@x.com", phone="2", job_title="b")
     for key in ["name", "organization", "job_title", "email", "phone", "status"]:
         asc = [i["name"] for i in api.ok(api.c.get("/api/contacts", params={"sort": key}))["items"]]
-        desc = [i["name"] for i in api.ok(api.c.get("/api/contacts", params={"sort": key, "dir": "desc"}))["items"]]
+        desc = [
+            i["name"]
+            for i in api.ok(api.c.get("/api/contacts", params={"sort": key, "dir": "desc"}))[
+                "items"
+            ]
+        ]
         if key != "organization":
             assert asc == list(reversed(desc)), key
-    assert [i["name"] for i in api.ok(api.c.get("/api/contacts", params={"sort": "status"}))["items"]] == ["Abe", "Bea", "Cara"]
+    assert [
+        i["name"] for i in api.ok(api.c.get("/api/contacts", params={"sort": "status"}))["items"]
+    ] == ["Abe", "Bea", "Cara"]
     assert api.c.get("/api/contacts", params={"sort": "bogus"}).status_code == 422
     leads = api.ok(api.c.get("/api/contacts", params={"status": "lead"}))
     assert [i["name"] for i in leads["items"]] == ["Abe"] and leads["total"] == 1
-    assert api.ok(api.c.get("/api/contacts/status-counts")) == {"lead": 1, "qualified": 1, "customer": 1, "all": 3}
+    assert api.ok(api.c.get("/api/contacts/status-counts")) == {
+        "lead": 1,
+        "qualified": 1,
+        "customer": 1,
+        "all": 3,
+    }
     assert api.ok(api.c.get("/api/contacts/status-counts", params={"q": "zeta"}))["all"] == 1
     assert api.ok(api.c.get("/api/contacts", params={"organization_id": o["id"]}))["total"] == 1
 

@@ -24,7 +24,9 @@ export default function Pipeline() {
   const qc = useQueryClient();
   const [sp, setSp] = useSearchParams();
   const q = sp.get("q") ?? "";
-  const filter = (["late", "month"].includes(sp.get("filter") ?? "") ? sp.get("filter") : "all") as QuickFilter;
+  const filter = (
+    ["late", "month"].includes(sp.get("filter") ?? "") ? sp.get("filter") : "all"
+  ) as QuickFilter;
   const params = { q: q || undefined, filter: filter === "all" ? undefined : filter };
   const pipeline = usePipeline(params);
   const { move } = usePipelineMove(params);
@@ -51,19 +53,33 @@ export default function Pipeline() {
     if (!col) return;
     setLoadingMore(stage);
     try {
-      const res = await api.get<{ deals: Deal[] }>(`/pipeline/${stage}`, { offset: col.deals.length, limit: 30, ...params });
+      const res = await api.get<{ deals: Deal[] }>(`/pipeline/${stage}`, {
+        offset: col.deals.length,
+        limit: 30,
+        ...params,
+      });
       qc.setQueryData<PipelineBoard>(keys.pipeline(params), (b) =>
         b
           ? {
               ...b,
               columns: b.columns.map((c) =>
-                c.stage === stage ? { ...c, deals: [...c.deals, ...res.deals.filter((d) => !c.deals.some((x) => x.id === d.id))] } : c,
+                c.stage === stage
+                  ? {
+                      ...c,
+                      deals: [
+                        ...c.deals,
+                        ...res.deals.filter((d) => !c.deals.some((x) => x.id === d.id)),
+                      ],
+                    }
+                  : c,
               ),
             }
           : b,
       );
     } catch (err) {
-      toast.error(`Couldn't load more deals. ${err instanceof ApiError ? err.message : "Try again."}`);
+      toast.error(
+        `Couldn't load more deals. ${err instanceof ApiError ? err.message : "Try again."}`,
+      );
     } finally {
       setLoadingMore(null);
     }
@@ -86,9 +102,17 @@ export default function Pipeline() {
           ]}
         />
         <span className={s.spacer} />
-        <SearchBox ref={search} value={q} onChange={(v) => set("q", v || null)} label="Filter cards" placeholder="Filter cards" />
+        <SearchBox
+          ref={search}
+          value={q}
+          onChange={(v) => set("q", v || null)}
+          label="Filter cards"
+          placeholder="Filter cards"
+        />
       </div>
-      {data && <Board board={data} move={move} onAdd={addDeal} onMore={more} loadingMore={loadingMore} />}
+      {data && (
+        <Board board={data} move={move} onAdd={addDeal} onMore={more} loadingMore={loadingMore} />
+      )}
     </>
   );
 }

@@ -1,5 +1,13 @@
 /** A visually hidden table of a chart's data, for screen readers (§9.6). One row per data point. */
-export function ChartTable({ caption, headers, rows }: { caption: string; headers: string[]; rows: (string | number)[][] }) {
+export function ChartTable({
+  caption,
+  headers,
+  rows,
+}: {
+  caption: string;
+  headers: string[];
+  rows: (string | number)[][];
+}) {
   return (
     <table className="visually-hidden">
       <caption>{caption}</caption>

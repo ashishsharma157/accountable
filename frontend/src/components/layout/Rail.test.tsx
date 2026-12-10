@@ -17,7 +17,13 @@ test("each link has an accessible name, Dashboard first", () => {
   renderAt("/");
   const nav = screen.getByRole("navigation", { name: "Sections" });
   const links = nav.querySelectorAll("a[aria-label]:not([tabindex='-1'])");
-  expect([...links].map((l) => l.getAttribute("aria-label"))).toEqual(["Dashboard", "Organizations", "Contacts", "Deals", "Pipeline"]);
+  expect([...links].map((l) => l.getAttribute("aria-label"))).toEqual([
+    "Dashboard",
+    "Organizations",
+    "Contacts",
+    "Deals",
+    "Pipeline",
+  ]);
 });
 
 test("the current section has aria-current", () => {

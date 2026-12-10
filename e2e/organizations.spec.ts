@@ -2,7 +2,9 @@ import { test, expect, freshData, tableSearch, row, expectAccessible } from "./f
 
 freshData();
 
-test("add, search, sort, edit and delete an organization; each change survives a reload", async ({ page }) => {
+test("add, search, sort, edit and delete an organization; each change survives a reload", async ({
+  page,
+}) => {
   await page.goto("/organizations");
   await expect(page.getByText("25 organizations")).toBeVisible();
 
@@ -62,9 +64,18 @@ test("sort by a column, both ways, kept in the URL", async ({ page }) => {
   const n = (s: string) => Number(s.replace(/[$,]/g, ""));
   expect(n(first)).toBeGreaterThanOrEqual(n(second));
   await page.reload();
-  await expect(page.getByRole("columnheader", { name: /Open value/ })).toHaveAttribute("aria-sort", "descending");
-  await page.getByRole("columnheader", { name: /Open value/ }).getByRole("button").click();
-  await expect(page.getByRole("columnheader", { name: /Open value/ })).toHaveAttribute("aria-sort", "none");
+  await expect(page.getByRole("columnheader", { name: /Open value/ })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
+  await page
+    .getByRole("columnheader", { name: /Open value/ })
+    .getByRole("button")
+    .click();
+  await expect(page.getByRole("columnheader", { name: /Open value/ })).toHaveAttribute(
+    "aria-sort",
+    "none",
+  );
   await expect(page).not.toHaveURL(/sort=/);
 });
 
@@ -79,7 +90,9 @@ test("the organization page lists its contacts and deals", async ({ page }) => {
   await expect(deals.getByRole("row")).toHaveCount(counts.deals + 1);
   // "Add contact" prefills the organization.
   await contacts.getByRole("button", { name: "Add contact" }).click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: "Organization", exact: true })).toContainText("Brightline Logistics");
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Organization", exact: true }),
+  ).toContainText("Brightline Logistics");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expectAccessible(page);

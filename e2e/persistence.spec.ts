@@ -11,12 +11,29 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Start a second, brand-new backend process on the same database file. */
 async function startBackend(port: number): Promise<ChildProcess> {
   // Run the project's Python directly (not through `uv run`), so killing it stops the server on every OS.
-  const python = process.platform === "win32" ? path.join(root, ".venv", "Scripts", "python.exe") : path.join(root, ".venv", "bin", "python");
-  const child = spawn(python, ["-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--port", String(port), "--log-level", "warning"], {
-    cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB },
-    stdio: "ignore",
-  });
+  const python =
+    process.platform === "win32"
+      ? path.join(root, ".venv", "Scripts", "python.exe")
+      : path.join(root, ".venv", "bin", "python");
+  const child = spawn(
+    python,
+    [
+      "-m",
+      "uvicorn",
+      "app.main:app",
+      "--app-dir",
+      "backend",
+      "--port",
+      String(port),
+      "--log-level",
+      "warning",
+    ],
+    {
+      cwd: root,
+      env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB },
+      stdio: "ignore",
+    },
+  );
   for (let i = 0; i < 60; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${port}/api/meta`);
@@ -59,7 +76,12 @@ test("npm run seed brings back the sample data", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Organization saved")).toBeVisible();
 
-  const r = spawnSync("npm", ["run", "seed"], { cwd: root, env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB }, shell: true, encoding: "utf8" });
+  const r = spawnSync("npm", ["run", "seed"], {
+    cwd: root,
+    env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB },
+    shell: true,
+    encoding: "utf8",
+  });
   expect(r.status, r.stderr).toBe(0);
   expect(r.stdout).toContain("Sample data loaded");
 

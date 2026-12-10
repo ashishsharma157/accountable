@@ -2,16 +2,22 @@ import { test, expect, freshData } from "./fixtures";
 
 freshData();
 
-test("deleting an organization keeps its contacts and deals, with no organization", async ({ page }) => {
+test("deleting an organization keeps its contacts and deals, with no organization", async ({
+  page,
+}) => {
   const impact = await (await page.request.get("/api/organizations/1/delete-impact")).json();
-  const contacts = await (await page.request.get("/api/contacts?organization_id=1&page_size=100")).json();
+  const contacts = await (
+    await page.request.get("/api/contacts?organization_id=1&page_size=100")
+  ).json();
   expect(impact.contacts).toBeGreaterThan(0);
   await page.goto("/organizations/1");
   await page.getByRole("button", { name: `Delete ${impact.name}` }).click();
   const dialog = page.getByRole("dialog", { name: `Delete ${impact.name}?` });
   const parts = [`${impact.contacts} contact${impact.contacts === 1 ? "" : "s"}`];
   if (impact.deals) parts.push(`${impact.deals} deal${impact.deals === 1 ? "" : "s"}`);
-  await expect(dialog).toContainText(`Its ${parts.join(" and ")} will be kept, with no organization.`);
+  await expect(dialog).toContainText(
+    `Its ${parts.join(" and ")} will be kept, with no organization.`,
+  );
   await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
   await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/organizations$/);
@@ -25,7 +31,8 @@ test("deleting a contact keeps its activities, unlinked", async ({ page }) => {
   // The first contact (after the ones above) with at least two activities.
   let id = 3;
   let timeline = await (await page.request.get(`/api/contacts/${id}/activities`)).json();
-  while (timeline.total < 2) timeline = await (await page.request.get(`/api/contacts/${++id}/activities`)).json();
+  while (timeline.total < 2)
+    timeline = await (await page.request.get(`/api/contacts/${++id}/activities`)).json();
   const contact = await (await page.request.get(`/api/contacts/${id}`)).json();
   await page.goto(`/contacts/${id}`);
   await page.getByRole("button", { name: `Delete ${contact.name}` }).click();
@@ -45,7 +52,9 @@ test("deleting a deal keeps its activities, unlinked", async ({ page }) => {
   await page.goto(`/deals/${deal.id}`);
   await page.getByRole("button", { name: `Delete ${deal.name}` }).click();
   const dialog = page.getByRole("dialog", { name: `Delete ${deal.name}?` });
-  await expect(dialog).toContainText(`Its ${timeline.total} activities will be kept, unlinked from this deal`);
+  await expect(dialog).toContainText(
+    `Its ${timeline.total} activities will be kept, unlinked from this deal`,
+  );
   await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/deals$/);
   for (const item of timeline.items.slice(0, 3)) {

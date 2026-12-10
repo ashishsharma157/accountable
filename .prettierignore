@@ -1,0 +1,13 @@
+# Prettier formats the frontend, the end-to-end tests and the scripts;
+# everything else is either generated, third-party or owned by another tool.
+*
+!frontend/
+!frontend/**
+!e2e/
+!e2e/**
+!scripts/
+!scripts/**
+!eslint.config.js
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/

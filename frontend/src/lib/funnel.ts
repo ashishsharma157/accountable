@@ -20,7 +20,12 @@ export function bandHeight(value: number, max: number, height: number): number {
   return Math.max(MIN_BAND, (value / max) * height);
 }
 
-export function funnelBands(values: number[], width: number, height: number, gap = 4): FunnelBand[] {
+export function funnelBands(
+  values: number[],
+  width: number,
+  height: number,
+  gap = 4,
+): FunnelBand[] {
   const n = values.length;
   if (n === 0) return [];
   const max = Math.max(0, ...values);

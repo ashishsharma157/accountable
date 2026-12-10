@@ -3,10 +3,12 @@ from __future__ import annotations
 import sqlalchemy as sa
 from fastapi import HTTPException
 from sqlalchemy.engine import Connection
+from sqlalchemy.sql import ColumnElement
 
 from .. import clock, rules
-from ..db import activities as acts, contacts, deals
-from .common import require, require_link, stamp_new, stamp_update
+from ..db import activities as acts
+from ..db import contacts, deals
+from .common import insert, require, require_link, stamp_new, stamp_update
 
 TIMELINE_PAGE = 50
 
@@ -33,13 +35,17 @@ def serialize(row) -> dict:
 NEWEST_FIRST = (acts.c.occurred_at.desc(), acts.c.id.desc())
 
 
-def timeline(conn: Connection, *, contact_id: int | None = None, deal_id: int | None = None, page: int = 1) -> dict:
-    if contact_id is not None:
-        require(conn, contacts, contact_id, "Contact")
-        where = acts.c.contact_id == contact_id
-    else:
-        require(conn, deals, deal_id, "Deal")
-        where = acts.c.deal_id == deal_id
+def contact_timeline(conn: Connection, contact_id: int, page: int = 1) -> dict:
+    require(conn, contacts, contact_id, "Contact")
+    return _timeline(conn, acts.c.contact_id == contact_id, page)
+
+
+def deal_timeline(conn: Connection, deal_id: int, page: int = 1) -> dict:
+    require(conn, deals, deal_id, "Deal")
+    return _timeline(conn, acts.c.deal_id == deal_id, page)
+
+
+def _timeline(conn: Connection, where: ColumnElement[bool], page: int) -> dict:
     total = conn.execute(sa.select(sa.func.count()).select_from(acts).where(where)).scalar()
     rows = conn.execute(
         select_activities()
@@ -48,7 +54,12 @@ def timeline(conn: Connection, *, contact_id: int | None = None, deal_id: int | 
         .limit(TIMELINE_PAGE)
         .offset((max(page, 1) - 1) * TIMELINE_PAGE)
     ).mappings()
-    return {"items": [serialize(r) for r in rows], "total": total, "page": page, "page_size": TIMELINE_PAGE}
+    return {
+        "items": [serialize(r) for r in rows],
+        "total": total,
+        "page": page,
+        "page_size": TIMELINE_PAGE,
+    }
 
 
 def get(conn: Connection, id_: int) -> dict:
@@ -71,7 +82,7 @@ def create(conn: Connection, values: dict) -> dict:
     values = dict(values)
     if values.get("occurred_at") is None:
         values["occurred_at"] = clock.now()
-    id_ = conn.execute(sa.insert(acts).values(**stamp_new(values))).inserted_primary_key[0]
+    id_ = insert(conn, acts, stamp_new(values))
     return get(conn, id_)
 
 

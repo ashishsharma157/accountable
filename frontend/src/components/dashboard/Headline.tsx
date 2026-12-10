@@ -11,11 +11,29 @@ function lastMonthName(today: string): string {
   return d.toLocaleString("en-US", { month: "short" });
 }
 
-function Kpi({ label, value, exact, unit, note, testId }: { label: string; value: string; exact?: string; unit?: string; note: React.ReactNode; testId: string }) {
+function Kpi({
+  label,
+  value,
+  exact,
+  unit,
+  note,
+  testId,
+}: {
+  label: string;
+  value: string;
+  exact?: string;
+  unit?: string;
+  note: React.ReactNode;
+  testId: string;
+}) {
   return (
     <div>
       <div className={s.kpiLabel}>{label}</div>
-      <div className={s.kpiValue} data-testid={testId} title={exact ? `${exact} ${unit ?? ""}`.trim() : undefined}>
+      <div
+        className={s.kpiValue}
+        data-testid={testId}
+        title={exact ? `${exact} ${unit ?? ""}`.trim() : undefined}
+      >
         {value}
         {unit && <small>{unit}</small>}
       </div>
@@ -25,7 +43,13 @@ function Kpi({ label, value, exact, unit, note, testId }: { label: string; value
 }
 
 /** R-DASH-1 and R-DASH-2: the Midnight headline panel. */
-export function Headline({ data, hour = new Date().getHours() }: { data: Dashboard; hour?: number }) {
+export function Headline({
+  data,
+  hour = new Date().getHours(),
+}: {
+  data: Dashboard;
+  hour?: number;
+}) {
   const k = data.kpis;
   const month = monthName(data.today);
   const last = lastMonthName(data.today);
@@ -65,7 +89,12 @@ export function Headline({ data, hour = new Date().getHours() }: { data: Dashboa
               )
             }
           />
-          <Kpi label={`Deals won, ${month}`} value={String(k.deals_won_this_month)} testId="kpi-won" note={`${k.deals_won_last_month} in ${last}`} />
+          <Kpi
+            label={`Deals won, ${month}`}
+            value={String(k.deals_won_this_month)}
+            testId="kpi-won"
+            note={`${k.deals_won_last_month} in ${last}`}
+          />
           <Kpi
             label="Open pipeline"
             value={formatMoneyShort(k.open_pipeline_cents)}
@@ -74,7 +103,14 @@ export function Headline({ data, hour = new Date().getHours() }: { data: Dashboa
             testId="kpi-pipeline"
             note={`${k.open_deal_count} open ${k.open_deal_count === 1 ? "deal" : "deals"}`}
           />
-          <Kpi label="Expected revenue" value={formatMoneyShort(k.expected_revenue_cents)} exact={formatMoney(k.expected_revenue_cents)} unit="USD" testId="kpi-expected" note="Value × probability" />
+          <Kpi
+            label="Expected revenue"
+            value={formatMoneyShort(k.expected_revenue_cents)}
+            exact={formatMoney(k.expected_revenue_cents)}
+            unit="USD"
+            testId="kpi-expected"
+            note="Value × probability"
+          />
         </div>
       </div>
       <RevenueChart data={data} />

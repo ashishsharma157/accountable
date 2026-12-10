@@ -9,13 +9,20 @@ import { toastError } from "../forms/save";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 
-const DONE = { organization: "Organization deleted", contact: "Contact deleted", deal: "Deal deleted", activity: "Activity deleted" };
+const DONE = {
+  organization: "Organization deleted",
+  contact: "Contact deleted",
+  deal: "Deal deleted",
+  activity: "Activity deleted",
+};
 
 /** R-TABLE-6: names the record and says what happens to linked records. Cancel is focused first. */
 export function ConfirmDeleteHost() {
   const { deleting, closeDelete } = useUI();
   if (!deleting) return null;
-  return <ConfirmDelete key={`${deleting.kind}-${deleting.id}`} {...deleting} onClose={closeDelete} />;
+  return (
+    <ConfirmDelete key={`${deleting.kind}-${deleting.id}`} {...deleting} onClose={closeDelete} />
+  );
 }
 
 export function ConfirmDelete({

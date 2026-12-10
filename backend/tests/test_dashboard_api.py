@@ -17,9 +17,23 @@ def data(api):
         ("Q", "qualified", 2000, None),
     ]:
         ids[name] = api.deal(name=name, stage=stage, value_cents=value, close_date=close)["id"]
-    ids["NG"] = api.deal(name="NG", stage="negotiation", value_cents=4000, main_contact_id=c["id"])["id"]
-    for due, done in [("2026-11-28", False), ("2026-11-30", False), ("2026-12-05", False), ("2026-12-20", False), ("2026-11-01", True)]:
-        api.activity(contact_id=c["id"], description=f"fu {due}", follow_up_date=due, done=done, occurred_at="2026-11-01T09:00:00")
+    ids["NG"] = api.deal(name="NG", stage="negotiation", value_cents=4000, main_contact_id=c["id"])[
+        "id"
+    ]
+    for due, done in [
+        ("2026-11-28", False),
+        ("2026-11-30", False),
+        ("2026-12-05", False),
+        ("2026-12-20", False),
+        ("2026-11-01", True),
+    ]:
+        api.activity(
+            contact_id=c["id"],
+            description=f"fu {due}",
+            follow_up_date=due,
+            done=done,
+            occurred_at="2026-11-01T09:00:00",
+        )
     api.ids = ids
     api.contact_id = c["id"]
     return api
@@ -48,7 +62,13 @@ def test_monthly_series(data):
     assert rev[-1]["value_cents"] == 1000 and rev[-2]["value_cents"] == 500
     assert sum(r["value_cents"] for r in rev) == 1800  # D is outside
     closed = d["closed_by_month"]
-    assert closed[-1] == {"month": "2026-11", "won_count": 1, "won_value_cents": 1000, "lost_count": 1, "lost_value_cents": 200}
+    assert closed[-1] == {
+        "month": "2026-11",
+        "won_count": 1,
+        "won_value_cents": 1000,
+        "lost_count": 1,
+        "lost_value_cents": 200,
+    }
 
 
 def test_funnel(data):
@@ -63,22 +83,34 @@ def test_funnel(data):
 
 
 def test_open_by_stage(data):
-    rows = [(r["stage"], r["count"], r["value_cents"], r["expected_cents"]) for r in get(data)["open_by_stage"]]
-    assert rows == [("new", 1, 1000, 100), ("qualified", 1, 2000, 500), ("proposal", 0, 0, 0), ("negotiation", 1, 4000, 3000)]
+    rows = [
+        (r["stage"], r["count"], r["value_cents"], r["expected_cents"])
+        for r in get(data)["open_by_stage"]
+    ]
+    assert rows == [
+        ("new", 1, 1000, 100),
+        ("qualified", 1, 2000, 500),
+        ("proposal", 0, 0, 0),
+        ("negotiation", 1, 4000, 3000),
+    ]
 
 
 def test_follow_up_groups(data):
     fu = get(data)["follow_ups"]
     assert [i["description"] for i in fu["overdue"]["items"]] == ["fu 2026-11-28"]
     assert [i["description"] for i in fu["today"]["items"]] == ["fu 2026-11-30"]
-    assert [i["description"] for i in fu["upcoming"]["items"]] == ["fu 2026-12-05"]  # 12-20 is past 14 days
+    assert [i["description"] for i in fu["upcoming"]["items"]] == [
+        "fu 2026-12-05"
+    ]  # 12-20 is past 14 days
     assert (fu["overdue"]["count"], fu["today"]["count"], fu["upcoming"]["count"]) == (1, 1, 1)
 
 
 def test_recent_activity_is_15_latest(api):
     c = api.contact()
     for i in range(20):
-        api.activity(contact_id=c["id"], description=f"a{i:02d}", occurred_at=f"2026-11-{i + 1:02d}T10:00:00")
+        api.activity(
+            contact_id=c["id"], description=f"a{i:02d}", occurred_at=f"2026-11-{i + 1:02d}T10:00:00"
+        )
     recent = get(api)["recent_activity"]
     assert [r["description"] for r in recent] == [f"a{i:02d}" for i in range(19, 4, -1)]
 
@@ -95,7 +127,9 @@ def test_winning_a_deal_and_adding_a_follow_up_change_the_figures(data):
     assert ka["open_deal_count"] == 2
     assert after["follow_ups"]["today"]["count"] == before["follow_ups"]["today"]["count"] + 1
     assert after["recent_activity"][0]["type"] in ("note", "stage_change")
-    assert any(r["description"] == "Moved from Negotiation to Won" for r in after["recent_activity"])
+    assert any(
+        r["description"] == "Moved from Negotiation to Won" for r in after["recent_activity"]
+    )
 
 
 def test_follow_ups_show_all_returns_every_item(api):

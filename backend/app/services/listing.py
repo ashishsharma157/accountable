@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
 import sqlalchemy as sa
 from fastapi import HTTPException
@@ -37,10 +37,15 @@ def escape_like(q: str) -> str:
     return q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def contains_any(q: str | None, *cols) -> ColumnElement | None:
-    """Case-insensitive LIKE '%q%' across the columns."""
+def contains_any(q: str | None, *cols) -> ColumnElement[bool] | None:
+    """Case-insensitive LIKE '%q%' across the columns; None when there is no search."""
     if not q or not q.strip():
         return None
+    return contains(q, *cols)
+
+
+def contains(q: str, *cols) -> ColumnElement[bool]:
+    """Case-insensitive LIKE '%q%' across the columns."""
     pattern = f"%{escape_like(q.strip())}%"
     return sa.or_(*(c.ilike(pattern, escape="\\") for c in cols))
 
@@ -56,4 +61,9 @@ def page(conn: Connection, stmt: Select, count_stmt: Select, params: ListParams,
     rows = conn.execute(
         stmt.limit(params.page_size).offset((params.page - 1) * params.page_size)
     ).mappings()
-    return {"items": [row(r) for r in rows], "total": total, "page": params.page, "page_size": params.page_size}
+    return {
+        "items": [row(r) for r in rows],
+        "total": total,
+        "page": params.page,
+        "page_size": params.page_size,
+    }

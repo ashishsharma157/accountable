@@ -1,0 +1,23 @@
+# gitleaks' default rules, plus the paths it skips.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored local .env, which is meant to hold secrets"
+paths = ['''(^|/)\.env$''']
+
+[[allowlists]]
+description = "Installed dependencies and generated output, which are not the project's own files"
+paths = [
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''^\.git/''',
+  '''(^|/)dist/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+  '''^\.playwright-mcp/''',
+  '''^coverage/''',
+  '''(^|/)__pycache__/''',
+  '''^\.(pytest|ruff)_cache/''',
+  '''^data/''',
+]

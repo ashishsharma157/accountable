@@ -1,14 +1,29 @@
 import type { ReactNode } from "react";
 import s from "./forms.module.css";
 
-export function Field({ id, label, required, error, hint, children }: { id: string; label: string; required?: boolean; error?: string; hint?: string; children: ReactNode }) {
+export function Field({
+  id,
+  label,
+  required,
+  error,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  error?: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className={s.field}>
       <label htmlFor={id}>
         {label}
         {required && (
           <span className={s.req} aria-hidden="true">
-            {" "}*
+            {" "}
+            *
           </span>
         )}
       </label>

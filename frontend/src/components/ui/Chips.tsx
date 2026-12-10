@@ -22,9 +22,17 @@ export function Chips<T extends string>({
   return (
     <div role="group" aria-label={label} className={s.tabs}>
       {options.map((o) => (
-        <button key={o.value} type="button" className={s.chip} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          className={s.chip}
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
-          {o.count !== undefined && <span className={s.count}>{o.count.toLocaleString("en-US")}</span>}
+          {o.count !== undefined && (
+            <span className={s.count}>{o.count.toLocaleString("en-US")}</span>
+          )}
         </button>
       ))}
     </div>

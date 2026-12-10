@@ -8,7 +8,11 @@ export interface KeyboardMove {
   onBlur: (deal: Deal) => void;
 }
 
-export const KeyboardMoveContext = createContext<KeyboardMove>({ activeId: null, onKey: () => {}, onBlur: () => {} });
+export const KeyboardMoveContext = createContext<KeyboardMove>({
+  activeId: null,
+  onKey: () => {},
+  onBlur: () => {},
+});
 
 export function useKeyboardMove() {
   return useContext(KeyboardMoveContext);

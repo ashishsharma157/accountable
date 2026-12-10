@@ -40,18 +40,39 @@ test("changing the stage sets the probability to its default; a hand edit afterw
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(calls.some((c) => c.url === "/api/deals")).toBe(true));
   const post = calls.find((c) => c.url === "/api/deals")!;
-  expect(post.body).toMatchObject({ name: "Big one", stage: "negotiation", probability: 60, value_cents: 100_000 });
+  expect(post.body).toMatchObject({
+    name: "Big one",
+    stage: "negotiation",
+    probability: 60,
+    value_cents: 100_000,
+  });
 });
 
 test("choosing a contact on a deal with no organization fills in the organization", async () => {
   renderForm((url) =>
     url.startsWith("/api/contacts")
-      ? { items: [{ id: 9, name: "Ann Lee", organization_id: 4, organization_name: "Brightline Logistics", email: null, status: "lead" }], total: 1, page: 1, page_size: 8 }
+      ? {
+          items: [
+            {
+              id: 9,
+              name: "Ann Lee",
+              organization_id: 4,
+              organization_name: "Brightline Logistics",
+              email: null,
+              status: "lead",
+            },
+          ],
+          total: 1,
+          page: 1,
+          page_size: 8,
+        }
       : {},
   );
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Main contact" }));
   await user.click(await screen.findByRole("option", { name: /Ann Lee/ }));
-  expect(screen.getByRole("button", { name: "Organization" })).toHaveTextContent("Brightline Logistics");
+  expect(screen.getByRole("button", { name: "Organization" })).toHaveTextContent(
+    "Brightline Logistics",
+  );
   expect(screen.getByRole("button", { name: "Main contact" })).toHaveTextContent("Ann Lee");
 });

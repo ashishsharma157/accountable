@@ -13,6 +13,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = "secondary", size = "md", iconOnly, className, type = "button", ...rest },
   ref,
 ) {
-  const cls = [s.btn, s[variant], size === "sm" && s.sm, iconOnly && s.icon, className].filter(Boolean).join(" ");
+  const cls = [s.btn, s[variant], size === "sm" && s.sm, iconOnly && s.icon, className]
+    .filter(Boolean)
+    .join(" ");
   return <button ref={ref} type={type} className={cls} {...rest} />;
 });

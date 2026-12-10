@@ -33,7 +33,20 @@ export default function OrganizationDetail() {
               <Button size="sm" onClick={() => ui.openForm({ kind: "organization", record: o })}>
                 <Pencil size={14} aria-hidden="true" /> Edit
               </Button>
-              <Button size="sm" variant="ghost" iconOnly aria-label={`Delete ${o.name}`} onClick={() => ui.confirmDelete({ kind: "organization", id: o.id, name: o.name, onDeleted: () => nav("/organizations") })}>
+              <Button
+                size="sm"
+                variant="ghost"
+                iconOnly
+                aria-label={`Delete ${o.name}`}
+                onClick={() =>
+                  ui.confirmDelete({
+                    kind: "organization",
+                    id: o.id,
+                    name: o.name,
+                    onDeleted: () => nav("/organizations"),
+                  })
+                }
+              >
                 <Trash2 size={15} aria-hidden="true" />
               </Button>
             </div>
@@ -44,11 +57,21 @@ export default function OrganizationDetail() {
             <dt>Industry</dt>
             <dd>{o.industry ?? <span className="muted">Not set</span>}</dd>
             <dt>Website</dt>
-            <dd>{o.website ? <a href={o.website} target="_blank" rel="noreferrer">{o.website.replace(/^https?:\/\//, "")}</a> : <span className="muted">Not set</span>}</dd>
+            <dd>
+              {o.website ? (
+                <a href={o.website} target="_blank" rel="noreferrer">
+                  {o.website.replace(/^https?:\/\//, "")}
+                </a>
+              ) : (
+                <span className="muted">Not set</span>
+              )}
+            </dd>
             <dt>Open deals</dt>
             <dd className="mono">{o.open_deal_count}</dd>
             <dt>Open value</dt>
-            <dd><Money cents={o.open_value_cents} /> <small className="muted">USD</small></dd>
+            <dd>
+              <Money cents={o.open_value_cents} /> <small className="muted">USD</small>
+            </dd>
           </dl>
           {o.notes && <p className={s.notes}>{o.notes}</p>}
         </section>
@@ -58,7 +81,16 @@ export default function OrganizationDetail() {
               <h2 id="org-contacts">Contacts</h2>
               <span className={s.sub}>{o.contact_count}</span>
               <div className={s.actions}>
-                <Button size="sm" variant="info" onClick={() => ui.openForm({ kind: "contact", prefill: { organization_id: o.id, organization_name: o.name } })}>
+                <Button
+                  size="sm"
+                  variant="info"
+                  onClick={() =>
+                    ui.openForm({
+                      kind: "contact",
+                      prefill: { organization_id: o.id, organization_name: o.name },
+                    })
+                  }
+                >
                   <Plus size={14} aria-hidden="true" /> Add contact
                 </Button>
               </div>
@@ -66,14 +98,23 @@ export default function OrganizationDetail() {
             {contacts.data?.items.length ? (
               <table className={s.miniTable}>
                 <thead>
-                  <tr><th>Name</th><th>Job title</th><th>Status</th><th>Email</th></tr>
+                  <tr>
+                    <th>Name</th>
+                    <th>Job title</th>
+                    <th>Status</th>
+                    <th>Email</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {contacts.data.items.map((c) => (
                     <tr key={c.id}>
-                      <td><Link to={`/contacts/${c.id}`}>{c.name}</Link></td>
+                      <td>
+                        <Link to={`/contacts/${c.id}`}>{c.name}</Link>
+                      </td>
                       <td>{c.job_title}</td>
-                      <td><StatusBadge status={c.status} /></td>
+                      <td>
+                        <StatusBadge status={c.status} />
+                      </td>
                       <td>{c.email}</td>
                     </tr>
                   ))}
@@ -88,7 +129,16 @@ export default function OrganizationDetail() {
               <h2 id="org-deals">Deals</h2>
               <span className={s.sub}>{o.deal_count}</span>
               <div className={s.actions}>
-                <Button size="sm" variant="info" onClick={() => ui.openForm({ kind: "deal", prefill: { organization_id: o.id, organization_name: o.name } })}>
+                <Button
+                  size="sm"
+                  variant="info"
+                  onClick={() =>
+                    ui.openForm({
+                      kind: "deal",
+                      prefill: { organization_id: o.id, organization_name: o.name },
+                    })
+                  }
+                >
                   <Plus size={14} aria-hidden="true" /> Add deal
                 </Button>
               </div>
@@ -96,15 +146,28 @@ export default function OrganizationDetail() {
             {deals.data?.items.length ? (
               <table className={s.miniTable}>
                 <thead>
-                  <tr><th>Name</th><th>Stage</th><th className={s.num}>Value (USD)</th><th>Close date</th></tr>
+                  <tr>
+                    <th>Name</th>
+                    <th>Stage</th>
+                    <th className={s.num}>Value (USD)</th>
+                    <th>Close date</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {deals.data.items.map((d) => (
                     <tr key={d.id}>
-                      <td><Link to={`/deals/${d.id}`}>{d.name}</Link></td>
-                      <td><StageBadge stage={d.stage} /></td>
-                      <td className={s.num}><Money cents={d.value_cents} /></td>
-                      <td><CloseDate date={d.close_date} late={d.is_late} /></td>
+                      <td>
+                        <Link to={`/deals/${d.id}`}>{d.name}</Link>
+                      </td>
+                      <td>
+                        <StageBadge stage={d.stage} />
+                      </td>
+                      <td className={s.num}>
+                        <Money cents={d.value_cents} />
+                      </td>
+                      <td>
+                        <CloseDate date={d.close_date} late={d.is_late} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

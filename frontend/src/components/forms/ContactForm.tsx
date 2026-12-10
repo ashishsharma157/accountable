@@ -5,24 +5,36 @@ import { useSave } from "../../api/hooks";
 import type { Contact } from "../../api/types";
 import { Field, fieldProps, formStyles as s } from "./Field";
 import { FormDialog } from "./FormDialog";
-import { RecordPicker } from "./RecordPicker";
+import { linkedRecord, RecordPicker } from "./RecordPicker";
 import { toastError } from "./save";
 import { contactSchema, type ContactValues } from "./schemas";
 
-export function ContactForm({ record, prefill, onClose }: { record?: Contact; prefill?: Partial<Contact>; onClose: () => void }) {
-  const save = useSave<Contact>("contact");
+function contactDefaults(record?: Contact, prefill?: Partial<Contact>): ContactValues {
   const src = record ?? prefill;
+  return {
+    name: record?.name ?? "",
+    email: record?.email ?? "",
+    phone: record?.phone ?? "",
+    job_title: record?.job_title ?? "",
+    organization: linkedRecord(src?.organization_id, src?.organization_name),
+    status: record?.status ?? "lead",
+  };
+}
+
+export function ContactForm({
+  record,
+  prefill,
+  onClose,
+}: {
+  record?: Contact;
+  prefill?: Partial<Contact>;
+  onClose: () => void;
+}) {
+  const save = useSave<Contact>("contact");
   const form = useForm<ContactValues, unknown, ReturnType<typeof contactSchema.parse>>({
     resolver: zodResolver(contactSchema),
     mode: "onBlur",
-    defaultValues: {
-      name: record?.name ?? "",
-      email: record?.email ?? "",
-      phone: record?.phone ?? "",
-      job_title: record?.job_title ?? "",
-      organization: src?.organization_id ? { id: src.organization_id, name: src.organization_name ?? "" } : null,
-      status: record?.status ?? "lead",
-    },
+    defaultValues: contactDefaults(record, prefill),
   });
   const e = form.formState.errors;
   const submit = form.handleSubmit(async (body) => {
@@ -35,13 +47,28 @@ export function ContactForm({ record, prefill, onClose }: { record?: Contact; pr
     }
   });
   return (
-    <FormDialog title={record ? "Edit contact" : "New contact"} onSubmit={submit} onClose={onClose} dirty={form.formState.isDirty} saving={save.isPending}>
+    <FormDialog
+      title={record ? "Edit contact" : "New contact"}
+      onSubmit={submit}
+      onClose={onClose}
+      dirty={form.formState.isDirty}
+      saving={save.isPending}
+    >
       <Field id="con-name" label="Name" required error={e.name?.message}>
-        <input className={s.input} {...fieldProps("con-name", e.name?.message, true)} {...form.register("name")} />
+        <input
+          className={s.input}
+          {...fieldProps("con-name", e.name?.message, true)}
+          {...form.register("name")}
+        />
       </Field>
       <div className={s.grid2}>
         <Field id="con-email" label="Email" error={e.email?.message}>
-          <input className={s.input} type="email" {...fieldProps("con-email", e.email?.message)} {...form.register("email")} />
+          <input
+            className={s.input}
+            type="email"
+            {...fieldProps("con-email", e.email?.message)}
+            {...form.register("email")}
+          />
         </Field>
         <Field id="con-phone" label="Phone">
           <input className={s.input} type="tel" id="con-phone" {...form.register("phone")} />
@@ -61,7 +88,15 @@ export function ContactForm({ record, prefill, onClose }: { record?: Contact; pr
         <Controller
           control={form.control}
           name="organization"
-          render={({ field }) => <RecordPicker id="con-org" kind="organization" label="Organization" value={field.value ?? null} onChange={field.onChange} />}
+          render={({ field }) => (
+            <RecordPicker
+              id="con-org"
+              kind="organization"
+              label="Organization"
+              value={field.value ?? null}
+              onChange={field.onChange}
+            />
+          )}
         />
       </Field>
     </FormDialog>

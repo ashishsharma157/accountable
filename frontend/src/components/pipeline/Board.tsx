@@ -16,7 +16,15 @@ import { arrayMove } from "@dnd-kit/sortable";
 import { MoveRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Deal, PipelineBoard } from "../../api/types";
-import { cancelledMessage, columnsOf, droppedMessage, moveCard, movingMessage, pickedUpMessage, type Columns } from "../../lib/move";
+import {
+  cancelledMessage,
+  columnsOf,
+  droppedMessage,
+  moveCard,
+  movingMessage,
+  pickedUpMessage,
+  type Columns,
+} from "../../lib/move";
 import { STAGE_KEYS, stageLabel, type Stage } from "../../lib/stages";
 import { KeyboardMoveContext, type KeyboardMove } from "./keyboardMove";
 import { Column } from "./Column";
@@ -44,8 +52,47 @@ let lastPointerY: number | null = null;
 function trackPointer(ev: PointerEvent) {
   lastPointerY = ev.clientY;
 }
-function pointerY(_e?: unknown): number | null {
+function pointerY(): number | null {
   return lastPointerY;
+}
+
+type Position = { stage: Stage; index: number };
+
+function samePlace(a: Position | null, b: Position): boolean {
+  return !!a && a.stage === b.stage && a.index === b.index;
+}
+
+/** Where an arrow key moves a picked-up card, or null when the key doesn't move it. */
+function arrowTarget(key: string, { stage, index }: Position, cols: Columns): Position | null {
+  if (key === "ArrowUp") return { stage, index: Math.max(0, index - 1) };
+  if (key === "ArrowDown") return { stage, index: Math.min(cols[stage].length - 1, index + 1) };
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
+  const i = STAGE_KEYS.indexOf(stage) + (key === "ArrowLeft" ? -1 : 1);
+  if (i < 0 || i >= STAGE_KEYS.length) return null;
+  const next = STAGE_KEYS[i];
+  return { stage: next, index: Math.min(index, cols[next].length) };
+}
+
+/** Into another column: the card lands among the others by where the pointer is (R-PIPE-4). */
+function insertAtPointer(
+  ids: number[],
+  id: number,
+  stage: Stage,
+  y: number,
+  startMids: Map<number, number>,
+): number[] {
+  const rest = ids.filter((x) => x !== id);
+  const list = document.querySelector<HTMLElement>(`[data-testid="column-${stage}"] [data-cards]`);
+  const at = list ? y - list.getBoundingClientRect().top + list.scrollTop : y;
+  const above = rest.filter((x) => (startMids.get(x) ?? Infinity) < at).length;
+  return [...rest.slice(0, above), id, ...rest.slice(above)];
+}
+
+/** Within a column the sortable list has already made room: take the place of the card it is over. */
+function takePlaceOf(ids: number[], id: number, overId: number): number[] {
+  const from = ids.indexOf(id);
+  const to = ids.indexOf(overId);
+  return from !== to ? arrayMove(ids, from, to) : ids;
 }
 
 function containerOf(cols: Columns, id: UniqueIdentifier): Stage | null {
@@ -70,7 +117,7 @@ export function Board({
   const [items, setItems] = useState<Columns | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-  const origin = useRef<{ stage: Stage; index: number } | null>(null);
+  const origin = useRef<Position | null>(null);
   const startMids = useRef<Map<number, number>>(new Map());
   const keyboard = useRef(false);
   const clearTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -81,22 +128,27 @@ export function Board({
     return m;
   }, [board]);
 
+  // Keyboard moves: Space picks up, arrows move between and within columns, Space drops, Esc cancels.
+  const [kbId, setKbId] = useState<number | null>(null);
+  // The picked-up card for the effect and timer below, which must see the latest value.
+  const kbIdRef = useRef<number | null>(null);
+  const setKeyboardActive = (id: number | null) => {
+    kbIdRef.current = id;
+    setKbId(id);
+  };
+  const kbPos = useRef<Position | null>(null);
+
   // Once the board itself changes (the optimistic update), stop showing the drag order.
   useEffect(() => {
     if (activeId === null && kbIdRef.current === null) setItems(null);
   }, [board, activeId]);
   useEffect(() => () => clearTimeout(clearTimer.current), []);
 
-  const kbIdRef = useRef<number | null>(null);
   const cols = items ?? columnsOf(board);
   const active = activeId !== null ? dealsById.get(activeId) : undefined;
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  // Keyboard moves: Space picks up, arrows move between and within columns, Space drops, Esc cancels.
-  const [kbId, setKbId] = useState<number | null>(null);
-  kbIdRef.current = kbId;
-  const kbPos = useRef<{ stage: Stage; index: number } | null>(null);
   // While a picked-up card moves to another column it is re-rendered and loses focus for a moment;
   // `refocusing` stops that blur from cancelling the move (Firefox checks blur before the refocus).
   const refocusing = useRef(false);
@@ -107,11 +159,44 @@ export function Board({
       refocusing.current = false;
     });
   };
+  const sayCancelled = (deal: Deal) => {
+    const from = origin.current;
+    if (!from) return;
+    say(
+      cancelledMessage(deal.name, from.stage, from.index + 1, columnsOf(board)[from.stage].length),
+      5000,
+    );
+  };
+  const kbPickUp = (deal: Deal) => {
+    const start = columnsOf(board);
+    const stage = containerOf(start, deal.id)!;
+    const index = start[stage].indexOf(deal.id);
+    origin.current = { stage, index };
+    kbPos.current = { stage, index };
+    setItems(start);
+    setKeyboardActive(deal.id);
+    say(pickedUpMessage(deal.name, stage, index + 1, start[stage].length));
+  };
   const kbCancel = (deal: Deal) => {
-    setKbId(null);
+    setKeyboardActive(null);
     setItems(null);
     kbPos.current = null;
-    if (origin.current) say(cancelledMessage(deal.name, origin.current.stage, origin.current.index + 1, columnsOf(board)[origin.current.stage].length), 5000);
+    sayCancelled(deal);
+  };
+  const kbDrop = (deal: Deal, cur: Columns, pos: Position) => {
+    setKeyboardActive(null);
+    kbPos.current = null;
+    say(droppedMessage(deal.name, pos.stage, pos.index + 1, cur[pos.stage].length), 5000);
+    if (samePlace(origin.current, pos)) setItems(null);
+    else void move({ deal, stage: pos.stage, visibleIndex: pos.index });
+    focusCard(deal.id);
+  };
+  const kbStep = (deal: Deal, cur: Columns, to: Position) => {
+    const next = moveCard(cur, deal.id, to.stage, to.index);
+    kbPos.current = to;
+    setItems(next);
+    say(movingMessage(deal.name, to.stage, to.index + 1, next[to.stage].length));
+    focusCard(deal.id);
   };
   const keyboardMove: KeyboardMove = {
     activeId: kbId,
@@ -124,55 +209,31 @@ export function Board({
     },
     onKey: (deal, e) => {
       if (activeId !== null) return;
-      const key = e.key;
       if (kbId !== deal.id) {
-        if (key === " " && kbId === null) {
+        if (e.key === " " && kbId === null) {
           e.preventDefault();
-          const start = columnsOf(board);
-          const stage = containerOf(start, deal.id)!;
-          const index = start[stage].indexOf(deal.id);
-          origin.current = { stage, index };
-          kbPos.current = { stage, index };
-          setItems(start);
-          setKbId(deal.id);
-          say(pickedUpMessage(deal.name, stage, index + 1, start[stage].length));
+          kbPickUp(deal);
         }
         return;
       }
       const cur = items ?? columnsOf(board);
       const pos = kbPos.current!;
-      if (key === "Escape") {
+      if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
         kbCancel(deal);
         focusCard(deal.id);
         return;
       }
-      if (key === " " || key === "Enter") {
+      if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
-        setKbId(null);
-        kbPos.current = null;
-        say(droppedMessage(deal.name, pos.stage, pos.index + 1, cur[pos.stage].length), 5000);
-        if (origin.current && origin.current.stage === pos.stage && origin.current.index === pos.index) setItems(null);
-        else void move({ deal, stage: pos.stage, visibleIndex: pos.index });
-        focusCard(deal.id);
+        kbDrop(deal, cur, pos);
         return;
       }
-      let { stage, index } = pos;
-      if (key === "ArrowUp") index = Math.max(0, index - 1);
-      else if (key === "ArrowDown") index = Math.min(cur[stage].length - 1, index + 1);
-      else if (key === "ArrowLeft" || key === "ArrowRight") {
-        const i = STAGE_KEYS.indexOf(stage) + (key === "ArrowLeft" ? -1 : 1);
-        if (i < 0 || i >= STAGE_KEYS.length) return;
-        stage = STAGE_KEYS[i];
-        index = Math.min(index, cur[stage].length);
-      } else return;
+      const to = arrowTarget(e.key, pos, cur);
+      if (!to) return;
       e.preventDefault();
-      const next = moveCard(cur, deal.id, stage, index);
-      kbPos.current = { stage, index };
-      setItems(next);
-      say(movingMessage(deal.name, stage, index + 1, next[stage].length));
-      focusCard(deal.id);
+      kbStep(deal, cur, to);
     },
   };
 
@@ -189,11 +250,16 @@ export function Board({
   const menuMove = async (t: MoveTarget) => {
     const r = await move(t);
     if (!r || r.shown) return;
-    say(`Moved ${t.deal.name} to position ${r.index + 1} of ${r.count} in ${stageLabel(t.stage)}, below the cards shown. Use Show more to see it.`, 8000);
+    say(
+      `Moved ${t.deal.name} to position ${r.index + 1} of ${r.count} in ${stageLabel(t.stage)}, below the cards shown. Use Show more to see it.`,
+      8000,
+    );
     // After the menu has closed and tried to return focus to the card that's gone.
     setTimeout(() => {
       const col = document.querySelector(`[data-testid="column-${t.stage}"]`);
-      const target = col?.querySelector<HTMLElement>("[data-show-more]") ?? [...(col?.querySelectorAll<HTMLElement>("[data-deal-id] a") ?? [])].pop();
+      const target =
+        col?.querySelector<HTMLElement>("[data-show-more]") ??
+        [...(col?.querySelectorAll<HTMLElement>("[data-deal-id] a") ?? [])].pop();
       target?.focus();
     }, 50);
   };
@@ -211,7 +277,10 @@ export function Board({
     document.querySelectorAll<HTMLElement>("[data-deal-id]").forEach((el) => {
       const list = el.parentElement!;
       const r = el.getBoundingClientRect();
-      startMids.current.set(Number(el.dataset.dealId), r.top + r.height / 2 - list.getBoundingClientRect().top + list.scrollTop);
+      startMids.current.set(
+        Number(el.dataset.dealId),
+        r.top + r.height / 2 - list.getBoundingClientRect().top + list.scrollTop,
+      );
     });
     window.addEventListener("pointermove", trackPointer);
     setItems(start);
@@ -229,7 +298,10 @@ export function Board({
     const deal = dealsById.get(a.id as number)!;
     if (from === to) {
       if (over.id === a.id && origin.current?.stage === to) return; // still where it was picked up
-      const idx = typeof over.id === "number" ? items[to].indexOf(over.id) : items[to].indexOf(a.id as number);
+      const idx =
+        typeof over.id === "number"
+          ? items[to].indexOf(over.id)
+          : items[to].indexOf(a.id as number);
       say(movingMessage(deal.name, to, idx + 1, items[to].length));
       return;
     }
@@ -237,13 +309,28 @@ export function Board({
       if (!prev) return prev;
       const target = prev[to];
       const overIndex = typeof over.id === "number" ? target.indexOf(over.id) : -1;
-      const y = pointerY(e);
+      const y = pointerY();
       const below = y !== null && over.rect ? y > over.rect.top + over.rect.height / 2 : false;
       const index = overIndex >= 0 ? overIndex + (below ? 1 : 0) : target.length;
-      const next = { ...prev, [from]: prev[from].filter((x) => x !== a.id), [to]: [...target.slice(0, index), a.id as number, ...target.slice(index)] };
+      const next = {
+        ...prev,
+        [from]: prev[from].filter((x) => x !== a.id),
+        [to]: [...target.slice(0, index), a.id as number, ...target.slice(index)],
+      };
       say(movingMessage(deal.name, to, index + 1, next[to].length));
       return next;
     });
+  }
+
+  /** The column's order once the card is dropped in it. */
+  function droppedOrder(current: Columns, stage: Stage, id: number, overId: UniqueIdentifier) {
+    const ids = current[stage];
+    const y = pointerY();
+    if (origin.current?.stage !== stage && y !== null)
+      return insertAtPointer(ids, id, stage, y, startMids.current);
+    if (typeof overId === "number" && overId !== id && containerOf(current, overId) === stage)
+      return takePlaceOf(ids, id, overId);
+    return ids;
   }
 
   function onDragEnd(e: DragEndEvent) {
@@ -255,28 +342,14 @@ export function Board({
     setActiveId(null);
     if (!stage || !e.over) {
       setItems(null);
-      if (origin.current) say(cancelledMessage(deal.name, origin.current.stage, origin.current.index + 1, columnsOf(board)[origin.current.stage].length), 5000);
+      sayCancelled(deal);
       return;
     }
-    let ids = current[stage];
-    const y = pointerY(e);
-    if (origin.current?.stage !== stage && y !== null) {
-      // Into another column: it lands among the cards by where the pointer is (R-PIPE-4).
-      const rest = ids.filter((x) => x !== id);
-      const list = document.querySelector<HTMLElement>(`[data-testid="column-${stage}"] [data-cards]`);
-      const at = list ? y - list.getBoundingClientRect().top + list.scrollTop : y;
-      const above = rest.filter((x) => (startMids.current.get(x) ?? Infinity) < at).length;
-      ids = [...rest.slice(0, above), id, ...rest.slice(above)];
-    } else if (typeof e.over.id === "number" && e.over.id !== id && containerOf(current, e.over.id) === stage) {
-      // The sortable list has already made room for the card: take the place of the card it is over.
-      const from = ids.indexOf(id);
-      const to = ids.indexOf(e.over.id);
-      if (from !== to) ids = arrayMove(ids, from, to);
-    }
+    const ids = droppedOrder(current, stage, id, e.over.id);
     const index = ids.indexOf(id);
     setItems({ ...current, [stage]: ids });
     say(droppedMessage(deal.name, stage, index + 1, ids.length), 5000);
-    if (origin.current && origin.current.stage === stage && origin.current.index === index) {
+    if (samePlace(origin.current, { stage, index })) {
       setItems(null);
       return;
     }
@@ -288,53 +361,58 @@ export function Board({
     const deal = activeId !== null ? dealsById.get(activeId) : undefined;
     setActiveId(null);
     setItems(null);
-    if (deal && origin.current) {
-      say(cancelledMessage(deal.name, origin.current.stage, origin.current.index + 1, columnsOf(board)[origin.current.stage].length), 5000);
-    }
+    if (deal) sayCancelled(deal);
   }
 
   return (
     <>
-      <div className={message ? s.live : "visually-hidden"} role="status" aria-live="polite" data-testid="move-message">
+      <div
+        className={message ? s.live : "visually-hidden"}
+        role="status"
+        aria-live="polite"
+        data-testid="move-message"
+      >
         {message && <MoveRight size={16} className={s.liveIcon} aria-hidden="true" />}
         <span>{message}</span>
       </div>
       <KeyboardMoveContext.Provider value={keyboardMove}>
-      <DndContext
-        sensors={sensors}
-        collisionDetection={collision}
-        onDragStart={onDragStart}
-        onDragOver={onDragOver}
-        onDragEnd={onDragEnd}
-        onDragCancel={onDragCancel}
-        accessibility={{
-          // The message bar above is the live region (R-PIPE-6), so dnd-kit's own announcements are off.
-          announcements: {
-            onDragStart: () => undefined,
-            onDragOver: () => undefined,
-            onDragEnd: () => undefined,
-            onDragCancel: () => undefined,
-          },
-          screenReaderInstructions: { draggable: INSTRUCTIONS },
-        }}
-      >
-        <div className={s.boardWrap}>
-          <div className={s.board}>
-            {board.columns.map((c) => (
-              <Column
-                key={c.stage}
-                column={c}
-                deals={cols[c.stage].map((id) => dealsById.get(id)!).filter(Boolean)}
-                onAdd={() => onAdd(c.stage)}
-                onMove={menuMove}
-                onMore={() => onMore(c.stage)}
-                loadingMore={loadingMore === c.stage}
-              />
-            ))}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={collision}
+          onDragStart={onDragStart}
+          onDragOver={onDragOver}
+          onDragEnd={onDragEnd}
+          onDragCancel={onDragCancel}
+          accessibility={{
+            // The message bar above is the live region (R-PIPE-6), so dnd-kit's own announcements are off.
+            announcements: {
+              onDragStart: () => undefined,
+              onDragOver: () => undefined,
+              onDragEnd: () => undefined,
+              onDragCancel: () => undefined,
+            },
+            screenReaderInstructions: { draggable: INSTRUCTIONS },
+          }}
+        >
+          <div className={s.boardWrap}>
+            <div className={s.board}>
+              {board.columns.map((c) => (
+                <Column
+                  key={c.stage}
+                  column={c}
+                  deals={cols[c.stage].map((id) => dealsById.get(id)!).filter(Boolean)}
+                  onAdd={() => onAdd(c.stage)}
+                  onMove={menuMove}
+                  onMore={() => onMore(c.stage)}
+                  loadingMore={loadingMore === c.stage}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-        <DragOverlay dropAnimation={{ duration: 150, easing: "ease-out" }}>{active ? <OverlayCard deal={active} /> : null}</DragOverlay>
-      </DndContext>
+          <DragOverlay dropAnimation={{ duration: 150, easing: "ease-out" }}>
+            {active ? <OverlayCard deal={active} /> : null}
+          </DragOverlay>
+        </DndContext>
       </KeyboardMoveContext.Provider>
     </>
   );

@@ -46,7 +46,9 @@ def _totals(conn: Connection, where: list) -> dict:
     return {"count": row[0], "value_cents": row[1], "expected_cents": row[2]}
 
 
-def column_totals(conn: Connection, stage: str, q: str | None = None, flt: str | None = None) -> dict:
+def column_totals(
+    conn: Connection, stage: str, q: str | None = None, flt: str | None = None
+) -> dict:
     return _totals(conn, [deals.c.stage == stage, *_filters(q, flt)])
 
 
@@ -82,7 +84,9 @@ def board(conn: Connection, q: str | None = None, flt: str | None = None) -> dic
     }
 
 
-def column(conn: Connection, stage: str, offset: int, limit: int, q: str | None, flt: str | None) -> dict:
+def column(
+    conn: Connection, stage: str, offset: int, limit: int, q: str | None, flt: str | None
+) -> dict:
     if stage not in STAGES:
         raise HTTPException(404, "Unknown stage")
     if offset < 0 or not 1 <= limit <= 200:

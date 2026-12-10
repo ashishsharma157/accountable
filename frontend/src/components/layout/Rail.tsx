@@ -1,4 +1,11 @@
-import { Building2, CircleDollarSign, Keyboard, LayoutDashboard, SquareKanban, Users } from "lucide-react";
+import {
+  Building2,
+  CircleDollarSign,
+  Keyboard,
+  LayoutDashboard,
+  SquareKanban,
+  Users,
+} from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { Tooltip } from "../ui/Tooltip";
 import s from "./layout.module.css";

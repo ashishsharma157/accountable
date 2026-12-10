@@ -4,9 +4,10 @@ import sqlalchemy as sa
 from fastapi import HTTPException
 from sqlalchemy.engine import Connection
 
-from ..db import activities, contacts, deals, organizations as orgs
+from ..db import activities, contacts, deals
+from ..db import organizations as orgs
 from . import listing
-from .common import count, refuse_null, require, require_link, stamp_new, stamp_update
+from .common import count, insert, refuse_null, require, require_link, stamp_new, stamp_update
 
 SORT = {
     "name": sa.func.lower(contacts.c.name),
@@ -31,7 +32,10 @@ def _search(q):
 
 
 def list_contacts(
-    conn: Connection, p: listing.ListParams, status: str | None = None, organization_id: int | None = None
+    conn: Connection,
+    p: listing.ListParams,
+    status: str | None = None,
+    organization_id: int | None = None,
 ) -> dict:
     listing.check(p, SORT)
     if status is not None and status not in ("lead", "qualified", "customer"):
@@ -44,7 +48,11 @@ def list_contacts(
         where.append(contacts.c.status == status)
     if organization_id is not None:
         where.append(contacts.c.organization_id == organization_id)
-    stmt = _select().where(*where).order_by(listing.order(SORT[p.sort or "name"], p.dir), contacts.c.id)
+    stmt = (
+        _select()
+        .where(*where)
+        .order_by(listing.order(SORT[p.sort or "name"], p.dir), contacts.c.id)
+    )
     count_stmt = (
         sa.select(sa.func.count())
         .select_from(contacts.outerjoin(orgs, contacts.c.organization_id == orgs.c.id))
@@ -78,7 +86,7 @@ def get(conn: Connection, id_: int) -> dict:
 
 def create(conn: Connection, values: dict) -> dict:
     require_link(conn, orgs, values.get("organization_id"), "Organization")
-    id_ = conn.execute(sa.insert(contacts).values(**stamp_new(values))).inserted_primary_key[0]
+    id_ = insert(conn, contacts, stamp_new(values))
     return get(conn, id_)
 
 

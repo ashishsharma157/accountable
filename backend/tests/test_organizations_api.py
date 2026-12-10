@@ -10,7 +10,10 @@ def test_website_gets_https(api):
     assert api.org(website="acme.com")["website"] == "https://acme.com"
 
 
-@pytest.mark.parametrize("body", [{"name": ""}, {"name": "   "}, {"name": "x" * 201}, {"name": "A", "website": "not a url"}])
+@pytest.mark.parametrize(
+    "body",
+    [{"name": ""}, {"name": "   "}, {"name": "x" * 201}, {"name": "A", "website": "not a url"}],
+)
 def test_validation_errors(api, body):
     assert api.c.post("/api/organizations", json=body).status_code == 422
 
@@ -23,7 +26,9 @@ def test_missing_is_404(api):
 
 def test_edit(api):
     o = api.org(name="Acme")
-    o2 = api.ok(api.c.patch(f"/api/organizations/{o['id']}", json={"industry": "retail", "notes": "n"}))
+    o2 = api.ok(
+        api.c.patch(f"/api/organizations/{o['id']}", json={"industry": "retail", "notes": "n"})
+    )
     assert o2["industry"] == "retail" and o2["name"] == "Acme"
     assert api.c.patch(f"/api/organizations/{o['id']}", json={"name": ""}).status_code == 422
 
@@ -32,7 +37,9 @@ def test_search_covers_name_industry_website(api):
     api.org(name="Alpha Works", industry="retail", website="alpha.com")
     api.org(name="Beta", industry="Healthcare", website="zed.io")
     api.org(name="Gamma", industry="finance", website="gamma-beta.net")
-    names = lambda q: sorted(i["name"] for i in api.ok(api.c.get("/api/organizations", params={"q": q}))["items"])
+    names = lambda q: sorted(
+        i["name"] for i in api.ok(api.c.get("/api/organizations", params={"q": q}))["items"]
+    )
     assert names("alpha") == ["Alpha Works"]
     assert names("HEALTH") == ["Beta"]
     assert names("zed.io") == ["Beta"]
@@ -48,8 +55,16 @@ def test_sorts_both_ways_and_unknown_sort_refused(api):
     api.deal(organization_id=a["id"], value_cents=500)
     api.deal(organization_id=b["id"], value_cents=9000, stage="won")  # not open
     for key in ["name", "industry", "website", "contact_count", "open_deal_count", "open_value"]:
-        asc = [i["name"] for i in api.ok(api.c.get("/api/organizations", params={"sort": key}))["items"]]
-        desc = [i["name"] for i in api.ok(api.c.get("/api/organizations", params={"sort": key, "dir": "desc"}))["items"]]
+        asc = [
+            i["name"]
+            for i in api.ok(api.c.get("/api/organizations", params={"sort": key}))["items"]
+        ]
+        desc = [
+            i["name"]
+            for i in api.ok(api.c.get("/api/organizations", params={"sort": key, "dir": "desc"}))[
+                "items"
+            ]
+        ]
         assert sorted(asc) == ["A", "B"] and sorted(desc) == ["A", "B"]
         if key != "website":  # nulls last in both directions
             assert asc == list(reversed(desc)), key

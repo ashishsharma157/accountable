@@ -112,7 +112,13 @@ export interface Dashboard {
     overdue_follow_ups: number;
   };
   revenue_by_month: { month: string; value_cents: number; count: number }[];
-  closed_by_month: { month: string; won_count: number; won_value_cents: number; lost_count: number; lost_value_cents: number }[];
+  closed_by_month: {
+    month: string;
+    won_count: number;
+    won_value_cents: number;
+    lost_count: number;
+    lost_value_cents: number;
+  }[];
   funnel: { stage: Stage; count: number; value_cents: number }[];
   open_by_stage: ({ stage: Stage } & Totals)[];
   follow_ups: { overdue: FollowUpGroup; today: FollowUpGroup; upcoming: FollowUpGroup };
@@ -122,7 +128,13 @@ export interface Dashboard {
 export interface SearchResult {
   q: string;
   organizations: { id: number; name: string; industry: string | null }[];
-  contacts: { id: number; name: string; email: string | null; status: Status; organization_name: string | null }[];
+  contacts: {
+    id: number;
+    name: string;
+    email: string | null;
+    status: Status;
+    organization_name: string | null;
+  }[];
   deals: Deal[];
 }
 

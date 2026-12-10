@@ -6,9 +6,9 @@ lives in one place. Nothing here touches the database.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Iterable, Mapping, Sequence
 
 from .stages import CLOSED_STAGES, DEFAULT_PROBABILITY, OPEN_STAGES, STAGE_LABELS, STAGES
 

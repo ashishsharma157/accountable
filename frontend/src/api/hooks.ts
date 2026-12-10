@@ -14,7 +14,11 @@ import type {
 } from "./types";
 
 export function useMeta() {
-  return useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>("/meta"), staleTime: 60_000 });
+  return useQuery({
+    queryKey: keys.meta,
+    queryFn: () => api.get<Meta>("/meta"),
+    staleTime: 60_000,
+  });
 }
 
 // Lists ---------------------------------------------------------------------
@@ -38,7 +42,11 @@ export function useContacts(params: Params, enabled = true) {
 export function useContactCounts(q: string) {
   return useQuery({
     queryKey: keys.contactCounts(q),
-    queryFn: () => api.get<{ lead: number; qualified: number; customer: number; all: number }>("/contacts/status-counts", { q }),
+    queryFn: () =>
+      api.get<{ lead: number; qualified: number; customer: number; all: number }>(
+        "/contacts/status-counts",
+        { q },
+      ),
     placeholderData: keepPreviousData,
   });
 }
@@ -71,17 +79,28 @@ export function useOrganization(id: number) {
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<Contact>(`/contacts/${id}`), retry: false, enabled: !isDeleted("contact", id) });
+  return useQuery({
+    queryKey: keys.contact(id),
+    queryFn: () => api.get<Contact>(`/contacts/${id}`),
+    retry: false,
+    enabled: !isDeleted("contact", id),
+  });
 }
 
 export function useDeal(id: number) {
-  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<Deal>(`/deals/${id}`), retry: false, enabled: !isDeleted("deal", id) });
+  return useQuery({
+    queryKey: keys.deal(id),
+    queryFn: () => api.get<Deal>(`/deals/${id}`),
+    retry: false,
+    enabled: !isDeleted("deal", id),
+  });
 }
 
 export function useTimeline(kind: "contact" | "deal", id: number) {
   return useQuery({
     queryKey: keys.timeline(kind, id),
-    queryFn: () => api.get<Paged<Activity>>(`/${kind === "contact" ? "contacts" : "deals"}/${id}/activities`),
+    queryFn: () =>
+      api.get<Paged<Activity>>(`/${kind === "contact" ? "contacts" : "deals"}/${id}/activities`),
     enabled: !isDeleted(kind, id),
   });
 }
@@ -110,7 +129,11 @@ export function usePipeline(params: { q?: string; filter?: string }) {
           let left = Math.min(Math.max(0, had - FIRST_CARDS), c.count - deals.length);
           while (left > 0) {
             const limit = Math.min(left, 200);
-            const res = await api.get<{ deals: Deal[] }>(`/pipeline/${c.stage}`, { offset: deals.length, limit, ...params });
+            const res = await api.get<{ deals: Deal[] }>(`/pipeline/${c.stage}`, {
+              offset: deals.length,
+              limit,
+              ...params,
+            });
             if (!res.deals.length) break;
             deals = [...deals, ...res.deals.filter((d) => !deals.some((x) => x.id === d.id))];
             left -= limit;
@@ -182,7 +205,8 @@ export function useDelete(kind: Kind) {
   const refresh = (id: number) => {
     const group = `${kind === "activity" ? "activities" : `${kind}s`}`;
     qc.removeQueries({ queryKey: [group, "one", id] });
-    if (kind === "contact" || kind === "deal") qc.removeQueries({ queryKey: ["timeline", kind, id] });
+    if (kind === "contact" || kind === "deal")
+      qc.removeQueries({ queryKey: ["timeline", kind, id] });
     return invalidateAll(qc);
   };
   return { ...mutation, refresh };
@@ -191,7 +215,8 @@ export function useDelete(kind: Kind) {
 export function useSetDone() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => api.patch<Activity>(`/activities/${id}/done`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      api.patch<Activity>(`/activities/${id}/done`, { done }),
     onSuccess: () => invalidateAll(qc),
   });
 }

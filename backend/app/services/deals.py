@@ -5,10 +5,11 @@ from fastapi import HTTPException
 from sqlalchemy.engine import Connection
 
 from .. import clock, rules
-from ..db import activities, contacts, deals, organizations as orgs
+from ..db import activities, contacts, deals
+from ..db import organizations as orgs
 from ..stages import OPEN_STAGES, STAGES
 from . import listing
-from .common import count, refuse_null, require, require_link, stamp_new
+from .common import count, insert, refuse_null, require, require_link, stamp_new
 
 main_contact = contacts.alias("main_contact")
 EXPECTED = (deals.c.value_cents * deals.c.probability + 50) // 100  # BR-6, per deal, in cents
@@ -75,8 +76,10 @@ def list_deals(
         where.append(deals.c.organization_id == organization_id)
     if contact_id is not None:
         where.append(deals.c.main_contact_id == contact_id)
-    stmt = select_deals().where(*where).order_by(
-        listing.order(SORT[p.sort or "close_date"], p.dir), deals.c.id
+    stmt = (
+        select_deals()
+        .where(*where)
+        .order_by(listing.order(SORT[p.sort or "close_date"], p.dir), deals.c.id)
     )
     count_stmt = sa.select(sa.func.count()).select_from(_from()).where(*where)
     return listing.page(conn, stmt, count_stmt, p, serialize)
@@ -92,17 +95,23 @@ def get(conn: Connection, id_: int) -> dict:
 def column_ids(conn: Connection, stage: str) -> list[int]:
     return list(
         conn.execute(
-            sa.select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
+            sa.select(deals.c.id)
+            .where(deals.c.stage == stage)
+            .order_by(deals.c.position, deals.c.id)
         ).scalars()
     )
 
 
 def write_positions(conn: Connection, stage: str, ids: list[int]) -> None:
     """Renumber a column 0..n (BR-8), touching only rows whose position changed."""
-    current = dict(
-        conn.execute(sa.select(deals.c.id, deals.c.position).where(deals.c.id.in_(ids))).all()
-    ) if ids else {}
-    changes = [{"_id": d, "_pos": i, "_stage": stage} for i, d in enumerate(ids) if current.get(d) != i]
+    current = (
+        dict(conn.execute(sa.select(deals.c.id, deals.c.position).where(deals.c.id.in_(ids))).all())
+        if ids
+        else {}
+    )
+    changes = [
+        {"_id": d, "_pos": i, "_stage": stage} for i, d in enumerate(ids) if current.get(d) != i
+    ]
     if changes:
         conn.execute(
             sa.update(deals)
@@ -154,7 +163,7 @@ def create(conn: Connection, values: dict) -> dict:
     if stage in ("won", "lost") and row.get("close_date") is None:
         row["close_date"] = clock.today()
     row["position"] = 0
-    id_ = conn.execute(sa.insert(deals).values(**stamp_new(row))).inserted_primary_key[0]
+    id_ = insert(conn, deals, stamp_new(row))
     ids = column_ids(conn, stage)
     ids.remove(id_)
     write_positions(conn, stage, [id_, *ids])  # BR-8: top of its column
@@ -188,7 +197,9 @@ def update(conn: Connection, id_: int, values: dict) -> dict:
     else:
         values.pop("stage", None)
         if values:
-            conn.execute(sa.update(deals).where(deals.c.id == id_).values(**values, updated_at=clock.now()))
+            conn.execute(
+                sa.update(deals).where(deals.c.id == id_).values(**values, updated_at=clock.now())
+            )
     return get(conn, id_)
 
 
@@ -202,7 +213,9 @@ def move(conn: Connection, id_: int, stage: str, index: int) -> dict:
     new_cols = rules.move_card(columns, id_, stage, index)
     if stage != old:
         values = _apply_stage_change(conn, deal, stage, {})
-        conn.execute(sa.update(deals).where(deals.c.id == id_).values(**values, updated_at=clock.now()))
+        conn.execute(
+            sa.update(deals).where(deals.c.id == id_).values(**values, updated_at=clock.now())
+        )
     write_positions(conn, old, new_cols[old])
     if stage != old:
         write_positions(conn, stage, new_cols[stage])

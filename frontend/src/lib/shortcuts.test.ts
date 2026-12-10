@@ -13,9 +13,29 @@ test("no two shortcuts share keys, and every one has a label and a group", () =>
   const firsts = new Set(SHORTCUTS.filter((s) => s.sequence).map((s) => s.sequence![0]));
   for (const s of SHORTCUTS) if (s.key && !s.inFields) expect(firsts.has(s.key)).toBe(false);
   // Every row of spec §3.11 is there.
-  for (const id of ["search", "search-k", "new-organization", "new-contact", "new-deal", "new-activity", "go-home", "go-organizations",
-    "go-contacts", "go-deals", "go-pipeline", "focus-search", "edit", "log", "save", "close", "help"]) {
-    expect(SHORTCUTS.some((s) => s.id === id), id).toBe(true);
+  for (const id of [
+    "search",
+    "search-k",
+    "new-organization",
+    "new-contact",
+    "new-deal",
+    "new-activity",
+    "go-home",
+    "go-organizations",
+    "go-contacts",
+    "go-deals",
+    "go-pipeline",
+    "focus-search",
+    "edit",
+    "log",
+    "save",
+    "close",
+    "help",
+  ]) {
+    expect(
+      SHORTCUTS.some((s) => s.id === id),
+      id,
+    ).toBe(true);
   }
 });
 

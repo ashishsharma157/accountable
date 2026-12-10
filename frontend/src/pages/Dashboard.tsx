@@ -30,11 +30,21 @@ export default function Dashboard() {
             <div className="c7">
               <FollowUps data={data} />
             </div>
-            <section className={`c5 ${s.panel}`} aria-labelledby="recent-title" data-testid="recent-activity">
+            <section
+              className={`c5 ${s.panel}`}
+              aria-labelledby="recent-title"
+              data-testid="recent-activity"
+            >
               <div className={s.chartHead}>
                 <h2 id="recent-title">Recent activity</h2>
               </div>
-              <Timeline items={data.recent_activity} context="dashboard" label="Recent activity" today={data.today} emptyText="Nothing has happened yet." />
+              <Timeline
+                items={data.recent_activity}
+                context="dashboard"
+                label="Recent activity"
+                today={data.today}
+                emptyText="Nothing has happened yet."
+              />
             </section>
           </div>
         </>

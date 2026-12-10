@@ -1,42 +1,136 @@
-.app { display: grid; grid-template-columns: 76px minmax(0, 1fr); min-height: 100vh; }
+.app {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  min-height: 100vh;
+}
 .rail {
-  background: var(--midnight-panel); display: flex; flex-direction: column; align-items: center;
-  gap: 8px; padding: 18px 0; position: sticky; top: 0; height: 100vh;
+  background: var(--midnight-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 .logo {
-  width: 40px; height: 40px; border-radius: 12px; background: var(--sea); color: var(--ink);
-  font-weight: 700; font-size: 18px; display: grid; place-items: center; margin-bottom: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sea);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
 }
-.logo:hover { text-decoration: none; }
+.logo:hover {
+  text-decoration: none;
+}
 .railLink {
-  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
-  color: var(--on-dark-muted); transition: background var(--ease), color var(--ease);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--on-dark-muted);
+  transition:
+    background var(--ease),
+    color var(--ease);
 }
-.railLink:hover { background: rgba(205, 216, 219, 0.1); color: #fff; text-decoration: none; }
-.railLink[aria-current="page"] { background: rgba(6, 214, 160, 0.16); color: var(--sea); }
-.railLink:focus-visible { outline-color: var(--sea); }
-.railFoot { margin-top: auto; }
+.railLink:hover {
+  background: rgba(205, 216, 219, 0.1);
+  color: #fff;
+  text-decoration: none;
+}
+.railLink[aria-current="page"] {
+  background: rgba(6, 214, 160, 0.16);
+  color: var(--sea);
+}
+.railLink:focus-visible {
+  outline-color: var(--sea);
+}
+.railFoot {
+  margin-top: auto;
+}
 .railFoot button {
-  width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent;
-  color: var(--on-dark-muted); cursor: pointer; display: grid; place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--on-dark-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
 }
-.railFoot button:hover { background: rgba(205, 216, 219, 0.1); color: #fff; }
-.railFoot button:focus-visible { outline-color: var(--sea); }
+.railFoot button:hover {
+  background: rgba(205, 216, 219, 0.1);
+  color: #fff;
+}
+.railFoot button:focus-visible {
+  outline-color: var(--sea);
+}
 
-.main { padding: 22px 32px 32px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.main {
+  padding: 22px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
 
-.top { display: flex; align-items: center; gap: 14px; }
-.titleBlock { min-width: 200px; }
-.crumb { font-size: 13px; color: var(--ink-muted); }
-.title { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.titleBlock {
+  min-width: 200px;
+}
+.crumb {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
 .search {
-  flex: 1; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
-  height: 42px; padding: 0 14px; border-radius: 12px; background: var(--panel); color: var(--ink-muted);
-  box-shadow: var(--shadow-control); border: 0; cursor: text; text-align: left; font-size: 14px;
+  flex: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink-muted);
+  box-shadow: var(--shadow-control);
+  border: 0;
+  cursor: text;
+  text-align: left;
+  font-size: 14px;
 }
-.search:hover { box-shadow: var(--shadow-control), inset 0 0 0 1px var(--line); }
+.search:hover {
+  box-shadow:
+    var(--shadow-control),
+    inset 0 0 0 1px var(--line);
+}
 .search kbd {
-  margin-left: auto; font: 500 11px var(--font-mono); background: var(--page); border-radius: 5px;
-  padding: 2px 6px; color: var(--ink-muted);
+  margin-left: auto;
+  font: 500 11px var(--font-mono);
+  background: var(--page);
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: var(--ink-muted);
 }
-.newBtn { height: 42px; }
+.newBtn {
+  height: 42px;
+}

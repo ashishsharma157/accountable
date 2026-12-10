@@ -11,7 +11,9 @@ import random
 import sys
 from calendar import monthrange
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
@@ -61,27 +63,109 @@ ORG_NOTES = [
 ]
 
 FIRST = [
-    "Amara", "Ben", "Chloe", "Daniel", "Elena", "Farah", "George", "Hannah", "Isaac", "Jade",
-    "Kieran", "Leila", "Marcus", "Nina", "Owen", "Priya", "Quinn", "Rosa", "Samuel", "Tara",
-    "Usman", "Vera", "William", "Ximena", "Yusuf", "Zoe", "Aidan", "Bella", "Callum", "Dina",
-    "Ethan", "Freya", "Gavin", "Hiro", "Ines", "Jonah", "Kara", "Liam", "Maya", "Noah",
+    "Amara",
+    "Ben",
+    "Chloe",
+    "Daniel",
+    "Elena",
+    "Farah",
+    "George",
+    "Hannah",
+    "Isaac",
+    "Jade",
+    "Kieran",
+    "Leila",
+    "Marcus",
+    "Nina",
+    "Owen",
+    "Priya",
+    "Quinn",
+    "Rosa",
+    "Samuel",
+    "Tara",
+    "Usman",
+    "Vera",
+    "William",
+    "Ximena",
+    "Yusuf",
+    "Zoe",
+    "Aidan",
+    "Bella",
+    "Callum",
+    "Dina",
+    "Ethan",
+    "Freya",
+    "Gavin",
+    "Hiro",
+    "Ines",
+    "Jonah",
+    "Kara",
+    "Liam",
+    "Maya",
+    "Noah",
 ]
 LAST = [
-    "Adeyemi", "Brennan", "Castillo", "Dubois", "Ellison", "Fischer", "Gallagher", "Hartley",
-    "Ibrahim", "Jensen", "Kowalski", "Lindqvist", "Moreau", "Nakamura", "O'Connell", "Patel",
-    "Quintero", "Rahman", "Sorensen", "Thornton", "Underwood", "Varga", "Whitfield", "Xu",
-    "Yilmaz", "Zielinski", "Abbott", "Barlow", "Chen", "Delgado",
+    "Adeyemi",
+    "Brennan",
+    "Castillo",
+    "Dubois",
+    "Ellison",
+    "Fischer",
+    "Gallagher",
+    "Hartley",
+    "Ibrahim",
+    "Jensen",
+    "Kowalski",
+    "Lindqvist",
+    "Moreau",
+    "Nakamura",
+    "O'Connell",
+    "Patel",
+    "Quintero",
+    "Rahman",
+    "Sorensen",
+    "Thornton",
+    "Underwood",
+    "Varga",
+    "Whitfield",
+    "Xu",
+    "Yilmaz",
+    "Zielinski",
+    "Abbott",
+    "Barlow",
+    "Chen",
+    "Delgado",
 ]
 TITLES = [
-    "Operations Director", "Head of Procurement", "Finance Manager", "Chief Executive",
-    "IT Manager", "Office Manager", "Purchasing Lead", "Facilities Manager",
-    "Head of Sales", "Chief Operating Officer", "Project Manager", "Practice Manager",
+    "Operations Director",
+    "Head of Procurement",
+    "Finance Manager",
+    "Chief Executive",
+    "IT Manager",
+    "Office Manager",
+    "Purchasing Lead",
+    "Facilities Manager",
+    "Head of Sales",
+    "Chief Operating Officer",
+    "Project Manager",
+    "Practice Manager",
     None,
 ]
 PRODUCTS = [
-    "renewal", "fleet tracking", "annual support", "pilot", "site licence", "expansion",
-    "onboarding package", "training", "data migration", "hardware refresh", "consulting",
-    "integration", "multi-site rollout", "upgrade",
+    "renewal",
+    "fleet tracking",
+    "annual support",
+    "pilot",
+    "site licence",
+    "expansion",
+    "onboarding package",
+    "training",
+    "data migration",
+    "hardware refresh",
+    "consulting",
+    "integration",
+    "multi-site rollout",
+    "upgrade",
 ]
 NOTE_TEXT = [
     "Shared pricing for the next phase.",
@@ -152,10 +236,22 @@ def _path_to(stage: str, furthest: str, rng: random.Random) -> list[str]:
     return path
 
 
-def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]:
-    rng = random.Random(seed)
+Row = dict[str, Any]
 
-    # Organizations ---------------------------------------------------------
+
+def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[Row]]:
+    rng = random.Random(seed)
+    orgs = _build_organizations(rng, now)
+    cons = _build_contacts(rng, now)
+    deal_rows, history = _build_deals(rng, today, now, _plan_deals(rng, today), cons)
+    _assign_positions(rng, deal_rows)
+    acts = _build_user_activities(rng, now, deal_rows, cons)
+    _add_follow_ups(rng, today, now, acts)
+    all_acts = _number_activities(acts + history)
+    return {"organizations": orgs, "contacts": cons, "deals": deal_rows, "activities": all_acts}
+
+
+def _build_organizations(rng: random.Random, now: datetime) -> list[Row]:
     orgs = []
     for i, (name, industry, domain) in enumerate(ORGS, start=1):
         created = now - timedelta(days=rng.randint(200, 400))
@@ -170,28 +266,25 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
                 "updated_at": created,
             }
         )
-    domains = {o["id"]: ORGS[o["id"] - 1][2] for o in orgs}
+    return orgs
 
-    # Contacts --------------------------------------------------------------
+
+def _build_contacts(rng: random.Random, now: datetime) -> list[Row]:
     statuses = ["lead"] * 50 + ["qualified"] * 35 + ["customer"] * 35
     rng.shuffle(statuses)
-    people = set()
+    people: set[tuple[str, str]] = set()
     cons = []
     for i, status in enumerate(statuses, start=1):
-        while True:
-            first, last = rng.choice(FIRST), rng.choice(LAST)
-            if (first, last) not in people:
-                people.add((first, last))
-                break
-        org_id = None if i % 12 == 0 else rng.randint(1, len(orgs))
+        first, last = _unique_person(rng, people)
+        org_id = None if i % 12 == 0 else rng.randint(1, len(ORGS))
         handle = f"{first}.{last}".lower().replace("'", "")
-        email = f"{handle}@{domains[org_id]}" if org_id else f"{handle}@mailbox.example"
+        domain = ORGS[org_id - 1][2] if org_id else "mailbox.example"
         created = now - timedelta(days=rng.randint(30, 360))
         cons.append(
             {
                 "id": i,
                 "name": f"{first} {last}",
-                "email": email,
+                "email": f"{handle}@{domain}",
                 "phone": f"+1 (555) {rng.randint(200, 989):03d}-{rng.randint(0, 9999):04d}",
                 "job_title": rng.choice(TITLES),
                 "organization_id": org_id,
@@ -200,14 +293,20 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
                 "updated_at": created,
             }
         )
-    customers = [c for c in cons if c["status"] == "customer"]
-    others = [c for c in cons if c["status"] != "customer"]
+    return cons
 
-    # Deals -----------------------------------------------------------------
-    plans: list[dict] = []  # stage, close_date, furthest, contact
-    for stage, n in OPEN_COUNTS.items():
-        for _ in range(n):
-            plans.append({"stage": stage})
+
+def _unique_person(rng: random.Random, people: set[tuple[str, str]]) -> tuple[str, str]:
+    while True:
+        person = rng.choice(FIRST), rng.choice(LAST)
+        if person not in people:
+            people.add(person)
+            return person
+
+
+def _plan_deals(rng: random.Random, today: date) -> list[Row]:
+    """Each deal's stage, close date and furthest stage."""
+    plans: list[Row] = [{"stage": stage} for stage, n in OPEN_COUNTS.items() for _ in range(n)]
     # 5 open deals running late (spread across stages).
     late_idx = [0, 12, 22, 31, 36]
     for i, p in enumerate(plans):
@@ -224,7 +323,9 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
     won_months = list(range(12)) + [0, 0, 1, 2, 4, 6, 8, 10]
     for m in won_months:
         first, last = months_back(today, m)
-        plans.append({"stage": "won", "close_date": _rand_date(rng, first, last), "furthest": "won"})
+        plans.append(
+            {"stage": "won", "close_date": _rand_date(rng, first, last), "furthest": "won"}
+        )
     for m in range(LOST_COUNT):
         first, last = months_back(today, m)
         plans.append(
@@ -234,10 +335,18 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
                 "furthest": rng.choice(OPEN_STAGES),
             }
         )
+    return plans
 
+
+def _build_deals(
+    rng: random.Random, today: date, now: datetime, plans: list[Row], cons: list[Row]
+) -> tuple[list[Row], list[Row]]:
+    """The deal rows, and the stage-change activities of their history."""
+    customers = [c for c in cons if c["status"] == "customer"]
+    others = [c for c in cons if c["status"] != "customer"]
     won_contacts = rng.sample(customers, WON_COUNT)
-    deal_rows: list[dict] = []
-    history: list[dict] = []
+    deal_rows: list[Row] = []
+    history: list[Row] = []
     used_names: set[str] = set()
     for i, p in enumerate(plans, start=1):
         if p["stage"] == "won":
@@ -246,60 +355,114 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
             contact = None  # a few deals with no main contact
         else:
             contact = rng.choice(others + customers[:5])
-        org_id = contact["organization_id"] if contact else rng.randint(1, len(orgs))
-        if contact and org_id is None and i % 2:
-            org_id = rng.randint(1, len(orgs))
-        org_label = ORGS[org_id - 1][0].split()[0] if org_id else contact["name"].split()[1]
-        while True:
-            name = f"{org_label} {rng.choice(PRODUCTS)}"
-            if name not in used_names:
-                used_names.add(name)
-                break
+        contact_id = contact["id"] if contact else None
+        org_id = _deal_organization(rng, i, contact)
+        name = _unique_deal_name(rng, _org_label(org_id, contact), used_names)
         value = rng.randint(4, 360) * 500 * 100  # $2,000 to $180,000 in cents
         stage = p["stage"]
-        prob = rules.default_probability(stage)
-        if stage in OPEN_STAGES and i % 9 == 4:
-            prob = max(5, min(95, prob + rng.choice([-10, -5, 5, 15])))  # hand-set
-
+        prob = _probability(rng, i, stage)
         path = _path_to(stage, p["furthest"], rng)
-        if stage in ("won", "lost"):
-            end = datetime.combine(p["close_date"], time(rng.randint(9, 16), 0))
-            start = end - timedelta(days=rng.randint(20, 110))
-        else:
-            end = now - timedelta(days=rng.randint(0, 12), hours=rng.randint(1, 8))
-            start = end - timedelta(days=rng.randint(15, 140))
-        end = min(end, now)
-        start = min(start, end)
-        steps = len(path) - 1
-        times = sorted(start + (end - start) * rng.random() for _ in range(steps))
-        if steps:
-            times[-1] = end
-        furthest = "new"
-        for (old, new), at in zip(zip(path, path[1:]), times):
-            if new in ("won", "lost"):
-                at = max(datetime.combine(p["close_date"], time.min), min(at, now))
-            history.append(
-                rules.stage_change_entry(i, old, new, contact["id"] if contact else None, at.replace(microsecond=0))
-            )
-            furthest = rules.furthest_stage_after(furthest, new)
+        start, end = _deal_timespan(rng, now, stage, p["close_date"])
+        changes = _stage_changes(rng, now, i, contact_id, path, p["close_date"], start, end)
+        history.extend(changes)
         deal_rows.append(
             {
                 "id": i,
                 "name": name,
                 "organization_id": org_id,
-                "main_contact_id": contact["id"] if contact else None,
+                "main_contact_id": contact_id,
                 "stage": stage,
                 "value_cents": value,
                 "probability": prob,
                 "close_date": p["close_date"],
                 "position": 0,
-                "furthest_stage": furthest,
+                "furthest_stage": _furthest_reached(changes),
                 "created_at": start.replace(microsecond=0),
                 "updated_at": end.replace(microsecond=0),
             }
         )
+    return deal_rows, history
 
-    # Positions 0..n per stage (BR-8): open columns shuffled, closed newest first.
+
+def _deal_organization(rng: random.Random, i: int, contact: Row | None) -> int | None:
+    org_id = contact["organization_id"] if contact else rng.randint(1, len(ORGS))
+    if contact and org_id is None and i % 2:
+        org_id = rng.randint(1, len(ORGS))
+    return org_id
+
+
+def _org_label(org_id: int | None, contact: Row | None) -> str:
+    """The word a deal's name starts with: its organization's, else its contact's surname."""
+    if org_id:
+        return ORGS[org_id - 1][0].split()[0]
+    if contact is None:
+        raise ValueError("a deal needs an organization or a contact")
+    return contact["name"].split()[1]
+
+
+def _unique_deal_name(rng: random.Random, org_label: str, used_names: set[str]) -> str:
+    while True:
+        name = f"{org_label} {rng.choice(PRODUCTS)}"
+        if name not in used_names:
+            used_names.add(name)
+            return name
+
+
+def _probability(rng: random.Random, i: int, stage: str) -> int:
+    prob = rules.default_probability(stage)
+    if stage in OPEN_STAGES and i % 9 == 4:
+        prob = max(5, min(95, prob + rng.choice([-10, -5, 5, 15])))  # hand-set
+    return prob
+
+
+def _deal_timespan(
+    rng: random.Random, now: datetime, stage: str, close_date: date
+) -> tuple[datetime, datetime]:
+    """When a deal was created and when it last changed."""
+    if stage in ("won", "lost"):
+        end = datetime.combine(close_date, time(rng.randint(9, 16), 0))
+        start = end - timedelta(days=rng.randint(20, 110))
+    else:
+        end = now - timedelta(days=rng.randint(0, 12), hours=rng.randint(1, 8))
+        start = end - timedelta(days=rng.randint(15, 140))
+    end = min(end, now)
+    return min(start, end), end
+
+
+def _stage_changes(
+    rng: random.Random,
+    now: datetime,
+    deal_id: int,
+    contact_id: int | None,
+    path: list[str],
+    close_date: date,
+    start: datetime,
+    end: datetime,
+) -> list[Row]:
+    """One stage-change activity per step along the path, spread between start and end."""
+    steps = len(path) - 1
+    times = sorted(start + (end - start) * rng.random() for _ in range(steps))
+    if steps:
+        times[-1] = end
+    changes = []
+    for (old, new), at in zip(pairwise(path), times, strict=True):
+        if new in ("won", "lost"):
+            at = max(datetime.combine(close_date, time.min), min(at, now))
+        changes.append(
+            rules.stage_change_entry(deal_id, old, new, contact_id, at.replace(microsecond=0))
+        )
+    return changes
+
+
+def _furthest_reached(changes: list[Row]) -> str:
+    furthest = "new"
+    for change in changes:
+        furthest = rules.furthest_stage_after(furthest, change["to_stage"])
+    return furthest
+
+
+def _assign_positions(rng: random.Random, deal_rows: list[Row]) -> None:
+    """Positions 0..n per stage (BR-8): open columns shuffled, closed newest first."""
     for stage in rules.REACH_ORDER + ["lost"]:
         col = [d for d in deal_rows if d["stage"] == stage]
         if stage in OPEN_STAGES:
@@ -309,9 +472,11 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
         for pos, d in enumerate(col):
             d["position"] = pos
 
-    # Activities ------------------------------------------------------------
-    acts: list[dict] = []
-    deals_by_id = {d["id"]: d for d in deal_rows}
+
+def _build_user_activities(
+    rng: random.Random, now: datetime, deal_rows: list[Row], cons: list[Row]
+) -> list[Row]:
+    acts: list[Row] = []
     for _ in range(USER_ACTIVITY_COUNT):
         kind = rng.choice(["note", "call", "email"])
         roll = rng.random()
@@ -339,8 +504,11 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
                 "to_stage": None,
             }
         )
+    return acts
 
-    # Follow-ups: 6 overdue, 3 today, 16 upcoming (next 14 days), 20 done.
+
+def _add_follow_ups(rng: random.Random, today: date, now: datetime, acts: list[Row]) -> None:
+    """6 overdue, 3 today, 16 upcoming (next 14 days), 20 done."""
     offsets = (
         [-rng.randint(1, 12) for _ in range(6)]
         + [0, 0, 0]
@@ -362,13 +530,15 @@ def build(today: date, now: datetime, seed: int = SEED) -> dict[str, list[dict]]
             a["occurred_at"] = latest - timedelta(days=rng.randint(0, 6), hours=rng.randint(0, 7))
         a["occurred_at"] = a["occurred_at"].replace(microsecond=0)
 
-    all_acts = sorted(acts + history, key=lambda a: a["occurred_at"])
-    for i, a in enumerate(all_acts, start=1):
+
+def _number_activities(acts: list[Row]) -> list[Row]:
+    """All activities in time order, with ids and timestamps."""
+    ordered = sorted(acts, key=lambda a: a["occurred_at"])
+    for i, a in enumerate(ordered, start=1):
         a["id"] = i
         a["created_at"] = a["occurred_at"]
         a["updated_at"] = a["occurred_at"]
-    del deals_by_id
-    return {"organizations": orgs, "contacts": cons, "deals": deal_rows, "activities": all_acts}
+    return ordered
 
 
 def clear(conn: Connection) -> None:
@@ -376,7 +546,7 @@ def clear(conn: Connection) -> None:
         conn.execute(sa.delete(t))
 
 
-def load(conn: Connection, data: dict[str, list[dict]]) -> None:
+def load(conn: Connection, data: dict[str, list[Row]]) -> None:
     for table, key in (
         (organizations, "organizations"),
         (contacts, "contacts"),
@@ -411,7 +581,7 @@ def reset(path: Path | None = None) -> None:
 
 def has_data(path: Path | None = None) -> bool:
     with get_engine(path).connect() as conn:
-        return conn.execute(sa.select(sa.func.count()).select_from(organizations)).scalar() > 0
+        return conn.execute(sa.select(sa.func.count()).select_from(organizations)).scalar_one() > 0
 
 
 def main(argv: list[str]) -> int:

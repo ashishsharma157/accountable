@@ -14,7 +14,10 @@ export function greeting(hour: number): string {
 
 /** "Good morning. You have 3 overdue follow-ups and $239k in negotiation." and its variants. */
 export function headline(overdue: number, negotiationCents: number, hour: number): HeadlinePart[] {
-  const money = negotiationCents > 0 ? `${formatMoneyShort(negotiationCents)} in negotiation` : "nothing in negotiation";
+  const money =
+    negotiationCents > 0
+      ? `${formatMoneyShort(negotiationCents)} in negotiation`
+      : "nothing in negotiation";
   const parts: HeadlinePart[] = [{ text: `${greeting(hour)} ` }];
   if (overdue === 0) {
     parts.push({ text: `No overdue follow-ups, and ${money}.` });

@@ -1,5 +1,13 @@
 import { useId } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { Dashboard } from "../../api/types";
 import { monthLabel } from "../../lib/dates";
 import { formatMoney, formatMoneyShort } from "../../lib/money";
@@ -35,12 +43,18 @@ export function RevenueChart({ data }: { data: Dashboard }) {
         <h2>Revenue won</h2>
         <span className={s.sub}>Last 12 months</span>
         <span className={s.right}>
-          <span className={s.total} data-testid="revenue-total">{formatMoney(total)} USD</span>
+          <span className={s.total} data-testid="revenue-total">
+            {formatMoney(total)} USD
+          </span>
         </span>
       </div>
       <div style={{ height: 290 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data.revenue_by_month} margin={{ top: 16, right: 12, bottom: 0, left: 0 }} accessibilityLayer>
+          <AreaChart
+            data={data.revenue_by_month}
+            margin={{ top: 16, right: 12, bottom: 0, left: 0 }}
+            accessibilityLayer
+          >
             <defs>
               <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={SEA} stopOpacity={0.32} />
@@ -48,9 +62,26 @@ export function RevenueChart({ data }: { data: Dashboard }) {
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="rgba(205,216,219,0.16)" strokeDasharray="3 5" />
-            <XAxis dataKey="month" tickFormatter={monthLabel} tick={AXIS} axisLine={false} tickLine={false} tickMargin={10} interval={0} />
-            <YAxis tickFormatter={(v: number) => formatMoneyShort(v)} tick={AXIS} axisLine={false} tickLine={false} width={64} />
-            <Tooltip content={<Tip />} cursor={{ stroke: "rgba(255,255,255,0.35)", strokeWidth: 1 }} />
+            <XAxis
+              dataKey="month"
+              tickFormatter={monthLabel}
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+              tickMargin={10}
+              interval={0}
+            />
+            <YAxis
+              tickFormatter={(v: number) => formatMoneyShort(v)}
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+              width={64}
+            />
+            <Tooltip
+              content={<Tip />}
+              cursor={{ stroke: "rgba(255,255,255,0.35)", strokeWidth: 1 }}
+            />
             <Area
               type="monotone"
               dataKey="value_cents"
@@ -65,7 +96,11 @@ export function RevenueChart({ data }: { data: Dashboard }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <ChartTable caption={title} headers={["Month", "Revenue won", "Deals"]} rows={revenueRows(data)} />
+      <ChartTable
+        caption={title}
+        headers={["Month", "Revenue won", "Deals"]}
+        rows={revenueRows(data)}
+      />
     </figure>
   );
 }

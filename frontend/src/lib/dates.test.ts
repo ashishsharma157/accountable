@@ -1,4 +1,11 @@
-import { daysBetween, followUpLabel, formatDate, formatWhen, parseISODate, relativeDay } from "./dates";
+import {
+  daysBetween,
+  followUpLabel,
+  formatDate,
+  formatWhen,
+  parseISODate,
+  relativeDay,
+} from "./dates";
 
 test("formats dates as 8 Dec 2026", () => {
   expect(formatDate("2026-12-08")).toBe("8 Dec 2026");

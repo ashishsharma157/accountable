@@ -67,8 +67,15 @@ class OrganizationCreate(_Base):
     _opt = field_validator("industry", "notes", mode="before")(_blank_to_none)
 
 
-class OrganizationUpdate(OrganizationCreate):
-    name: Name | None = None  # type: ignore[assignment]
+class OrganizationUpdate(_Base):
+    name: Name | None = None
+    website: str | None = None
+    industry: str | None = None
+    notes: str | None = None
+
+    _name = field_validator("name", mode="before")(_check_name)
+    _web = field_validator("website", mode="before")(_normalise_website)
+    _opt = field_validator("industry", "notes", mode="before")(_blank_to_none)
 
 
 # Contacts -------------------------------------------------------------------
@@ -85,9 +92,17 @@ class ContactCreate(_Base):
     _opt = field_validator("phone", "job_title", mode="before")(_blank_to_none)
 
 
-class ContactUpdate(ContactCreate):
-    name: Name | None = None  # type: ignore[assignment]
-    status: Status | None = None  # type: ignore[assignment]
+class ContactUpdate(_Base):
+    name: Name | None = None
+    email: str | None = None
+    phone: str | None = None
+    job_title: str | None = None
+    organization_id: int | None = None
+    status: Status | None = None
+
+    _name = field_validator("name", mode="before")(_check_name)
+    _email = field_validator("email", mode="before")(_check_email)
+    _opt = field_validator("phone", "job_title", mode="before")(_blank_to_none)
 
 
 # Deals ----------------------------------------------------------------------
@@ -104,10 +119,17 @@ class DealCreate(_Base):
     _cd = field_validator("close_date", mode="before")(_blank_to_none)
 
 
-class DealUpdate(DealCreate):
-    name: Name | None = None  # type: ignore[assignment]
-    stage: Stage | None = None  # type: ignore[assignment]
-    value_cents: int | None = Field(default=None, ge=0)  # type: ignore[assignment]
+class DealUpdate(_Base):
+    name: Name | None = None
+    stage: Stage | None = None
+    value_cents: int | None = Field(default=None, ge=0)
+    probability: int | None = Field(default=None, ge=0, le=100)
+    organization_id: int | None = None
+    main_contact_id: int | None = None
+    close_date: date | None = None
+
+    _name = field_validator("name", mode="before")(_check_name)
+    _cd = field_validator("close_date", mode="before")(_blank_to_none)
 
 
 class DealMove(_Base):

@@ -104,21 +104,41 @@ export function DataTable<T extends { id: number }>(p: Props<T>) {
                 })}
                 <td className={s.actions}>
                   <span className={s.rowActions}>
-                    <Button size="sm" variant="ghost" iconOnly aria-label={`Edit ${p.rowName(row.original)}`} onClick={() => p.onEdit(row.original)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      aria-label={`Edit ${p.rowName(row.original)}`}
+                      onClick={() => p.onEdit(row.original)}
+                    >
                       <Pencil size={15} aria-hidden="true" />
                     </Button>
                     <Menu
                       label={`Actions for ${p.rowName(row.original)}`}
                       trigger={
-                        <Button size="sm" variant="ghost" iconOnly aria-label={`More actions for ${p.rowName(row.original)}`}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          iconOnly
+                          aria-label={`More actions for ${p.rowName(row.original)}`}
+                        >
                           <Ellipsis size={16} aria-hidden="true" />
                         </Button>
                       }
                       items={[
                         { label: "Open", onSelect: () => p.onOpen(row.original) },
-                        { label: "Edit", icon: <Pencil size={15} aria-hidden="true" />, onSelect: () => p.onEdit(row.original) },
+                        {
+                          label: "Edit",
+                          icon: <Pencil size={15} aria-hidden="true" />,
+                          onSelect: () => p.onEdit(row.original),
+                        },
                         "separator",
-                        { label: "Delete", icon: <Trash2 size={15} aria-hidden="true" />, danger: true, onSelect: () => p.onDelete(row.original) },
+                        {
+                          label: "Delete",
+                          icon: <Trash2 size={15} aria-hidden="true" />,
+                          danger: true,
+                          onSelect: () => p.onDelete(row.original),
+                        },
                       ]}
                     />
                   </span>

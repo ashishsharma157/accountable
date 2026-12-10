@@ -13,10 +13,14 @@ export function FormHost() {
     case "organization":
       return <OrganizationForm key={key} record={form.record} onClose={closeForm} />;
     case "contact":
-      return <ContactForm key={key} record={form.record} prefill={form.prefill} onClose={closeForm} />;
+      return (
+        <ContactForm key={key} record={form.record} prefill={form.prefill} onClose={closeForm} />
+      );
     case "deal":
       return <DealForm key={key} record={form.record} prefill={form.prefill} onClose={closeForm} />;
     case "activity":
-      return <ActivityForm key={key} record={form.record} prefill={form.prefill} onClose={closeForm} />;
+      return (
+        <ActivityForm key={key} record={form.record} prefill={form.prefill} onClose={closeForm} />
+      );
   }
 }

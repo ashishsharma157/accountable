@@ -6,7 +6,13 @@ import { closedRows, funnelRows, revenueRows, stageRows, winRate } from "./data"
 const months = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);
 const d = {
   revenue_by_month: months.map((month, i) => ({ month, value_cents: i * 100_000, count: i })),
-  closed_by_month: months.map((month, i) => ({ month, won_count: i % 3, won_value_cents: 0, lost_count: i % 2, lost_value_cents: 0 })),
+  closed_by_month: months.map((month, i) => ({
+    month,
+    won_count: i % 3,
+    won_value_cents: 0,
+    lost_count: i % 2,
+    lost_value_cents: 0,
+  })),
   funnel: [
     { stage: "new", count: 10, value_cents: 1_000_000 },
     { stage: "qualified", count: 8, value_cents: 780_000 },
@@ -14,7 +20,12 @@ const d = {
     { stage: "negotiation", count: 4, value_cents: 400_000 },
     { stage: "won", count: 3, value_cents: 300_000 },
   ],
-  open_by_stage: ["new", "qualified", "proposal", "negotiation"].map((stage) => ({ stage, count: 1, value_cents: 100, expected_cents: 10 })),
+  open_by_stage: ["new", "qualified", "proposal", "negotiation"].map((stage) => ({
+    stage,
+    count: 1,
+    value_cents: 100,
+    expected_cents: 10,
+  })),
 } as unknown as Dashboard;
 
 test.each([
@@ -26,7 +37,11 @@ test.each([
   render(<ChartTable caption={caption} headers={headers} rows={rows} />);
   const table = screen.getByRole("table", { name: caption });
   expect(within(table).getAllByRole("row")).toHaveLength(n + 1);
-  expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(headers);
+  expect(
+    within(table)
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent),
+  ).toEqual(headers);
 });
 
 test("table contents", () => {

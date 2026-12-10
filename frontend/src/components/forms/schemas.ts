@@ -10,8 +10,15 @@ export function withScheme(v: string): string {
   return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
-const name = z.string().trim().min(1, "Enter a name").max(200, "Keep the name under 200 characters");
-const optional = z.string().trim().transform((v) => v || null);
+const name = z
+  .string()
+  .trim()
+  .min(1, "Enter a name")
+  .max(200, "Keep the name under 200 characters");
+const optional = z
+  .string()
+  .trim()
+  .transform((v) => v || null);
 /** A record chosen in a picker; the API body gets its id. */
 const picked = z.object({ id: z.number().int(), name: z.string() }).passthrough().nullable();
 const pid = (p: { id: number } | null) => (p ? p.id : null);
@@ -32,7 +39,10 @@ export const value = z
   .string()
   .trim()
   .min(1, "Enter a value")
-  .refine((v) => !v || parseDollars(v) !== null, "Enter an amount of 0 or more, with at most two decimals")
+  .refine(
+    (v) => !v || parseDollars(v) !== null,
+    "Enter an amount of 0 or more, with at most two decimals",
+  )
   .transform((v) => parseDollars(v) as number);
 
 export const probability = z
@@ -91,7 +101,11 @@ export const activitySchema = z
     message: "Choose a contact, a deal or both",
     path: ["contact"],
   })
-  .transform(({ contact, deal, ...rest }) => ({ ...rest, contact_id: pid(contact), deal_id: pid(deal) }));
+  .transform(({ contact, deal, ...rest }) => ({
+    ...rest,
+    contact_id: pid(contact),
+    deal_id: pid(deal),
+  }));
 
 export type OrganizationValues = z.input<typeof organizationSchema>;
 export type ContactValues = z.input<typeof contactSchema>;

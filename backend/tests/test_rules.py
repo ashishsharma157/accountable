@@ -10,7 +10,14 @@ TODAY = date(2026, 11, 30)
 # BR-1
 @pytest.mark.parametrize(
     "stage,expected",
-    [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
+    [
+        ("new", 10),
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_br1_new_deal_takes_stage_default(stage, expected):
     assert rules.initial_probability(stage, None) == expected
@@ -38,7 +45,9 @@ def test_br2_hand_set_probability_without_stage_change_is_kept():
 # BR-3
 @pytest.mark.parametrize("closed", ["won", "lost"])
 def test_br3_closing_sets_close_date_to_today(closed):
-    assert rules.close_date_after_stage_change("negotiation", closed, date(2027, 3, 1), TODAY) == TODAY
+    assert (
+        rules.close_date_after_stage_change("negotiation", closed, date(2027, 3, 1), TODAY) == TODAY
+    )
     assert rules.close_date_after_stage_change("new", closed, None, TODAY) == TODAY
 
 
@@ -99,7 +108,15 @@ TOTALS_FIXTURE = [
 
 @pytest.mark.parametrize(
     "value,prob,expected",
-    [(1_000_000, 10, 100_000), (333, 25, 83), (101, 50, 51), (2_500_050, 75, 1_875_038), (1, 49, 0), (1, 50, 1), (0, 75, 0)],
+    [
+        (1_000_000, 10, 100_000),
+        (333, 25, 83),
+        (101, 50, 51),
+        (2_500_050, 75, 1_875_038),
+        (1, 49, 0),
+        (1, 50, 1),
+        (0, 75, 0),
+    ],
 )
 def test_br6_expected_revenue_rounds_to_cents(value, prob, expected):
     assert rules.expected_revenue_cents(value, prob) == expected
