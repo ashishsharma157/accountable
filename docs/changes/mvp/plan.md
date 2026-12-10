@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan turns `docs/spec.md` into a sequence of work. It is built on `docs/intent.md` (what and why), `docs/spec.md` (requirements BR-, R-, NFR-, and the design in §9 and §10) and `docs/TECH_STACK.md`. The visual reference is mockup option 2, "Midnight hero" (`docs/mockups/option-2-*.png`). Requirement IDs below are the spec's.
+This plan turns `docs/spec.md` into a sequence of work. It is built on `docs/changes/mvp/intent.md` (what and why), `docs/spec.md` (requirements BR-, R-, NFR-, and the design in §9 and §10) and `docs/TECH_STACK.md`. The visual reference is mockup option 2, "Midnight hero" (`docs/mockups/option-2-*.png`). Requirement IDs below are the spec's.
 
 It has four sections:
 
@@ -102,7 +102,7 @@ e2e/
 
 ### Files that don't change
 
-`README.md` (the course's guide), `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/`. `docs/spec.md` only changes if a decision in it is changed while building. If that happens, it is recorded in STATUS.md.
+`README.md` (the course's guide), `docs/changes/mvp/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/`. `docs/spec.md` only changes if a decision in it is changed while building. If that happens, it is recorded in STATUS.md.
 
 ---
 

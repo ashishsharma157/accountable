@@ -1,9 +1,12 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design that can be built and tested. The visual design is **mockup option 2, "Midnight hero"** (`docs/mockups/option-2-dashboard.html` and `option-2-pipeline.html`, with screenshots), chosen by the user on 2026-12-08; §9 and §10 describe it. Where the intent leaves a choice open, the choice made here is listed under [Decisions](#14-decisions-made-in-this-spec). The stack is the one in `docs/TECH_STACK.md`; the look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance.
+This spec describes Accountable as it stands today: the problem it solves, what it does, the rules it follows, how it is built and how it looks. It is the authority on the product. When a change alters what the product does or how it is built, the same change updates this spec, so it always matches the code.
+
+The stack is the one in `docs/TECH_STACK.md`. The look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance; the visual design is mockup option 2, "Midnight hero" (`docs/mockups/option-2-dashboard.html` and `option-2-pipeline.html`, with screenshots), described in §9 and §10. Design choices and the reasons for them are listed under [Decisions](#14-decisions).
 
 Contents
 
+0. Problem and product
 1. Scope
 2. Records and rules
 3. Functional requirements
@@ -17,16 +20,32 @@ Contents
 11. Sample data
 12. Testing
 13. Commands, files and setup
-14. Decisions made in this spec
-15. Traceability to the success criteria
+14. Decisions
+
+---
+
+## 0. Problem and product
+
+### Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+### Product
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well, and feels sharp, modern and professional.
+
+### Users and systems
+
+- One salesperson, using Accountable on their own computer every day.
+- No other systems are involved: no sign-in, no integrations, no internet connection needed once installed.
 
 ---
 
 ## 1. Scope
 
-**In the MVP**: a single-user sales CRM that runs on the user's own computer, with five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), four kinds of record (organization, contact, deal, activity), global search, keyboard shortcuts, sample data, a reset command and data that survives refreshes, restarts and upgrades. Light mode, laptop and desktop screens, current desktop Chrome, Edge, Firefox and Safari.
+**In the product**: a single-user sales CRM that runs on the user's own computer, with five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), four kinds of record (organization, contact, deal, activity), global search, keyboard shortcuts, sample data, a reset command and data that survives refreshes, restarts and upgrades. Light mode, laptop and desktop screens, current desktop Chrome, Edge, Firefox and Safari.
 
-**Not in the MVP**: sign-in, accounts or several users; dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; import or export.
+**Not in the product yet**: sign-in, accounts or several users, or a record of who did what; dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; import or export; access from other computers.
 
 ---
 
@@ -58,7 +77,7 @@ Stages are fixed, in that order.
 
 ### 2.3 Business rules
 
-These are the rules the unit tests cover (success criterion 8). Each one lives in one place in the backend (`backend/app/rules.py`), so the API, the pipeline and the sample data all use the same code.
+These are the rules the unit tests cover. Each one lives in one place in the backend (`backend/app/rules.py`), so the API, the pipeline and the sample data all use the same code.
 
 - **BR-1 Default probability.** A new deal takes its stage's default probability unless one is given.
 - **BR-2 Probability on stage change.** When a deal's stage changes, its probability becomes the new stage's default, unless the same request also sets the probability, in which case the given value is kept. A probability set by hand without a stage change is kept.
@@ -78,19 +97,20 @@ These are the rules the unit tests cover (success criterion 8). Each one lives i
 
 ## 3. Functional requirements
 
-IDs are used by the tests and by §15.
+IDs are used by the tests, plans and reviews.
 
 ### 3.1 App shell
 
-- **R-SHELL-1** A Midnight icon rail on the left holds the logo and the five sections, Dashboard first, with the current one marked. Each icon has an accessible name and shows its label in a tooltip on hover and focus. The app opens on the Dashboard.
+- **R-SHELL-1** A Midnight icon rail on the left holds the logo and the five sections, Dashboard first, with the current one marked, and a keyboard-shortcuts button at the bottom. Each icon has an accessible name and shows its label in a tooltip on hover and focus. The app opens on the Dashboard.
 - **R-SHELL-2** A header holds the page title (with "Accountable" above it as a small label), the global search box in the middle, and a Sea Green "New" button with a menu (organization, contact, deal, activity); on the pipeline it reads "New deal".
 - **R-SHELL-3** Global search (R-SEARCH) opens from the header box or the `/` or `Ctrl/⌘+K` shortcut.
 - **R-SHELL-4** Toasts confirm saves and deletes ("Deal saved", "Organization deleted") and report errors in plain words.
-- **R-SHELL-5** A `?` shortcut opens a panel listing every keyboard shortcut.
+- **R-SHELL-5** A `?` shortcut, or the rail's shortcuts button, opens a panel listing every keyboard shortcut.
+- **R-SHELL-6** A record's page for a record that doesn't exist, or that was just deleted from that page, shows "not found" without asking the server for it again.
 
 ### 3.2 Tables (Organizations, Contacts, Deals)
 
-- **R-TABLE-1** Every table has a search box that filters as you type (debounced 200 ms), across the columns listed per table in §10.
+- **R-TABLE-1** Every table has a search box that filters as you type (debounced 200 ms), across the columns listed per table in §3.4 to §3.6. The box shows an "F" key hint (R-SHORT).
 - **R-TABLE-2** Clicking a column heading sorts by it; clicking again reverses; a third click returns to the default sort. The heading shows the direction and has `aria-sort`.
 - **R-TABLE-3** Tables show 25 rows a page, with a choice of 25, 50 or 100, previous and next buttons, and "1–25 of 4,812". Changing the search or filter goes back to page 1.
 - **R-TABLE-4** Search, sort, filter and page are kept in the URL query string, so a refresh or the back button returns to the same view.
@@ -131,11 +151,11 @@ IDs are used by the tests and by §15.
 - **R-PIPE-3** A card shows the deal name, organization, a probability ring (the percentage inside a ring in the stage colour), the main contact's initials, the value and the close date. A late card swaps the close date for a Raspberry "Late · 28 Nov" badge and has a Raspberry outline ring (a full ring, not one edge).
 - **R-PIPE-4** Drag a card to another column to change its stage, or within its column to change its place. It can be dropped at any position, and stays there after a refresh (BR-8). Dropping on Won or Lost closes the deal (BR-3, BR-4).
 - **R-PIPE-5** The board updates as soon as a card is dropped (optimistic update): card position, column totals and board totals. If the server rejects the move, the card goes back and a toast explains.
-- **R-PIPE-6** Keyboard alternative: focus a card, press `Space` to pick it up, arrow keys to move it between and within columns, `Space` to drop, `Esc` to cancel. While a card is picked up, a message bar above the board, which is also a live region, says "Picked up Acme renewal. Proposal, position 2 of 7. Use arrow keys to move, Space to drop, Esc to cancel." The picked-up card has a Cerulean focus ring and lifts. Each card also has a "Move to…" menu (stage and position) for users who prefer menus.
+- **R-PIPE-6** Keyboard alternative: focus a card, press `Space` to pick it up, arrow keys to move it between and within columns, `Space` to drop, `Esc` to cancel. While a card is picked up, a message bar above the board, which is also a live region, says "Picked up Acme renewal. Proposal, position 2 of 7. Use arrow keys to move, Space to drop, Esc to cancel." The picked-up card has a Cerulean focus ring and lifts. Each card also has a "Move to…" menu (stage and position: up, down, top and bottom of column) for users who prefer menus. The menu works on the column's full count, not just the cards shown: "Move down" from the last card shown moves the card below the next card (the next matching card when the board is filtered). When a move puts the card below the cards shown, the message bar says where it went ("Moved … to position 81 of 120 in Proposal, below the cards shown. Use Show more to see it.") and focus moves to the column's "Show more" button.
 - **R-PIPE-7** Each column has an "Add deal" button at its top that opens the deal form with that stage set; the new deal appears at the top of the column.
-- **R-PIPE-8** Above the board, quick filters (All deals, Late with its count, Closing this month) and a filter box that narrows the cards by deal, organization or contact name. When a filter is on, totals describe the cards shown, with a note "Filtered".
+- **R-PIPE-8** Above the board, quick filters (All deals, Late with its count, Closing this month) and a filter box (with an "F" key hint) that narrows the cards by deal, organization or contact name. The Late count follows the filter box but not the quick filter. When a filter is on, totals describe the cards shown, with a note "Filtered".
 - **R-PIPE-9** Clicking a card opens the deal's page.
-- **R-PIPE-10** Columns with more than 50 cards show the first 50 and a "Show 30 more" button. Totals always cover every deal in the column.
+- **R-PIPE-10** Columns with more than 50 cards show the first 50 and a "Show 30 more" button. Totals always cover every deal in the column. Cards loaded with "Show more" stay loaded while the board is cached, including after any change and after leaving the pipeline and coming back. If loading more fails, a toast says so.
 
 ### 3.8 Activities and timelines
 
@@ -147,7 +167,7 @@ IDs are used by the tests and by §15.
 
 ### 3.9 Dashboard
 
-All figures come from one API call (`GET /api/dashboard`) and are computed from the data at the time of the call, so they match the tables (success criterion 6). The dashboard refetches when the user returns to it.
+All figures come from one API call (`GET /api/dashboard`) and are computed from the data at the time of the call, so they match the tables. The dashboard refetches when the user returns to it.
 
 - **R-DASH-1 Headline panel**: a Midnight panel across the top. On the left, a serif line of facts ("Good morning. You have 3 overdue follow-ups and $239k in negotiation.") and four figures in a 2 × 2 grid:
   1. Revenue won this month, with the change from last month.
@@ -158,7 +178,7 @@ All figures come from one API call (`GET /api/dashboard`) and are computed from 
 - **R-DASH-3 Deals closed, bar chart**: deals won and lost by month for the last 12 months, as paired bars (Sea Green won, Raspberry lost), with a win rate for the period.
 - **R-DASH-4 Pipeline funnel**: a full-width panel with a flowing funnel: one segment per open stage plus Won, each as tall as the value that reached that stage (BR-13) and curving down to the next, in the stage colours. Under each segment: the value, the deal count and the share of the stage before. The overall conversion (Won ÷ New) sits in the panel's corner.
 - **R-DASH-5 Pipeline by stage**: one row per open stage, with a pale bar for its open value and a solid bar in the stage colour for its expected revenue, on the same scale, and both figures on the right. Clicking a stage opens the pipeline.
-- **R-DASH-6 Follow-ups**: open follow-ups, with tabs All, Overdue (Raspberry text), Today and Upcoming (next 14 days), each with its count; All lists overdue first, then today, then upcoming, oldest first within each, up to 10 with "Show all". Each row shows a "Done" checkbox, the description, the linked contact or deal, and a badge: Raspberry "6 days overdue", Marigold "Today", or the date in grey.
+- **R-DASH-6 Follow-ups**: open follow-ups, with tabs All, Overdue (Raspberry text), Today and Upcoming (next 14 days), each with its count; All lists overdue first, then today, then upcoming, oldest first within each, up to 10 with "Show all". The dashboard holds the first 50 of each group; "Show all" on a larger group fetches every open follow-up (`GET /api/follow-ups`). Each row shows a "Done" checkbox, the description, the linked contact or deal, and a badge: Raspberry "6 days overdue", Marigold "Today", or the date in grey.
 - **R-DASH-7 Recent activity**: the 15 latest activities of any type, including stage changes and activities whose contact or deal was deleted, with links to the linked records, as a vertical timeline. Stage changes show as "Proposal → Negotiation" with a dot in the new stage's colour; other activities show their type icon and a grey dot.
 - Each chart has a text alternative: a visually hidden table of its figures, and an accessible name ("Revenue won by month, last 12 months").
 
@@ -168,7 +188,7 @@ All figures come from one API call (`GET /api/dashboard`) and are computed from 
 - **R-SEARCH-2** Arrow keys move through results, Enter opens one, Esc closes. "See all contacts matching…" opens the table with that search.
 - **R-SEARCH-3** Results come back in under 200 ms with the full sample size and 5,000 contacts.
 
-### 3.11 Keyboard shortcuts
+### 3.11 Keyboard shortcuts (R-SHORT)
 
 | Keys | Action |
 |---|---|
@@ -182,7 +202,7 @@ All figures come from one API call (`GET /api/dashboard`) and are computed from 
 | `Esc` | Close dialog, search or menu |
 | `?` | Show shortcuts |
 
-Single-key shortcuts don't fire while typing in a field. Every action is also reachable with Tab, Enter, Space and arrow keys, with a visible focus ring.
+Sequences (`N` then …, `G` then …) wait 1.2 s for the second key. Single-key shortcuts don't fire while typing in a field, in a record picker or while a dialog is open. A form saves once per `Ctrl/⌘+Enter`, ignoring repeats and presses while it is saving. Every action is also reachable with Tab, Enter, Space and arrow keys, with a visible focus ring.
 
 ---
 
@@ -191,11 +211,11 @@ Single-key shortcuts don't fire while typing in a field. Every action is also re
 - **NFR-1 Persistence.** Every change is written to SQLite before the API responds. Nothing is kept only in the browser.
 - **NFR-2 Upgrades.** Schema changes ship as Alembic migrations that run when the backend starts, so a newer version opens an older database and keeps its data. The database file lives outside the code (`data/accountable.db`) and is git-ignored.
 - **NFR-3 Offline.** After installation, nothing needs the internet: fonts are bundled with `@fontsource` packages, and there are no CDNs or external calls.
-- **NFR-4 Performance.** With 5,000 contacts, 2,000 deals, 1,000 organizations and 20,000 activities: every screen shows its data within 1 s of navigation, and every search and table query answers in under 300 ms at the API. Lists are paginated and sorted on the server, with indexes on the columns used.
+- **NFR-4 Performance.** With 5,000 contacts, 2,000 deals, 1,000 organizations and 20,000 activities: every screen shows its data within 1 s of navigation, every API call used by the screens (lists, search, pipeline, dashboard, follow-ups) answers in under 300 ms, and global search shows results within 200 ms. Lists are paginated and sorted on the server, with indexes on the columns used.
 - **NFR-5 Browsers.** Current desktop Chrome, Edge, Firefox and Safari, at widths from 1280 px. Below that it still works: the headline panel stacks, and the pipeline board scrolls sideways.
 - **NFR-6 Accessibility.** WCAG 2.2 AA: text contrast 4.5:1 (3:1 for large text and UI parts), keyboard access to everything, visible focus, labelled controls, dialogs that trap and return focus, and status changes announced in a live region.
 - **NFR-7 Cross-platform commands.** `npm run dev`, `npm test` and `npm run seed` work the same on Mac, Linux and Windows (no shell-specific syntax in scripts).
-- **NFR-8 Test isolation.** Tests use their own database file, never `data/accountable.db`.
+- **NFR-8 Test isolation.** Tests use their own database file and ports, never `data/accountable.db`; the test suites and the test-only reset endpoint refuse to run against it. Tests can run while the app is open.
 - **NFR-9 No console errors** in normal use in any supported browser.
 
 ---
@@ -209,9 +229,9 @@ Browser (React SPA, Vite dev server :5173)
 FastAPI (uvicorn :8000)  ── routers ── services/rules ── SQLAlchemy Core ── SQLite  data/accountable.db
 ```
 
-- **Backend** (`backend/`): FastAPI with Pydantic v2 models for requests and responses. Routers per resource call a service layer; the service layer holds the business rules (BR-1 to BR-13) and runs each write in one transaction. SQLAlchemy Core (`Table` objects and expressions, no raw SQL). Alembic for migrations. On startup: create `data/` if needed, run migrations, and if the database has no organizations and was just created, load the sample data.
+- **Backend** (`backend/`): FastAPI with Pydantic v2 models for requests and responses. Routers per resource call a service layer; the service layer holds the business rules (BR-1 to BR-13) and runs each write in one transaction. SQLAlchemy Core (`Table` objects and expressions, no raw SQL). Alembic for migrations. On startup: create `data/` if needed, run migrations, and if the database has no organizations and was just created, load the sample data. Routes take their database connection with `Depends(get_conn, scope="function")`, so each write's transaction commits before the response is sent and an immediate refetch reads the new data.
 - **Frontend** (`frontend/`): React + TypeScript + Vite. The dev server proxies `/api` to the backend, so there is one URL for the user: `http://localhost:5173`.
-- **Configuration**: `ACCOUNTABLE_DB_PATH` (default `data/accountable.db`) and `ACCOUNTABLE_TODAY` (tests only: fixes "today" so date rules are testable). Ports via `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT`.
+- **Configuration**: `ACCOUNTABLE_DB_PATH` (default `data/accountable.db`) and `ACCOUNTABLE_TODAY` (tests only: fixes "today" so date rules are testable). Ports via `ACCOUNTABLE_API_PORT` (default 8000) and `ACCOUNTABLE_WEB_PORT` (default 5173). `ACCOUNTABLE_TEST_MODE` (end-to-end tests only) mounts `POST /api/_test/reset`, which reseeds the test database.
 - **Dates**: dates (`close_date`, `follow_up_date`) are stored as ISO dates; `occurred_at`, `created_at`, `updated_at` as ISO datetimes in the server's local time. Everything runs on one computer, so server-local "today" is the user's today.
 - **Money**: stored as integer cents, sent in the API as cents, shown in dollars.
 
@@ -221,14 +241,14 @@ FastAPI (uvicorn :8000)  ── routers ── services/rules ── SQLAlchemy 
 |---|---|
 | Routing | React Router |
 | Server state, caching, optimistic updates | TanStack Query |
-| Data tables (server-side sort and pagination) | TanStack Table |
+| Data tables (server-side sort and pagination) | TanStack Table v8 |
 | Charts | Recharts |
-| Drag and drop with keyboard support | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) |
+| Drag and drop | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`); keyboard moves are handled by the board itself (R-PIPE-6), not dnd-kit's keyboard sensor, for predictable messages and focus |
 | Command palette / global search | cmdk |
 | Forms and validation | React Hook Form + Zod |
-| Accessible dialogs, menus, popovers, comboboxes | Radix UI primitives |
+| Accessible dialogs, menus, popovers, tabs, tooltips | Radix UI primitives |
 | Toasts | Sonner |
-| Keyboard shortcuts | react-hotkeys-hook |
+| Keyboard shortcuts | a small handler of our own (`useShortcuts.ts`, with the matcher in `lib/shortcuts.ts`) |
 | Icons | Lucide |
 | Fonts (offline) | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
 | Styling | CSS Modules with CSS custom properties for the tokens in §9 |
@@ -329,8 +349,8 @@ Search is a case-insensitive `LIKE '%q%'` across the listed columns, joined to t
 
 | Method and path | Notes |
 |---|---|
-| `GET /api/pipeline` | `q` optional. Returns six columns, each `{stage, count, value_cents, expected_cents, deals: [first 50 by position]}`, plus board totals over open stages |
-| `GET /api/pipeline/{stage}` | `offset`, `limit`: more cards for one column |
+| `GET /api/pipeline` | `q` and `filter` (`late`, `month` or `all`) optional. Returns six columns, each `{stage, count, value_cents, expected_cents, deals: [first 50 by position]}`, plus board totals over open stages, the Late count and whether a filter is on |
+| `GET /api/pipeline/{stage}` | `offset`, `limit` (default 30, at most 200), `q`, `filter`: more cards for one column |
 | `POST /api/deals/{id}/move` | `{stage, index}`. Applies BR-2 to BR-5 and BR-8 in one transaction. Returns the updated deal and the new totals for the affected columns and the board |
 
 ### Dashboard and search
@@ -341,6 +361,7 @@ Search is a case-insensitive `LIKE '%q%'` across the listed columns, joined to t
 | `GET /api/follow-ups` | every open follow-up, `{overdue, today, upcoming}`, each `{count, items}` (the dashboard holds the first 50 of each; this is its "Show all", R-DASH-6) |
 | `GET /api/search?q=` | `{organizations[≤5], contacts[≤5], deals[≤5]}` |
 | `GET /api/meta` | stages with default probabilities, today's date, app version |
+| `POST /api/_test/reset` | end-to-end tests only (`ACCOUNTABLE_TEST_MODE`): reseeds the test database; refused for `data/accountable.db` |
 
 ---
 
@@ -349,26 +370,31 @@ Search is a case-insensitive `LIKE '%q%'` across the listed columns, joined to t
 ```
 frontend/src/
   main.tsx, App.tsx            routes, providers (QueryClient, Toaster, Tooltip)
-  api/                         typed fetch client and TanStack Query hooks per resource
-  lib/                         money, dates, stages, probability, late, totals (pure, unit-tested)
-  styles/tokens.css            design tokens (§9)
+  ui.tsx, usePageActions.ts    shared UI state: open forms, dialogs, page actions for shortcuts
+  useShortcuts.ts              keyboard shortcuts (§3.11)
+  api/                         typed fetch client, query keys and TanStack Query hooks per resource
+  lib/                         pure, unit-tested logic: money, dates, stages, probability, late, totals,
+                               move (card order), funnel, follow-ups, headline, highlight, deleteImpact, shortcuts
+  styles/                      tokens.css (design tokens, §9), global.css
   components/
-    layout/                    Rail, Header, PageHeader, HeadlinePanel
-    table/                     DataTable (TanStack Table, server mode), SearchBox, Pagination
-    forms/                     OrganizationForm, ContactForm, DealForm, ActivityForm, RecordPicker
-    ui/                        Button, Badge, StageBadge, StatusBadge, Dialog, ConfirmDelete, Menu, Money, EmptyState
+    layout/                    Shell, Rail, Header
+    table/                     DataTable (TanStack Table, server mode), SearchBox, Pagination, URL state
+    forms/                     FormDialog, FormHost, OrganizationForm, ContactForm, DealForm, ActivityForm,
+                               RecordPicker, Field, schemas (Zod)
+    ui/                        Button, Badge, Chips, Dialog, ConfirmDelete, Menu, Money, DateCell,
+                               ProbabilityRing, StageStepper, Tooltip, EmptyState, VisuallyHidden
     timeline/                  Timeline, TimelineItem, FollowUpCheckbox
-    charts/                    RevenueLine, ClosedBars, Funnel, StageStack, ChartCard
-    pipeline/                  Board, Column, DealCard, MoveMenu
-    search/                    CommandPalette
+    charts/                    RevenueChart, ClosedChart, Funnel (custom SVG), StageBars, ChartTable
+    dashboard/                 Headline, FollowUps
+    pipeline/                  Board, Column, DealCard, MoveMenu, TotalsStrip, keyboardMove, usePipelineMove
+    search/                    CommandPalette, ShortcutsPanel
   pages/                       Dashboard, Organizations, OrganizationDetail, Contacts, ContactDetail,
                                Deals, DealDetail, Pipeline, NotFound
-  shortcuts.ts                 shortcut map, used by the hooks and the "?" panel
 ```
 
 Routes: `/` (Dashboard), `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`.
 
-After any write, the affected queries are invalidated (the record, its lists, the pipeline, the dashboard and search), so every screen shows the change without a refresh. The pipeline move is optimistic: the board cache is updated on drop using the same totals logic as the backend (`lib/totals.ts`), then replaced with the server's response.
+After any write, the affected queries are invalidated (the record, its lists, the pipeline, the dashboard and search), so every screen shows the change without a refresh. The pipeline move is optimistic: on drop the board cache is updated using the same order and totals logic as the backend (`lib/move.ts`, `lib/totals.ts`), renumbering every card's `position` as BR-8 does, then replaced with the server's response.
 
 ---
 
@@ -424,7 +450,7 @@ Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Ras
 
 - Panels: white, radius 18 px, no outline, a soft shadow `0 1px 2px rgba(7,59,76,.05), 0 6px 20px rgba(7,59,76,.05)`. Cards inside panels: radius 14 px.
 - Midnight surfaces, used sparingly so they stay the focal point: the 76 px icon rail (full height), the dashboard headline panel and the pipeline totals strip, radius 18 px. Nothing else is dark.
-- Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since the MVP has no accounts.
+- Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since there are no accounts.
 - No borders on one edge of a panel, no rule across the top of the page.
 - Pipeline columns: white panels, radius 18 px; Won and Lost columns use `--card-well` with no shadow so they read as closed. Column header: a pill in the stage's tint with a colour dot, the stage name and the count; then the value in mono and the expected revenue (or "Not in board totals") under it; then an "Add deal" button tinted Cerulean.
 - Pipeline cards: `--card-well` inside open columns, white inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle.
@@ -488,7 +514,7 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
 
 - **25 organizations** across at least 8 industries (logistics, healthcare, software, manufacturing, retail, finance, education, hospitality), with websites and some notes. Invented names only.
 - **120 contacts**: about 50 leads, 35 qualified, 35 customers; most belong to an organization, a few don't; realistic names, job titles, emails on the organization's domain, phone numbers.
-- **70 deals** at every stage: about 12 New, 10 Qualified, 10 Proposal, 8 Negotiation open; 20 Won and 10 Lost spread over the past 12 months (so both charts have every month filled); open deals expected to close over the next 4 months, with 5 running late. Values from $2,000 to $180,000. A few probabilities set by hand. `furthest_stage` set consistently, and Won deals' main contacts are customers.
+- **70 deals** at every stage: 10 New, 10 Qualified, 10 Proposal, 8 Negotiation open; 20 Won and 12 Lost spread over the past 12 months (so both charts have every month filled, with a Lost deal in each month); open deals expected to close over the next 4 months, with 5 running late. Values from $2,000 to $180,000. A few probabilities set by hand. `furthest_stage` set consistently, and Won deals' main contacts are customers.
 - **300 activities**: notes, calls and emails over the past 6 months, linked to contacts, deals or both; stage-change entries matching each deal's history; about 25 open follow-ups (6 overdue, 3 due today, the rest in the next two weeks) and some done.
 
 `npm run seed` deletes the database file and creates it again with the sample data. A separate `backend/app/seed_large.py` (used by the performance test, not by users) generates 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities.
@@ -497,15 +523,15 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
 
 ## 12. Testing
 
-`npm test` runs all three suites in turn and fails if any test fails.
+`npm test` runs all three suites in turn (`scripts/test.mjs`), stops at the first suite that fails, exits non-zero, and ends with "All tests passed." only when all pass. One suite at a time: `npm run test:api`, `npm run test:web`, `npm run test:e2e`.
 
 - **Backend unit and API tests (pytest)**, with a temporary database per test session and `ACCOUNTABLE_TODAY` fixed:
   - BR-1 to BR-13, one or more tests each: default and hand-set probabilities, stage change resets probability, close date on Won/Lost, contact becomes customer, stage-change activity created, expected revenue and totals (open only), late, card order for moves within and across columns and to the ends, delete effects for each record type, follow-up grouping, funnel reach.
   - API: create with only the required fields, validation errors, list search/sort/pagination, delete-impact counts, `stage_change` activities can't be edited.
-  - Migrations: a database at the first migration, with data, upgrades to head with the data intact (success criterion 10).
-  - Performance: with the large data set, each list, search, pipeline and dashboard call answers in under 300 ms.
+  - Migrations: a database at the first migration, with the sample data, upgrades to head with every row intact (NFR-2).
+  - Performance: with the large data set, each list, search, pipeline, dashboard and follow-ups call answers in under 300 ms.
 - **Frontend unit tests (Vitest + Testing Library)**: money and date formatting, totals and optimistic move logic, form validation, the delete dialog's wording, keyboard shortcut handling.
-- **End-to-end (Playwright Test, installed Google Chrome)**: the config starts the backend on a test database (freshly seeded) and the frontend, then runs:
+- **End-to-end (Playwright Test, installed Google Chrome)**: the config (`e2e/playwright.config.ts`) starts the backend on a test database (freshly seeded) and the frontend on their own ports, then runs:
   1. Dashboard loads with sample data, all charts present, no console errors.
   2. Add, search, sort, edit and delete an organization, a contact and a deal; reload and check each change persisted.
   3. Contacts status filter; record pages show linked records.
@@ -514,7 +540,11 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
   6. Log an activity with a follow-up; it appears in the timeline and on the dashboard; mark it done and it leaves the dashboard.
   7. Global search and shortcuts.
   8. Delete confirmation wording and effects.
-  9. Accessibility scan with `@axe-core/playwright` on every screen, with no serious or critical issues.
+  9. Accessibility scan with `@axe-core/playwright` on every screen, form dialog, record picker, row menu, delete dialog, global search and the shortcuts panel, with no serious or critical issues.
+  10. `npm run seed` restores the sample data; changes survive a reload.
+
+  `E2E_BROWSER=firefox|webkit npm run test:e2e` runs the same tests in Playwright's Firefox or WebKit, by hand.
+- **On demand (`npm run test:perf`)**: in the browser with the large data set, each screen's load time (limit 1 s) and search (limit 200 ms), plus long-column pipeline behaviour (Show more, Move down from the last card shown, focus and message when a card leaves view, leaving and coming back). Takes about a minute; not part of `npm test`.
 
 Tests never touch `data/accountable.db` (NFR-8).
 
@@ -525,13 +555,16 @@ Tests never touch `data/accountable.db` (NFR-8).
 ```
 package.json            npm workspaces: ["frontend"]; scripts below
 pyproject.toml, uv.lock
-backend/app/            main.py, db.py (tables), rules.py, services/, routers/, seed.py, seed_large.py
-backend/migrations/     Alembic
+scripts/                api.mjs, seed.mjs, test.mjs (Node, so they work on every OS)
+backend/app/            main.py, config.py, clock.py, db.py (tables), migrate.py, deps.py, rules.py, stages.py,
+                        money.py, schemas.py, services/, routers/, seed.py, seed_large.py
+backend/migrations/     Alembic (0001_initial)
 backend/tests/
 frontend/               Vite app (§8)
-e2e/                    Playwright tests and config
+e2e/                    Playwright tests and config; e2e/perf/ for npm run test:perf
 data/                   accountable.db (git-ignored)
-docs/                   intent, spec, tech stack, status
+docs/                   spec.md (this file), TECH_STACK.md, STATUS.md, REVIEW.md, mockups/,
+                        changes/<branch>/ (each change's intent.md and plan.md)
 ```
 
 | Command | Does |
@@ -539,44 +572,28 @@ docs/                   intent, spec, tech stack, status
 | `npm install` | installs the frontend and test tools; a `postinstall` runs `uv sync` for the backend |
 | `npm run dev` | starts the backend (:8000) and the frontend (:5173) with concurrently; open http://localhost:5173 |
 | `npm test` | backend pytest, frontend Vitest, then Playwright |
+| `npm run test:perf` | the on-demand large-data browser tests (§12) |
 | `npm run seed` | resets the database to the sample data (asks nothing; documented as erasing all changes) |
 
-Prerequisites: Node.js 24+, uv (which provides Python 3.12), Google Chrome for the end-to-end tests. How to install, start and reset, and where the data is kept, go in `docs/STATUS.md` in plain words; the repo's `README.md` is the course's guide and stays as it is (TECH_STACK.md). Success criterion 9 asks for a README for a non-technical user: this spec puts that guide in `docs/STATUS.md`'s "How to run" section unless the user says otherwise (see §14).
+Prerequisites: Node.js 24+, uv (which provides Python 3.12), Google Chrome for the end-to-end tests. The plain-words guide for a non-technical user (how to install, start and reset, and where the data is kept) is the "How to run" section of `docs/STATUS.md`; the repo's `README.md` is the course's guide and stays as it is (TECH_STACK.md).
 
 ---
 
-## 14. Decisions made in this spec
+## 14. Decisions
 
-Choices the intent left open. Each can be changed before building.
+Design choices, with their reasons where they aren't obvious. Changing one is a change to the product.
 
 1. **Stage colours**: New Cerulean, Qualified Sea Green, Proposal Marigold, Negotiation Coral, Won dark Sea Green, Lost Raspberry.
 2. **Funnel**: value that has *reached* each stage, using a stored `furthest_stage` per deal (BR-13).
-3. **Stage-change entries** can't be edited or deleted.
+3. **Stage-change entries** can't be edited or deleted: they are the deal's history.
 4. **Moving out of Won/Lost** keeps the close date; the main contact's status isn't changed back.
 5. **Close date and "today"** use the computer's local date.
 6. **Card placement**: deals created or moved by a form go to the top of their column.
 7. **Large columns** show 50 cards at first, with "Show more" (R-PIPE-10).
 8. **Money display**: `$` amounts with "USD" in headings and beside dashboard figures.
 9. **White text on Cerulean and Raspberry** only at large or bold sizes, to meet WCAG AA; small badges use tints.
-10. **Install guide location**: the user-facing install, start and reset guide goes in `docs/STATUS.md`, because TECH_STACK.md says to leave `README.md` as it is, while success criterion 9 asks for "a README". A short `docs/README-user.md` linked from STATUS.md is the alternative.
+10. **User guide location**: the install, start and reset guide is in `docs/STATUS.md`, because `README.md` is the course's guide and stays as it is.
 11. **Server-side tables**: search, sort and pagination run in the backend, to stay fast at 5,000 contacts.
-12. **Visual design**: mockup option 2, "Midnight hero", chosen by the user. Options 1 and 3 stay in `docs/mockups/` for reference only. Differences from the mockup: no user avatar in the rail (no accounts in the MVP).
-
----
-
-## 15. Traceability to the success criteria
-
-| Criterion | Covered by |
-|---|---|
-| 1 Start with one command, land on dashboard with sample data | §13 `npm run dev`, R-SHELL-1, §11, e2e 1 |
-| 2 Add, search, sort, edit, delete; persists; reset | R-TABLE-1..7, R-FORM, NFR-1, `npm run seed`, e2e 2 |
-| 3 Status filter; linked records | R-CON-2, R-ORG-2, R-CON-3, R-DEAL-3, e2e 3 |
-| 4 Pipeline drag, probability, order, totals, add in column, late | R-PIPE-1..10, BR-2, BR-6..8, e2e 4–5 |
-| 5 Timelines newest first, stage changes, follow-ups | R-ACT-1..5, BR-5, BR-12, R-DASH-6, e2e 6 |
-| 6 Dashboard figures match data | R-DASH-1..7, backend dashboard tests |
-| 7 Sharp, on brand, stunning dashboard | §9, §10, manual review |
-| 8 Automated tests pass | §12 |
-| 9 Plain-words guide | §13, decision 10 |
-| 10 Data survives updates | NFR-2, migration test |
-| 11 Used end to end in a real browser, no console errors | NFR-9, manual walkthrough of every section and action before sign-off |
-| 12 Salesperson confirms it's good for daily use | user sign-off |
+12. **Visual design**: mockup option 2, "Midnight hero". Options 1 and 3 stay in `docs/mockups/` for reference only. Differences from the mockup: no user avatar in the rail (no accounts), a shortcuts button at the bottom of the rail, columns that scroll inside themselves, and 15 recent activities (R-DASH-7).
+13. **Charts and the palette**: the brand's stage colours fall just short of the dataviz palette's distinctness check for Proposal next to Negotiation, and of contrast on white, so every chart labels its marks directly, keeps gaps between bands and has a table view.
+14. **Shortcuts** use a small handler of our own rather than a library, and pipeline keyboard moves are handled by the board rather than dnd-kit's keyboard sensor (§5).
