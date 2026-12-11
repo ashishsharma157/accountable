@@ -15,6 +15,7 @@ export type ShortcutId =
   | "focus-search"
   | "edit"
   | "log"
+  | "toggle-theme"
   | "save"
   | "close"
   | "help";
@@ -62,6 +63,14 @@ export const SHORTCUTS: Shortcut[] = [
     join: "or",
     group: "General",
     label: "Show keyboard shortcuts",
+  },
+  {
+    id: "toggle-theme",
+    key: "t",
+    keys: ["T"],
+    join: "or",
+    group: "General",
+    label: "Switch between light and dark mode",
   },
   {
     id: "close",

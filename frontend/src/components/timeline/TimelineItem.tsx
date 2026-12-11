@@ -38,7 +38,7 @@ export function TimelineItem({
   today?: string;
   editable?: boolean;
 }) {
-  const dot = isStageMove(a) ? stageInfo(a.to_stage!).color : "#cdd8db";
+  const dot = isStageMove(a) ? stageInfo(a.to_stage!).color : "var(--dot-neutral)";
   const Icon = a.type !== "stage_change" ? ICONS[a.type] : null;
   return (
     <li className={s.item} style={{ ["--dot" as string]: dot }} data-testid="timeline-item">

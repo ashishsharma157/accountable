@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Dark mode before the first paint, so a dark page never flashes light (R-SHELL-7).
+      // lib/theme.ts reads the same key once the app has loaded.
+      try {
+        if (localStorage.getItem("accountable.theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch {
+        // Unreadable storage means light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

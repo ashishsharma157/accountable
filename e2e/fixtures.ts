@@ -91,6 +91,18 @@ export async function expectFocusRing(page: Page) {
   expect(outline).not.toMatch(/ 0px$/);
 }
 
+/**
+ * Open the app in dark mode, as if the user had chosen it before (call before the first goto).
+ * It runs on every load, so it only fills in a missing choice, leaving one made in the test.
+ */
+export async function darkMode(page: Page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem("accountable.theme") === null) {
+      localStorage.setItem("accountable.theme", "dark");
+    }
+  });
+}
+
 /** Reset once before the tests in a spec file. */
 export function freshData() {
   test.beforeAll(async ({ browser }) => {

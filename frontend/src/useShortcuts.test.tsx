@@ -8,6 +8,7 @@ import { Shell } from "./components/layout/Shell";
 import { CommandPalette } from "./components/search/CommandPalette";
 import { ShortcutsPanel } from "./components/search/ShortcutsPanel";
 import { ConfirmDeleteHost } from "./components/ui/ConfirmDelete";
+import { setTheme } from "./lib/theme";
 import { renderInApp, stubApi } from "./test/appHelpers";
 import type { PageActions } from "./ui";
 import { usePageActions } from "./usePageActions";
@@ -170,4 +171,25 @@ test("the header's search box opens search", async () => {
   const user = renderShell();
   await user.click(screen.getByRole("button", { name: /Search organizations/ }));
   expect(await screen.findByRole("dialog", { name: "Search" })).toBeInTheDocument();
+});
+
+test("T switches the mode, but not while typing in a field or with a dialog open", async () => {
+  setTheme("light");
+  const user = renderShell();
+  const toggle = screen.getByRole("button", { name: "Dark mode" });
+
+  await user.keyboard("t");
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  await user.click(screen.getByRole("textbox", { name: "Notes" }));
+  await user.keyboard("t");
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+
+  await user.click(document.body);
+  await user.keyboard("?");
+  await screen.findByRole("dialog", { name: "Keyboard shortcuts" });
+  await user.keyboard("t");
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  setTheme("light");
 });

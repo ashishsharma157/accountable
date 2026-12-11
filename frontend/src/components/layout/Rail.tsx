@@ -9,6 +9,7 @@ import {
 import { NavLink } from "react-router-dom";
 import { Tooltip } from "../ui/Tooltip";
 import s from "./layout.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -18,7 +19,8 @@ export const NAV = [
   { to: "/pipeline", label: "Pipeline", icon: SquareKanban },
 ];
 
-/** R-SHELL-1: the Midnight icon rail with the five sections, Dashboard first. */
+/** R-SHELL-1: the Midnight icon rail with the five sections, Dashboard first, and at its foot
+ * the dark mode toggle above the shortcuts button. */
 export function Rail({ onShortcuts }: { onShortcuts?: () => void }) {
   return (
     <nav className={s.rail} aria-label="Sections">
@@ -32,15 +34,16 @@ export function Rail({ onShortcuts }: { onShortcuts?: () => void }) {
           </NavLink>
         </Tooltip>
       ))}
-      {onShortcuts && (
-        <div className={s.railFoot}>
+      <div className={s.railFoot}>
+        <ThemeToggle />
+        {onShortcuts && (
           <Tooltip content="Keyboard shortcuts (?)">
             <button type="button" aria-label="Keyboard shortcuts" onClick={onShortcuts}>
               <Keyboard size={20} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </Tooltip>
-        </div>
-      )}
+        )}
+      </div>
     </nav>
   );
 }

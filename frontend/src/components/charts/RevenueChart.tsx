@@ -15,8 +15,12 @@ import s from "../dashboard/dashboard.module.css";
 import { ChartTable } from "./ChartTable";
 import { monthYear, revenueRows } from "./data";
 
-const SEA = "#06d6a0";
-const AXIS = { fill: "#cdd8db", fontSize: 12, fontFamily: "JetBrains Mono, monospace" };
+const SEA = "var(--sea-on-dark)";
+const AXIS = {
+  fill: "var(--on-dark-muted)",
+  fontSize: 12,
+  fontFamily: "JetBrains Mono, monospace",
+};
 
 type Point = { month: string; value_cents: number; count: number };
 
@@ -61,7 +65,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
                 <stop offset="100%" stopColor={SEA} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(205,216,219,0.16)" strokeDasharray="3 5" />
+            <CartesianGrid vertical={false} stroke="var(--midnight-grid)" strokeDasharray="3 5" />
             <XAxis
               dataKey="month"
               tickFormatter={monthLabel}
@@ -80,7 +84,7 @@ export function RevenueChart({ data }: { data: Dashboard }) {
             />
             <Tooltip
               content={<Tip />}
-              cursor={{ stroke: "rgba(255,255,255,0.35)", strokeWidth: 1 }}
+              cursor={{ stroke: "var(--midnight-cursor)", strokeWidth: 1 }}
             />
             <Area
               type="monotone"
@@ -89,8 +93,8 @@ export function RevenueChart({ data }: { data: Dashboard }) {
               stroke={SEA}
               strokeWidth={2.5}
               fill={`url(#${grad})`}
-              dot={{ r: 4, fill: "#073b4c", stroke: SEA, strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: SEA, stroke: "#073b4c", strokeWidth: 2 }}
+              dot={{ r: 4, fill: "var(--midnight-panel)", stroke: SEA, strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: SEA, stroke: "var(--midnight-panel)", strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>

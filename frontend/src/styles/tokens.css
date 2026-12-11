@@ -1,11 +1,20 @@
-/* Design tokens from spec §9.2. These are the only colours used. */
+/* Design tokens from spec §9.2. These are the only colours used anywhere in the app. */
 :root {
+  color-scheme: light;
+
   --page: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff;
   --ink: #073b4c;
   --ink-muted: #4f6e79;
   --line: #e1e8ea;
+  --control-line: #b9c8cd;
+  --checkbox-line: #6b8790;
+  --hover: #e4ecee;
+  --kbd-edge: #cdd8db;
+
   --sea: #06d6a0;
+  --sea-hover: #05c793;
   --sea-text: #037a5b;
   --marigold: #ffc145;
   --marigold-text: #8a5a00;
@@ -14,12 +23,19 @@
   --cerulean: #118ab2;
   --cerulean-text: #0e7596;
   --raspberry: #ef476f;
+  --raspberry-hover: #b01f44;
   --raspberry-text: #c8264f;
-  --midnight-panel: #073b4c;
-  --on-dark: #ffffff;
-  --on-dark-muted: #cdd8db;
-  --sea-on-dark: #06d6a0;
-  --raspberry-on-dark: #ff8fa8;
+  --danger: #c8264f;
+  --on-accent: #ffffff;
+  --on-bright: #073b4c;
+
+  --focus: #118ab2;
+  --chip-active: #073b4c;
+  --chip-active-text: #ffffff;
+  --tooltip: #073b4c;
+  --tooltip-text: #ffffff;
+  --stage-won: #037a5b;
+  --dot-neutral: #cdd8db;
   --card-well: #f7fafa;
 
   /* 15% tints for small badges (text uses the -text shade) */
@@ -30,7 +46,28 @@
   --raspberry-tint: #fde9ee;
   --neutral-tint: #f0f4f5;
   --cerulean-wash: #eef6f9;
-  --checkbox-line: #6b8790;
+
+  /* Midnight surfaces and what sits on them look the same in both modes. */
+  --midnight-panel: #073b4c;
+  --on-dark: #ffffff;
+  --on-dark-muted: #cdd8db;
+  --sea-on-dark: #06d6a0;
+  --raspberry-on-dark: #ff8fa8;
+  --midnight-hover: rgba(205, 216, 219, 0.1);
+  --midnight-current: rgba(6, 214, 160, 0.16);
+  --midnight-fill: rgba(205, 216, 219, 0.12);
+  --midnight-grid: rgba(205, 216, 219, 0.16);
+  --midnight-cursor: rgba(255, 255, 255, 0.35);
+
+  --scrim: rgba(7, 59, 76, 0.32);
+  --chart-cursor: rgba(7, 59, 76, 0.05);
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
+  --shadow-control: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --shadow-card-hover: 0 2px 10px rgba(7, 59, 76, 0.08);
+  --shadow-lifted: 0 12px 28px rgba(7, 59, 76, 0.18);
+  --shadow-tip: 0 6px 20px rgba(7, 59, 76, 0.2);
+  --shadow-menu: 0 10px 30px rgba(7, 59, 76, 0.18);
+  --shadow-raised: 0 20px 60px rgba(7, 59, 76, 0.25);
 
   --font-sans: "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -39,7 +76,55 @@
   --radius-panel: 18px;
   --radius-card: 14px;
   --radius-control: 12px;
-  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.05), 0 6px 20px rgba(7, 59, 76, 0.05);
-  --shadow-control: 0 1px 2px rgba(7, 59, 76, 0.06);
   --ease: 150ms ease-out;
+}
+
+/* Dark mode (R-SHELL-7): set by index.html and lib/theme.ts. Tokens not listed keep their value. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --raised: #0b2d39;
+  --ink: #cdd8db;
+  --ink-muted: #8fa9b1;
+  --line: #1d3b45;
+  --control-line: #5f7c86;
+  --checkbox-line: #7f9aa2;
+  --hover: #0e252c;
+  --kbd-edge: #3a5862;
+
+  --sea-hover: #2fe0b0;
+  --sea-text: #3ee6b8;
+  --marigold-text: #ffd27a;
+  --coral-text: #ffa98e;
+  --cerulean-text: #5cc6ea;
+  --raspberry-text: #ff8fa8;
+
+  --focus: #4fb8dc;
+  --chip-active: #cdd8db;
+  --chip-active-text: #04232e;
+  --tooltip: #0b2d39;
+  --tooltip-text: #cdd8db;
+  --stage-won: #049670;
+  --dot-neutral: #4a6670;
+  --card-well: #0b1d23;
+
+  --sea-tint: #01271d;
+  --marigold-tint: #2e230c;
+  --coral-tint: #2c1913;
+  --cerulean-tint: #031920;
+  --raspberry-tint: #2b0d14;
+  --neutral-tint: #10262d;
+  --cerulean-wash: #082630;
+
+  --scrim: rgba(0, 0, 0, 0.6);
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-card-hover: 0 2px 10px rgba(0, 0, 0, 0.5);
+  --shadow-lifted: 0 12px 28px rgba(0, 0, 0, 0.6);
+  --shadow-tip: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-raised: 0 20px 60px rgba(0, 0, 0, 0.6);
 }

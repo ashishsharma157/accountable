@@ -70,7 +70,7 @@ Contact status is one of `lead`, `qualified`, `customer`. Activity type is one o
 | Qualified | 25% | open | Sea Green |
 | Proposal | 50% | open | Marigold |
 | Negotiation | 75% | open | Coral |
-| Won | 100% | closed | Sea Green (dark) |
+| Won | 100% | closed | Sea Green (dark), `--stage-won` |
 | Lost | 0% | closed | Raspberry |
 
 Stages are fixed, in that order.
@@ -423,7 +423,7 @@ The headline panel opens with a short serif line, e.g. "Good morning. You have 3
 
 ### 9.2 Colour tokens
 
-Every colour the app uses is a token in `frontend/src/styles/tokens.css`: the light values on `:root`, the dark values on `:root[data-theme="dark"]`. Components, CSS Modules and charts use only tokens (`var(--…)`), never colour literals, so a mode is switched in one place. Light values are exactly those the app had before dark mode.
+Every colour the app uses is a token in `frontend/src/styles/tokens.css`: the light values on `:root`, the dark values on `:root[data-theme="dark"]`. Components, CSS Modules and charts use only tokens (`var(--…)`), never colour literals, so a mode is switched in one place. Light values are exactly those the app had before dark mode; the one exception is toasts, whose text and outline now use `--ink` and `--line` instead of Sonner's own near-black and grey.
 
 Contrast figures in brackets are for the dark value: on the page (`#04232E`), on black panels, and on raised surfaces (`#0B2D39`), the lowest of the three unless stated.
 
@@ -438,6 +438,7 @@ Contrast figures in brackets are for the dark value: on the page (`#04232E`), on
 | `--control-line` | `#B9C8CD` | `#5F7C86` | input and picker outlines (dark 3.3:1) |
 | `--checkbox-line` | `#6B8790` | `#7F9AA2` | follow-up checkbox outline (dark 4.9:1) |
 | `--hover` | `#E4ECEE` | `#0E252C` | row and list hover fill |
+| `--kbd-edge` | Sea Mist `#CDD8DB` | `#3A5862` | the underline of key caps (`kbd`) in the command palette and shortcuts panel |
 | `--sea` | Sea Green `#06D6A0` | same | primary buttons (Midnight text, 6.4:1), Won, positive chart series |
 | `--sea-hover` | `#05C793` | `#2FE0B0` | primary button hover |
 | `--sea-text` | `#037A5B` | `#3EE6B8` | Sea Green as text (light 5.3:1 on white; dark 9.1:1) |
@@ -449,35 +450,42 @@ Contrast figures in brackets are for the dark value: on the page (`#04232E`), on
 | `--cerulean-text` | `#0E7596` | `#5CC6EA` | links and information text (light 5.3:1; dark 7.4:1) |
 | `--raspberry` | Raspberry `#EF476F` | same | late, overdue, Lost, delete |
 | `--raspberry-hover` | `#B01F44` | same | Delete button hover |
+| `--danger` | `#C8264F` | same | the Delete button and the active Overdue tab, with `--on-accent` text (5.5:1); it stays dark in dark mode so white text still passes |
 | `--raspberry-text` | `#C8264F` | `#FF8FA8` | alert text (light 5.5:1; dark 6.7:1) |
 | `--on-accent` | white `#FFFFFF` | same | text on Cerulean and Raspberry buttons (large or bold only, see below) |
+| `--on-bright` | Midnight `#073B4C` | same | text on the bright fills: the primary button, the logo tile, the pipeline's "Filtered" badge |
 | `--focus` | Cerulean `#118AB2` | `#4FB8DC` | focus ring (dark 6.4:1, and 5.3:1 on Midnight) |
-| `--chip-active`, `--chip-active-text` | Midnight, white | Sea Mist, `#04232E` | the active quick-filter chip (dark 11.2:1) |
+| `--chip-active`, `--chip-active-text` | Midnight, white | Sea Mist, `#04232E` | the active quick-filter chip, tab and segmented option (dark 11.2:1) |
+| `--tooltip`, `--tooltip-text` | Midnight, white | `#0B2D39`, Sea Mist | tooltips: dark in light mode as before, on the raised surface in dark mode (10.0:1) |
+| `--stage-won` | `#037A5B` | `#049670` | Won's dots, rings, bars and funnel band; in dark mode a deeper green than Qualified's Sea Green, so the two read apart (dark 4.3:1 as a UI part). Won's text keeps `--sea-text` |
 | `--dot-neutral` | Sea Mist `#CDD8DB` | `#4A6670` | timeline dots for activities that aren't stage changes |
 | `--scrim` | Midnight at 32% | black at 60% | the backdrop behind dialogs |
-| `--shadow-panel`, `--shadow-control`, `--shadow-raised` | Midnight at 5–25% | black at 40–60% | panel, control and raised-surface shadows |
+| `--chart-cursor` | Midnight at 5% | Sea Mist at 6% | the band behind the hovered month in the deals-closed chart |
+| `--shadow-panel`, `--shadow-control`, `--shadow-card-hover`, `--shadow-lifted`, `--shadow-tip`, `--shadow-menu`, `--shadow-raised` | Midnight at 5–25% | black at 40–60% | panel, control, pipeline card (hover and lifted), chart tooltip, menu and popover, and dialog and command palette shadows |
 | `--midnight-panel` | Midnight `#073B4C` | same | the icon rail, the dashboard headline panel, the pipeline totals strip |
 | `--on-dark` | white `#FFFFFF` | same | figures and titles on Midnight (12.1:1) |
 | `--on-dark-muted` | Sea Mist `#CDD8DB` | same | labels and axis text on Midnight (8.3:1) |
 | `--sea-on-dark` | Sea Green `#06D6A0` | same | chart line, totals and good news on Midnight (6.4:1) |
 | `--raspberry-on-dark` | `#FF8FA8` | same | alerts on Midnight, Raspberry lightened as the brand asks (5.6:1) |
+| `--midnight-hover`, `--midnight-current` | Sea Mist at 10%, Sea Green at 16% | same | on Midnight: the rail buttons' hover fill, the current section's tile |
+| `--midnight-fill`, `--midnight-grid`, `--midnight-cursor` | Sea Mist at 12% and 16%, white at 35% | same | on Midnight: the totals strip's bar track, the revenue chart's grid lines and hover line |
 | `--card-well` | `#F7FAFA` | `#0B1D23` | pipeline cards inside open columns; Won and Lost column backgrounds |
 | `--sea-tint`, `--marigold-tint`, `--coral-tint`, `--cerulean-tint`, `--raspberry-tint` | 15% tints on white (`#D9F8EF`, `#FFF3D9`, `#FDE8E1`, `#E6F2F6`, `#FDE9EE`) | 18% of the colour on black (`#01271D`, `#2E230C`, `#2C1913`, `#031920`, `#2B0D14`) | badge, pill and pale-bar fills, with the matching `-text` token as text (dark 8.3:1 or more) |
 | `--neutral-tint`, `--cerulean-wash` | `#F0F4F5`, `#EEF6F9` | `#10262D`, `#082630` | grey badges; the "Add deal" button fill |
 
 Contrast note: the brand pairs Cerulean and Raspberry with white text, which reaches 4.0:1 and 3.6:1, enough for large or bold text (3:1) but not small text (4.5:1). So white-on-Cerulean and white-on-Raspberry are used only at 14 px bold or larger, such as the Delete button. Small badges use a 15% tint of the colour as the fill with the `-text` shade as the text, e.g. "Late" is `--raspberry-text` on `#FDE4EA`. Cerulean is never used as text on Midnight (3.0:1). The same rules hold in dark mode: buttons and fills keep the brand colours with the same text on them, and text in a brand colour uses its `-text` token, which dark mode lightens as the brand asks.
 
-Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Raspberry. Stage colours (§2.2) follow the pipeline's flow: New Cerulean, Qualified Sea Green, Proposal Marigold, Negotiation Coral; Won uses `--sea-text` and Lost Raspberry, so the closed columns read differently from the open ones.
+Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Raspberry. Stage colours (§2.2) follow the pipeline's flow: New Cerulean, Qualified Sea Green, Proposal Marigold, Negotiation Coral; Won uses `--stage-won` and Lost Raspberry, so the closed columns read differently from the open ones.
 
 ### 9.3 Surfaces and shape
 
 - Panels: `--panel` (white, or black in dark mode), radius 18 px, no outline, a soft shadow (`--shadow-panel`; in light mode `0 1px 2px rgba(7,59,76,.05), 0 6px 20px rgba(7,59,76,.05)`). Cards inside panels: radius 14 px.
-- Raised surfaces (dialogs, menus, popovers, tooltips, the command palette, the shortcuts panel, toasts) use `--raised`. In light mode that is white, as panels are; in dark mode it is a deep blue-green a step lighter than the page, because a shadow can't lift a black surface off black panels.
+- Raised surfaces (dialogs, menus, popovers, the command palette, the shortcuts panel, toasts, chart tooltips) use `--raised`; the rail's tooltips use `--tooltip`, which is Midnight in light mode and `--raised` in dark mode. Toasts are Sonner's, coloured through its variables from `--raised`, `--line` and `--ink` (the `toast` class in `global.css`). In light mode that is white, as panels are; in dark mode it is a deep blue-green a step lighter than the page, because a shadow can't lift a black surface off black panels.
 - Midnight surfaces, used sparingly so they stay the focal point: the 76 px icon rail (full height), the dashboard headline panel and the pipeline totals strip, radius 18 px. In light mode nothing else is dark. In dark mode they stay Midnight, and read as slightly lighter, raised surfaces against the darker page and black panels; what sits on them (the revenue chart, totals, the rail's icons) looks the same in both modes.
 - Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since there are no accounts. At the bottom, the dark mode toggle and the shortcuts button, both 48 px icon buttons in Sea Mist.
 - No borders on one edge of a panel, no rule across the top of the page.
 - Pipeline columns: panels, radius 18 px; Won and Lost columns use `--card-well` with no shadow so they read as closed. Column header: a pill in the stage's tint with a colour dot, the stage name and the count; then the value in mono and the expected revenue (or "Not in board totals") under it; then an "Add deal" button tinted Cerulean.
-- Pipeline cards: `--card-well` inside open columns, `--panel` inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle with white text, in both modes.
+- Pipeline cards: `--card-well` inside open columns, `--panel` inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle with white text, in both modes. A focused or lifted card has a 2 px `--panel` gap and a 2 px `--focus` ring.
 - Quick filter chips: `--panel`, radius 10 px; the active one uses `--chip-active` (Midnight with white text in light mode, Sea Mist with dark text in dark mode, since Midnight barely stands out on the dark page).
 - Charts take every colour from tokens, so they follow the mode: series in the brand colours, axis labels in `--ink-muted`, grid lines in `--line`, tooltips on `--raised` (the revenue chart, on Midnight, keeps the on-dark tokens). The funnel and stage bars keep the stage colours; pale bars use the tints.
 - Gradients: one only, a subtle fill under the revenue line (Sea Green at 28% fading to 0%, on Midnight).
@@ -557,7 +565,7 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
   - API: create with only the required fields, validation errors, list search/sort/pagination, delete-impact counts, `stage_change` activities can't be edited.
   - Migrations: a database at the first migration, with the sample data, upgrades to head with every row intact (NFR-2).
   - Performance: with the large data set, each list, search, pipeline, dashboard and follow-ups call answers in under 300 ms.
-- **Frontend unit tests (Vitest + Testing Library)**: money and date formatting, totals and optimistic move logic, form validation, the delete dialog's wording, keyboard shortcut handling, and the theme logic (light by default, saving and reading the choice, unknown values and unreadable storage fall back to light).
+- **Frontend unit tests (Vitest + Testing Library)**: money and date formatting, totals and optimistic move logic, form validation, the delete dialog's wording, keyboard shortcut handling, the theme logic (light by default, saving and reading the choice, unknown values and unreadable storage fall back to light), the dark mode toggle and the `T` shortcut, and a check that no file under `frontend/src` other than `tokens.css` holds a colour literal (hex, `rgb(` or `rgba(`).
 - **End-to-end (Playwright Test, installed Google Chrome)**: the config (`e2e/playwright.config.ts`) starts the backend on a test database (freshly seeded) and the frontend on their own ports, then runs:
   1. Dashboard loads with sample data, all charts present, no console errors.
   2. Add, search, sort, edit and delete an organization, a contact and a deal; reload and check each change persisted.
@@ -664,3 +672,4 @@ Design choices, with their reasons where they aren't obvious. Changing one is a 
 17. **Midnight surfaces in dark mode** stay Midnight, keeping the "Midnight hero" look as slightly lighter, raised surfaces on the darker page.
 18. **Raised surfaces in dark mode** (dialogs, menus, tooltips, toasts) use `#0B2D39` rather than black, because shadows don't show on black and a black dialog would merge with the black panels behind it.
 19. **Dark mode shortcut** is `T`, free in §3.11 and easy to remember as "theme".
+20. **Won in dark mode** uses its own token, `--stage-won`: the dark `--sea-text` is brighter than Sea Green, so Won would otherwise read like Qualified in the funnel and on the pipeline. In light mode it is the same dark Sea Green as before.

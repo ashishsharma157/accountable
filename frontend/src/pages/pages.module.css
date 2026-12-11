@@ -189,7 +189,7 @@
   display: flex;
 }
 .step:hover {
-  background: #e4ecee;
+  background: var(--hover);
   color: var(--ink);
 }
 .step[aria-current="step"] {

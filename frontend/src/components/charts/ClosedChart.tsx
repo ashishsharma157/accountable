@@ -5,9 +5,9 @@ import s from "../dashboard/dashboard.module.css";
 import { ChartTable } from "./ChartTable";
 import { closedRows, monthYear, winRate } from "./data";
 
-const WON = "#06d6a0";
-const LOST = "#ef476f";
-const AXIS = { fill: "#4f6e79", fontSize: 12, fontFamily: "JetBrains Mono, monospace" };
+const WON = "var(--sea)";
+const LOST = "var(--raspberry)";
+const AXIS = { fill: "var(--ink-muted)", fontSize: 12, fontFamily: "JetBrains Mono, monospace" };
 
 type Point = Dashboard["closed_by_month"][number];
 
@@ -69,18 +69,18 @@ export function ClosedChart({ data }: { data: Dashboard }) {
             barCategoryGap="28%"
             accessibilityLayer
           >
-            <CartesianGrid vertical={false} stroke="#e1e8ea" strokeDasharray="3 5" />
+            <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 5" />
             <XAxis
               dataKey="month"
               tickFormatter={monthLabel}
               tick={AXIS}
-              axisLine={{ stroke: "#e1e8ea" }}
+              axisLine={{ stroke: "var(--line)" }}
               tickLine={false}
               tickMargin={8}
               interval={0}
             />
             <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
-            <Tooltip content={<Tip />} cursor={{ fill: "rgba(7,59,76,0.05)" }} />
+            <Tooltip content={<Tip />} cursor={{ fill: "var(--chart-cursor)" }} />
             <Bar
               dataKey="won_count"
               name="Won"

@@ -28,6 +28,7 @@ test("no two shortcuts share keys, and every one has a label and a group", () =>
     "focus-search",
     "edit",
     "log",
+    "toggle-theme",
     "save",
     "close",
     "help",
@@ -91,4 +92,18 @@ test("single keys, and a wrong second key starts over", () => {
   expect(m.press("p", 20)).toBeNull();
   m.press("g", 30);
   expect(m.press("e", 40)).toBeNull(); // not an edit: it was the end of a failed sequence
+});
+
+test("T switches between light and dark mode, and is listed in the panel", () => {
+  expect(createKeyMatcher().press("t", 0)).toBe("toggle-theme");
+  expect(createKeyMatcher().press("T", 0)).toBe("toggle-theme");
+  expect(SHORTCUTS.map((s) => s.label)).toContain("Switch between light and dark mode");
+});
+
+test("T as the second key of an unknown G or N sequence doesn't switch the mode", () => {
+  const m = createKeyMatcher();
+  m.press("g", 0);
+  expect(m.press("t", 10)).toBeNull();
+  m.press("n", 20);
+  expect(m.press("t", 30)).toBeNull();
 });

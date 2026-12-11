@@ -121,7 +121,7 @@ test("? lists every shortcut", async ({ page }) => {
   await page.locator("body").press("?");
   const panel = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(panel).toBeVisible();
-  await expect(panel.getByTestId("shortcut")).toHaveCount(17);
+  await expect(panel.getByTestId("shortcut")).toHaveCount(18);
   for (const label of [
     "Open global search",
     "New deal",
@@ -129,6 +129,7 @@ test("? lists every shortcut", async ({ page }) => {
     "Focus the table's or board's search box",
     "Edit the record on its page",
     "Show keyboard shortcuts",
+    "Switch between light and dark mode",
   ]) {
     await expect(panel.getByText(label, { exact: true })).toBeVisible();
   }

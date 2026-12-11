@@ -35,10 +35,10 @@
 }
 .primary {
   background: var(--sea);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 .primary:hover:not(:disabled) {
-  background: #05c793;
+  background: var(--sea-hover);
 }
 .secondary {
   background: var(--panel);
@@ -65,12 +65,12 @@
   background: var(--cerulean-tint);
 }
 .danger {
-  background: var(--raspberry-text);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-accent);
   font-weight: 700;
 }
 .danger:hover:not(:disabled) {
-  background: #b01f44;
+  background: var(--raspberry-hover);
 }
 
 .badge {
@@ -95,7 +95,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.32);
+  background: var(--scrim);
   z-index: 50;
   transition: opacity 150ms ease-out;
 }
@@ -108,9 +108,9 @@
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow: auto;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: var(--radius-panel);
-  box-shadow: 0 20px 60px rgba(7, 59, 76, 0.25);
+  box-shadow: var(--shadow-raised);
   padding: 24px;
   transition:
     opacity 150ms ease-out,
@@ -148,12 +148,12 @@
 
 .menu {
   min-width: 180px;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   padding: 6px;
   z-index: 60;
   box-shadow:
-    0 10px 30px rgba(7, 59, 76, 0.18),
+    var(--shadow-menu),
     0 0 0 1px var(--line);
   transition:
     opacity 150ms ease-out,
@@ -198,8 +198,8 @@
 }
 
 .tooltip {
-  background: var(--ink);
-  color: #fff;
+  background: var(--tooltip);
+  color: var(--tooltip-text);
   font-size: 12px;
   font-weight: 600;
   padding: 5px 9px;
@@ -248,8 +248,8 @@
 }
 .tab[data-state="active"],
 .tab[aria-selected="true"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--chip-active);
+  color: var(--chip-active-text);
 }
 .chip {
   height: 34px;
@@ -260,8 +260,8 @@
   box-shadow: var(--shadow-control);
 }
 .chip[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--chip-active);
+  color: var(--chip-active-text);
 }
 .count {
   font-family: var(--font-mono);

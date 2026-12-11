@@ -32,9 +32,9 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Focus ring: 2 px Cerulean outline with 2 px offset, on every focusable element (§9.3). */
+/* Focus ring: 2 px --focus outline with 2 px offset, on every focusable element (§9.3). */
 :focus-visible {
-  outline: 2px solid var(--cerulean);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 :focus:not(:focus-visible) {
@@ -141,4 +141,11 @@ a:hover {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Sonner toasts (the `toast` class set in App.tsx) take their colours from these variables. */
+.toast {
+  --normal-bg: var(--raised);
+  --normal-border: var(--line);
+  --normal-text: var(--ink);
 }

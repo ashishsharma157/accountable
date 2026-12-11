@@ -1,5 +1,14 @@
 The MVP is built (phases 0–8 of `docs/changes/mvp/plan.md`); phase 9 (guide, walkthrough, sign-off) is in progress.
 
+## Dark mode (2026-12-10, branch `dark-mode`)
+
+Done, per `docs/changes/dark-mode/plan.md`, phases 0–5. Light stays the default; the rail's sun/moon toggle (above the shortcuts button) and the `T` shortcut switch modes; the choice is kept in `localStorage` (`accountable.theme`) and applied by an inline script in `index.html` before the first paint. Every colour is now a token in `tokens.css` (light on `:root`, dark on `:root[data-theme="dark"]`), and a unit test fails on any colour literal elsewhere under `frontend/src`. Screenshots of both modes are in `docs/changes/dark-mode/`; the dark ones are also in `docs/mockups/`.
+
+- Light mode compared pixel by pixel with a baseline taken before the change (every screen, record page, dialog, picker, menu, palette, shortcuts panel and a toast): identical apart from the new toggle icon and the toast, whose text and outline now use `--ink` and `--line` (Midnight instead of Sonner's near-black), as the plan asked.
+- Every axe scan passes in dark mode too, with no token changes needed.
+- Found in the visual review and fixed through tokens: Won read like Qualified in dark mode (risk 6), so it has its own `--stage-won` (deeper green in dark, unchanged in light); the pipeline's "Filtered" badge and the primary button used `--ink` text on a bright fill, which would turn light in dark mode (now `--on-bright`, Midnight in both). Tokens not in the plan, all recorded in spec §9.2: `--kbd-edge`, `--danger`, `--on-bright`, `--tooltip`/`--tooltip-text`, `--stage-won`, `--chart-cursor`, the extra shadows, and the five Midnight translucent fills.
+- `npm run check`: all pass (161 pytest, 310 Vitest, 76 Playwright).
+
 ## Code checks (2026-12-10, branch `harness`)
 
 Done: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and accessibility rules, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with unit coverage of at least 80%), `npm run check:quick` (without the end-to-end tests) and `npm run format`; see spec §12 "Code checks". All checks pass. What they found was fixed without weakening rules, apart from `react-hooks/incompatible-library`, which is off by the user's decision. Frontend unit coverage went from about 40% to about 98%; the backend's is about 94%.
@@ -117,3 +126,4 @@ No Important findings and no nits. Others:
 - 2026-12-10: Docs reorganized for future changes, no code changed. Each change now has a folder `docs/changes/<branch name>/` with its `intent.md` and `plan.md`; the MVP's are in `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it is today: the problem statement from the intent, and what was built differently from the first spec (10 New and 12 Lost sample deals, our own shortcut handler, board-handled keyboard moves, pipeline `filter` and the test-only reset endpoint, `npm run test:perf`, the "Move to…" behaviour in long columns, current frontend structure); the traceability to the MVP's success criteria is gone, and "decisions the intent left open" are now plain design decisions. `AGENTS.md` says to read `spec.md` first and only the current change's folder. `docs/REVIEW.md` now flags code that `spec.md` doesn't describe.
 - 2026-12-10: `AGENTS.md` points to `docs/STANDARDS.md` (coding standards), and `docs/REVIEW.md` has a pass that checks each change against it.
 - 2026-12-10: Added `docs/IMPROVE.md` (improve the harness at Deploy, after the review fixes and before the merge); `AGENTS.md` says to follow it then.
+- 2026-12-10: Dark mode built (branch `dark-mode`), see the section above.

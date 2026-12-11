@@ -98,11 +98,11 @@
 }
 
 .tip {
-  background: #fff;
+  background: var(--raised);
   color: var(--ink);
   border-radius: 10px;
   padding: 8px 12px;
-  box-shadow: 0 6px 20px rgba(7, 59, 76, 0.2);
+  box-shadow: var(--shadow-tip);
   font-size: 12px;
 }
 .tip b {
@@ -295,16 +295,16 @@
   gap: 6px;
 }
 .tab[data-state="active"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--chip-active);
+  color: var(--chip-active-text);
 }
 .tab.over {
   background: var(--raspberry-tint);
   color: var(--raspberry-text);
 }
 .tab.over[data-state="active"] {
-  background: var(--raspberry-text);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-accent);
 }
 
 @media (max-width: 1100px) {

@@ -26,8 +26,8 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--dot, #cdd8db);
-  box-shadow: 0 0 0 3px #fff;
+  background: var(--dot, var(--dot-neutral));
+  box-shadow: 0 0 0 3px var(--panel);
 }
 .head {
   display: flex;
@@ -104,7 +104,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  background: #fff;
+  background: var(--panel);
   flex: none;
 }
 .check input:checked {
@@ -115,7 +115,7 @@
   content: "";
   width: 5px;
   height: 9px;
-  border: solid #fff;
+  border: solid var(--panel);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translate(-1px, -1px);
 }

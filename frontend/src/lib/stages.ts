@@ -56,7 +56,7 @@ export const STAGES: StageInfo[] = [
     label: "Won",
     open: false,
     defaultProbability: 100,
-    color: "var(--sea-text)",
+    color: "var(--stage-won)",
     text: "var(--sea-text)",
     tint: "var(--sea-tint)",
   },

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate, type NavigateFunction } from "react-router-dom";
 import { createKeyMatcher, isTypingTarget, type ShortcutId } from "./lib/shortcuts";
+import { toggleTheme } from "./lib/theme";
 import { useUI } from "./ui";
 
 type UI = ReturnType<typeof useUI>;
@@ -23,6 +24,7 @@ function shortcutActions(ui: UI, nav: NavigateFunction): Partial<Record<Shortcut
     "focus-search": () => ui.pageActions().focusSearch?.(),
     edit: () => ui.pageActions().edit?.(),
     log: () => ui.pageActions().log?.(),
+    "toggle-theme": toggleTheme,
   };
 }
 

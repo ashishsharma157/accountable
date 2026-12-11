@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { TooltipProvider } from "../ui/Tooltip";
 import { Rail } from "./Rail";
@@ -30,4 +30,21 @@ test("the current section has aria-current", () => {
   renderAt("/contacts/12");
   expect(screen.getByRole("link", { name: "Contacts" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
+});
+
+test("the dark mode toggle sits at the rail's foot, before the shortcuts button", () => {
+  render(
+    <MemoryRouter>
+      <TooltipProvider>
+        <Rail onShortcuts={() => {}} />
+      </TooltipProvider>
+    </MemoryRouter>,
+  );
+  const nav = screen.getByRole("navigation", { name: "Sections" });
+  const buttons = within(nav).getAllByRole("button");
+  expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual([
+    "Dark mode",
+    "Keyboard shortcuts",
+  ]);
+  expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
 });
