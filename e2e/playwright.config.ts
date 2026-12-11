@@ -26,7 +26,10 @@ export default defineConfig({
   retries: 0,
   timeout: 45_000,
   expect: { timeout: 7_000 },
-  reporter: [["list"]],
+  // On CI, also an HTML report, which the workflow uploads when the run fails.
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never", outputFolder: path.join(root, "playwright-report") }]]
+    : [["list"]],
   outputDir: path.join(root, "test-results"),
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,

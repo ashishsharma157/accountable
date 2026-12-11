@@ -6,6 +6,8 @@ Done: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and accessi
 
 Hooks (2026-12-10): a lefthook pre-commit hook that formats the staged files, then runs lint, types and gitleaks (no tests). Two Claude Code hooks: one runs `npm run check:quick` when Claude finishes a turn and blocks once with any failures; the other refuses edits to `.env`. See spec §12.
 
+CI (2026-12-10): `.github/workflows/ci.yml` runs gitleaks first, then `npm run check`, on every push to any branch, and uploads the Playwright report when the run fails. It hasn't run on GitHub yet: it needs a push.
+
 Open questions found along the way (behaviour unchanged):
 - [ ] Pipeline: a card picked up with Space stays picked up if you Tab to its "Move … to…" button and then Tab away; only leaving the card's link cancels the move.
 - [ ] Pipeline: dragging a card by its name and dropping it on that same name might follow the link (dnd-kit blocks clicks for 50 ms after a drag, so the card's own guard doesn't run). Not checked in a real browser.
