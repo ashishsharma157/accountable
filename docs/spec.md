@@ -2,7 +2,7 @@
 
 This spec describes Accountable as it stands today: the problem it solves, what it does, the rules it follows, how it is built and how it looks. It is the authority on the product. When a change alters what the product does or how it is built, the same change updates this spec, so it always matches the code.
 
-The stack is the one in `docs/TECH_STACK.md`. The look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance; the visual design is mockup option 2, "Midnight hero" (`docs/mockups/option-2-dashboard.html` and `option-2-pipeline.html`, with screenshots), described in §9 and §10. Design choices and the reasons for them are listed under [Decisions](#14-decisions).
+The stack is the one in `docs/TECH_STACK.md`. The look follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance; the visual design is mockup option 2, "Midnight hero" (`docs/mockups/option-2-dashboard.html` and `option-2-pipeline.html`, with screenshots), described in §9 and §10, with a dark mode built from the brand skill's dark surfaces. Design choices and the reasons for them are listed under [Decisions](#14-decisions).
 
 Contents
 
@@ -43,9 +43,9 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ## 1. Scope
 
-**In the product**: a single-user sales CRM that runs on the user's own computer, with five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), four kinds of record (organization, contact, deal, activity), global search, keyboard shortcuts, sample data, a reset command and data that survives refreshes, restarts and upgrades. Light mode, laptop and desktop screens, current desktop Chrome, Edge, Firefox and Safari.
+**In the product**: a single-user sales CRM that runs on the user's own computer, with five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), four kinds of record (organization, contact, deal, activity), global search, keyboard shortcuts, sample data, a reset command and data that survives refreshes, restarts and upgrades. Light mode (the default) and dark mode, switched by a toggle and remembered; laptop and desktop screens, current desktop Chrome, Edge, Firefox and Safari.
 
-**Not in the product yet**: sign-in, accounts or several users, or a record of who did what; dark mode or a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; import or export; access from other computers.
+**Not in the product yet**: sign-in, accounts or several users, or a record of who did what; following the device's own dark mode setting; a phone layout; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; import or export; access from other computers.
 
 ---
 
@@ -101,12 +101,13 @@ IDs are used by the tests, plans and reviews.
 
 ### 3.1 App shell
 
-- **R-SHELL-1** A Midnight icon rail on the left holds the logo and the five sections, Dashboard first, with the current one marked, and a keyboard-shortcuts button at the bottom. Each icon has an accessible name and shows its label in a tooltip on hover and focus. The app opens on the Dashboard.
+- **R-SHELL-1** A Midnight icon rail on the left holds the logo and the five sections, Dashboard first, with the current one marked, and at the bottom the dark mode toggle (R-SHELL-7) above a keyboard-shortcuts button. Each icon has an accessible name and shows its label in a tooltip on hover and focus. The app opens on the Dashboard.
 - **R-SHELL-2** A header holds the page title (with "Accountable" above it as a small label), the global search box in the middle, and a Sea Green "New" button with a menu (organization, contact, deal, activity); on the pipeline it reads "New deal".
 - **R-SHELL-3** Global search (R-SEARCH) opens from the header box or the `/` or `Ctrl/⌘+K` shortcut.
 - **R-SHELL-4** Toasts confirm saves and deletes ("Deal saved", "Organization deleted") and report errors in plain words.
 - **R-SHELL-5** A `?` shortcut, or the rail's shortcuts button, opens a panel listing every keyboard shortcut.
 - **R-SHELL-6** A record's page for a record that doesn't exist, or that was just deleted from that page, shows "not found" without asking the server for it again.
+- **R-SHELL-7 Dark mode.** The rail's toggle (a moon icon in light mode, a sun in dark mode) switches every page between light and dark at once, without a reload, and so does the `T` shortcut. It is a button with the accessible name "Dark mode" and `aria-pressed` set when dark mode is on; its tooltip reads "Dark mode" or "Light mode", whichever it switches to. Light mode is the default. The choice is saved in the browser (`localStorage`, key `accountable.theme`, `light` or `dark`) and applied before the first paint, so a dark page never flashes light on load or reload. A missing or unknown value, or storage that can't be read, means light mode. Everything follows the mode: pages, panels, tables, forms, dialogs, menus, tooltips, the command palette, the shortcuts panel, toasts, charts and the focus ring.
 
 ### 3.2 Tables (Organizations, Contacts, Deals)
 
@@ -198,6 +199,7 @@ All figures come from one API call (`GET /api/dashboard`) and are computed from 
 | `F` | Focus the table's or board's search box |
 | `E` | Edit the record on its page |
 | `L` | Log activity on the current contact or deal |
+| `T` | Switch between light and dark mode |
 | `Ctrl/⌘+Enter` | Save the open form |
 | `Esc` | Close dialog, search or menu |
 | `?` | Show shortcuts |
@@ -208,12 +210,12 @@ Sequences (`N` then …, `G` then …) wait 1.2 s for the second key. Single-key
 
 ## 4. Non-functional requirements
 
-- **NFR-1 Persistence.** Every change is written to SQLite before the API responds. Nothing is kept only in the browser.
+- **NFR-1 Persistence.** Every change is written to SQLite before the API responds. Nothing is kept only in the browser, with one exception: the light or dark mode choice (R-SHELL-7), a display preference kept in `localStorage`.
 - **NFR-2 Upgrades.** Schema changes ship as Alembic migrations that run when the backend starts, so a newer version opens an older database and keeps its data. The database file lives outside the code (`data/accountable.db`) and is git-ignored.
 - **NFR-3 Offline.** After installation, nothing needs the internet: fonts are bundled with `@fontsource` packages, and there are no CDNs or external calls.
 - **NFR-4 Performance.** With 5,000 contacts, 2,000 deals, 1,000 organizations and 20,000 activities: every screen shows its data within 1 s of navigation, every API call used by the screens (lists, search, pipeline, dashboard, follow-ups) answers in under 300 ms, and global search shows results within 200 ms. Lists are paginated and sorted on the server, with indexes on the columns used.
 - **NFR-5 Browsers.** Current desktop Chrome, Edge, Firefox and Safari, at widths from 1280 px. Below that it still works: the headline panel stacks, and the pipeline board scrolls sideways.
-- **NFR-6 Accessibility.** WCAG 2.2 AA: text contrast 4.5:1 (3:1 for large text and UI parts), keyboard access to everything, visible focus, labelled controls, dialogs that trap and return focus, and status changes announced in a live region.
+- **NFR-6 Accessibility.** WCAG 2.2 AA, in both light and dark mode: text contrast 4.5:1 (3:1 for large text and UI parts), keyboard access to everything, visible focus, labelled controls, dialogs that trap and return focus, and status changes announced in a live region.
 - **NFR-7 Cross-platform commands.** `npm run dev`, `npm test`, `npm run check` and `npm run seed` work the same on Mac, Linux and Windows (no shell-specific syntax in scripts).
 - **NFR-8 Test isolation.** Tests use their own database file and ports, never `data/accountable.db`; the test suites and the test-only reset endpoint refuse to run against it. Tests can run while the app is open.
 - **NFR-9 No console errors** in normal use in any supported browser.
@@ -251,7 +253,7 @@ FastAPI (uvicorn :8000)  ── routers ── services/rules ── SQLAlchemy 
 | Keyboard shortcuts | a small handler of our own (`useShortcuts.ts`, with the matcher in `lib/shortcuts.ts`) |
 | Icons | Lucide |
 | Fonts (offline) | `@fontsource/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource/jetbrains-mono` |
-| Styling | CSS Modules with CSS custom properties for the tokens in §9 |
+| Styling | CSS Modules with CSS custom properties for the tokens in §9; dark mode swaps the token values, with no new library |
 | Backend | FastAPI, uvicorn, SQLAlchemy 2 (Core), Alembic, Pydantic v2 |
 | Running both together | concurrently |
 
@@ -374,10 +376,11 @@ frontend/src/
   useShortcuts.ts              keyboard shortcuts (§3.11)
   api/                         typed fetch client, query keys and TanStack Query hooks per resource
   lib/                         pure, unit-tested logic: money, dates, stages, probability, late, totals,
-                               move (card order), funnel, follow-ups, headline, highlight, deleteImpact, shortcuts
-  styles/                      tokens.css (design tokens, §9), global.css
+                               move (card order), funnel, follow-ups, headline, highlight, deleteImpact, shortcuts,
+                               theme (read, save and apply the light or dark choice)
+  styles/                      tokens.css (design tokens for both modes, §9), global.css
   components/
-    layout/                    Shell, Rail, Header
+    layout/                    Shell, Rail, Header, ThemeToggle
     table/                     DataTable (TanStack Table, server mode), SearchBox, Pagination, URL state
     forms/                     FormDialog, FormHost, OrganizationForm, ContactForm, DealForm, ActivityForm,
                                RecordPicker, Field, schemas (Zod)
@@ -392,6 +395,8 @@ frontend/src/
                                Deals, DealDetail, Pipeline, NotFound
 ```
 
+Dark mode is the attribute `data-theme="dark"` on `<html>`; without it the page is light. A small inline script in `frontend/index.html` reads `localStorage` and sets the attribute before the app's CSS and scripts load, so there is no flash; `lib/theme.ts` reads, saves and applies the choice after that. The attribute also sets CSS `color-scheme`, so scrollbars and native controls match the mode.
+
 Routes: `/` (Dashboard), `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`.
 
 After any write, the affected queries are invalidated (the record, its lists, the pipeline, the dashboard and search), so every screen shows the change without a refresh. The pipeline move is optimistic: on drop the board cache is updated using the same order and totals logic as the backend (`lib/move.ts`, `lib/totals.ts`), renumbering every card's `position` as BR-8 does, then replaced with the server's response.
@@ -400,7 +405,7 @@ After any write, the affected queries are invalidated (the record, its lists, th
 
 ## 9. Visual design system
 
-From the brand skill. Light mode only.
+From the brand skill. Two modes: light (the default) and dark. Type, shape, spacing and layout are the same in both; only the colour tokens change.
 
 ### 9.1 Type
 
@@ -418,47 +423,67 @@ The headline panel opens with a short serif line, e.g. "Good morning. You have 3
 
 ### 9.2 Colour tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--page` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels, cards, table, dialogs |
-| `--ink` | Midnight `#073B4C` | text, icons (10.9:1 on page, 12.1:1 on white) |
-| `--ink-muted` | `#4F6E79` | secondary text (4.9:1 on page) |
-| `--line` | `#E1E8EA` | table row dividers, input outlines only |
-| `--sea` | Sea Green `#06D6A0` | primary buttons (Midnight text, 6.4:1), Won, positive chart series |
-| `--sea-text` | `#037A5B` | Sea Green as text on light (5.3:1 on white) |
-| `--marigold` | Marigold `#FFC145` | Proposal, secondary series (Midnight text, 7.5:1) |
-| `--marigold-text` | `#8A5A00` | Marigold as text on light (5.9:1) |
-| `--coral` | Coral `#F78C6B` | Negotiation, tertiary series (Midnight text, 5.1:1) |
-| `--coral-text` | `#B2452A` | Coral as text on light (5.6:1) |
-| `--cerulean` | Cerulean `#118AB2` | information, links' hover fill, New |
-| `--cerulean-text` | `#0E7596` | links and information text (5.3:1) |
-| `--raspberry` | Raspberry `#EF476F` | late, overdue, Lost, delete |
-| `--raspberry-text` | `#C8264F` | alert text (5.5:1) |
-| `--midnight-panel` | Midnight `#073B4C` | the icon rail, the dashboard headline panel, the pipeline totals strip |
-| `--on-dark` | white `#FFFFFF` | figures and titles on Midnight (12.1:1) |
-| `--on-dark-muted` | Sea Mist `#CDD8DB` | labels and axis text on Midnight (8.3:1) |
-| `--sea-on-dark` | Sea Green `#06D6A0` | chart line, totals and good news on Midnight (6.4:1) |
-| `--raspberry-on-dark` | `#FF8FA8` | alerts on Midnight, Raspberry lightened as the brand asks (5.6:1) |
-| `--card-well` | `#F7FAFA` | pipeline cards inside white columns; Won and Lost column backgrounds |
+Every colour the app uses is a token in `frontend/src/styles/tokens.css`: the light values on `:root`, the dark values on `:root[data-theme="dark"]`. Components, CSS Modules and charts use only tokens (`var(--…)`), never colour literals, so a mode is switched in one place. Light values are exactly those the app had before dark mode.
 
-Contrast note: the brand pairs Cerulean and Raspberry with white text, which reaches 4.0:1 and 3.6:1, enough for large or bold text (3:1) but not small text (4.5:1). So white-on-Cerulean and white-on-Raspberry are used only at 14 px bold or larger, such as the Delete button. Small badges use a 15% tint of the colour as the fill with the `-text` shade as the text, e.g. "Late" is `--raspberry-text` on `#FDE4EA`. Cerulean is never used as text on Midnight (3.0:1).
+Contrast figures in brackets are for the dark value: on the page (`#04232E`), on black panels, and on raised surfaces (`#0B2D39`), the lowest of the three unless stated.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#F0F4F5` | `#04232E` | page background (brand) |
+| `--panel` | `#FFFFFF` | `#000000` | panels, cards, the table (brand: black panels and cards) |
+| `--raised` | `#FFFFFF` | `#0B2D39` | dialogs, menus, popovers, tooltips, the command palette, the shortcuts panel, toasts |
+| `--ink` | Midnight `#073B4C` | Sea Mist `#CDD8DB` | text, icons (light 10.9:1 on page, 12.1:1 on white; dark 10.0:1) |
+| `--ink-muted` | `#4F6E79` | `#8FA9B1` | secondary text (light 4.9:1 on page; dark 5.9:1) |
+| `--line` | `#E1E8EA` | `#1D3B45` | table row dividers |
+| `--control-line` | `#B9C8CD` | `#5F7C86` | input and picker outlines (dark 3.3:1) |
+| `--checkbox-line` | `#6B8790` | `#7F9AA2` | follow-up checkbox outline (dark 4.9:1) |
+| `--hover` | `#E4ECEE` | `#0E252C` | row and list hover fill |
+| `--sea` | Sea Green `#06D6A0` | same | primary buttons (Midnight text, 6.4:1), Won, positive chart series |
+| `--sea-hover` | `#05C793` | `#2FE0B0` | primary button hover |
+| `--sea-text` | `#037A5B` | `#3EE6B8` | Sea Green as text (light 5.3:1 on white; dark 9.1:1) |
+| `--marigold` | Marigold `#FFC145` | same | Proposal, secondary series (Midnight text, 7.5:1) |
+| `--marigold-text` | `#8A5A00` | `#FFD27A` | Marigold as text (light 5.9:1; dark 10.2:1) |
+| `--coral` | Coral `#F78C6B` | same | Negotiation, tertiary series (Midnight text, 5.1:1) |
+| `--coral-text` | `#B2452A` | `#FFA98E` | Coral as text (light 5.6:1; dark 7.8:1) |
+| `--cerulean` | Cerulean `#118AB2` | same | information, links' hover fill, New |
+| `--cerulean-text` | `#0E7596` | `#5CC6EA` | links and information text (light 5.3:1; dark 7.4:1) |
+| `--raspberry` | Raspberry `#EF476F` | same | late, overdue, Lost, delete |
+| `--raspberry-hover` | `#B01F44` | same | Delete button hover |
+| `--raspberry-text` | `#C8264F` | `#FF8FA8` | alert text (light 5.5:1; dark 6.7:1) |
+| `--on-accent` | white `#FFFFFF` | same | text on Cerulean and Raspberry buttons (large or bold only, see below) |
+| `--focus` | Cerulean `#118AB2` | `#4FB8DC` | focus ring (dark 6.4:1, and 5.3:1 on Midnight) |
+| `--chip-active`, `--chip-active-text` | Midnight, white | Sea Mist, `#04232E` | the active quick-filter chip (dark 11.2:1) |
+| `--dot-neutral` | Sea Mist `#CDD8DB` | `#4A6670` | timeline dots for activities that aren't stage changes |
+| `--scrim` | Midnight at 32% | black at 60% | the backdrop behind dialogs |
+| `--shadow-panel`, `--shadow-control`, `--shadow-raised` | Midnight at 5–25% | black at 40–60% | panel, control and raised-surface shadows |
+| `--midnight-panel` | Midnight `#073B4C` | same | the icon rail, the dashboard headline panel, the pipeline totals strip |
+| `--on-dark` | white `#FFFFFF` | same | figures and titles on Midnight (12.1:1) |
+| `--on-dark-muted` | Sea Mist `#CDD8DB` | same | labels and axis text on Midnight (8.3:1) |
+| `--sea-on-dark` | Sea Green `#06D6A0` | same | chart line, totals and good news on Midnight (6.4:1) |
+| `--raspberry-on-dark` | `#FF8FA8` | same | alerts on Midnight, Raspberry lightened as the brand asks (5.6:1) |
+| `--card-well` | `#F7FAFA` | `#0B1D23` | pipeline cards inside open columns; Won and Lost column backgrounds |
+| `--sea-tint`, `--marigold-tint`, `--coral-tint`, `--cerulean-tint`, `--raspberry-tint` | 15% tints on white (`#D9F8EF`, `#FFF3D9`, `#FDE8E1`, `#E6F2F6`, `#FDE9EE`) | 18% of the colour on black (`#01271D`, `#2E230C`, `#2C1913`, `#031920`, `#2B0D14`) | badge, pill and pale-bar fills, with the matching `-text` token as text (dark 8.3:1 or more) |
+| `--neutral-tint`, `--cerulean-wash` | `#F0F4F5`, `#EEF6F9` | `#10262D`, `#082630` | grey badges; the "Add deal" button fill |
+
+Contrast note: the brand pairs Cerulean and Raspberry with white text, which reaches 4.0:1 and 3.6:1, enough for large or bold text (3:1) but not small text (4.5:1). So white-on-Cerulean and white-on-Raspberry are used only at 14 px bold or larger, such as the Delete button. Small badges use a 15% tint of the colour as the fill with the `-text` shade as the text, e.g. "Late" is `--raspberry-text` on `#FDE4EA`. Cerulean is never used as text on Midnight (3.0:1). The same rules hold in dark mode: buttons and fills keep the brand colours with the same text on them, and text in a brand colour uses its `-text` token, which dark mode lightens as the brand asks.
 
 Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Raspberry. Stage colours (§2.2) follow the pipeline's flow: New Cerulean, Qualified Sea Green, Proposal Marigold, Negotiation Coral; Won uses `--sea-text` and Lost Raspberry, so the closed columns read differently from the open ones.
 
 ### 9.3 Surfaces and shape
 
-- Panels: white, radius 18 px, no outline, a soft shadow `0 1px 2px rgba(7,59,76,.05), 0 6px 20px rgba(7,59,76,.05)`. Cards inside panels: radius 14 px.
-- Midnight surfaces, used sparingly so they stay the focal point: the 76 px icon rail (full height), the dashboard headline panel and the pipeline totals strip, radius 18 px. Nothing else is dark.
-- Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since there are no accounts.
+- Panels: `--panel` (white, or black in dark mode), radius 18 px, no outline, a soft shadow (`--shadow-panel`; in light mode `0 1px 2px rgba(7,59,76,.05), 0 6px 20px rgba(7,59,76,.05)`). Cards inside panels: radius 14 px.
+- Raised surfaces (dialogs, menus, popovers, tooltips, the command palette, the shortcuts panel, toasts) use `--raised`. In light mode that is white, as panels are; in dark mode it is a deep blue-green a step lighter than the page, because a shadow can't lift a black surface off black panels.
+- Midnight surfaces, used sparingly so they stay the focal point: the 76 px icon rail (full height), the dashboard headline panel and the pipeline totals strip, radius 18 px. In light mode nothing else is dark. In dark mode they stay Midnight, and read as slightly lighter, raised surfaces against the darker page and black panels; what sits on them (the revenue chart, totals, the rail's icons) looks the same in both modes.
+- Icon rail: Sea Green logo tile at the top; 48 px icon buttons in Sea Mist; the current section is Sea Green on a 16% Sea Green tile. No user avatar, since there are no accounts. At the bottom, the dark mode toggle and the shortcuts button, both 48 px icon buttons in Sea Mist.
 - No borders on one edge of a panel, no rule across the top of the page.
-- Pipeline columns: white panels, radius 18 px; Won and Lost columns use `--card-well` with no shadow so they read as closed. Column header: a pill in the stage's tint with a colour dot, the stage name and the count; then the value in mono and the expected revenue (or "Not in board totals") under it; then an "Add deal" button tinted Cerulean.
-- Pipeline cards: `--card-well` inside open columns, white inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle.
-- Quick filter chips: white, radius 10 px; the active one is Midnight with white text.
+- Pipeline columns: panels, radius 18 px; Won and Lost columns use `--card-well` with no shadow so they read as closed. Column header: a pill in the stage's tint with a colour dot, the stage name and the count; then the value in mono and the expected revenue (or "Not in board totals") under it; then an "Add deal" button tinted Cerulean.
+- Pipeline cards: `--card-well` inside open columns, `--panel` inside closed ones, radius 14 px; probability ring 34 px; contact initials in a 22 px Midnight circle with white text, in both modes.
+- Quick filter chips: `--panel`, radius 10 px; the active one uses `--chip-active` (Midnight with white text in light mode, Sea Mist with dark text in dark mode, since Midnight barely stands out on the dark page).
+- Charts take every colour from tokens, so they follow the mode: series in the brand colours, axis labels in `--ink-muted`, grid lines in `--line`, tooltips on `--raised` (the revenue chart, on Midnight, keeps the on-dark tokens). The funnel and stage bars keep the stage colours; pale bars use the tints.
 - Gradients: one only, a subtle fill under the revenue line (Sea Green at 28% fading to 0%, on Midnight).
 - Spacing on a 4 px grid; page padding 22 px top, 32 px sides; gaps between panels 20 px, between pipeline columns 14 px.
-- Focus ring: 2 px Cerulean outline with 2 px offset, on every focusable element.
-- Motion: 150 ms ease-out for hovers and menus; cards lift slightly while dragged; respects `prefers-reduced-motion`.
+- Focus ring: 2 px `--focus` outline (Cerulean in light mode, lighter Cerulean in dark mode) with 2 px offset, on every focusable element.
+- Motion: 150 ms ease-out for hovers and menus; cards lift slightly while dragged; respects `prefers-reduced-motion`. Switching mode is instant, with no colour transition.
 
 ### 9.4 Words and numbers
 
@@ -470,6 +495,8 @@ Series order, per the brand: Sea Green, Marigold, Coral, then Cerulean, then Ras
 ---
 
 ## 10. Screens
+
+Every screen has the same layout in light and dark mode; only the colours change (§9.2). Screenshots of the dashboard and the pipeline in dark mode are in `docs/mockups/` (`dark-dashboard.png`, `dark-pipeline.png`).
 
 ### Dashboard
 
@@ -530,7 +557,7 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
   - API: create with only the required fields, validation errors, list search/sort/pagination, delete-impact counts, `stage_change` activities can't be edited.
   - Migrations: a database at the first migration, with the sample data, upgrades to head with every row intact (NFR-2).
   - Performance: with the large data set, each list, search, pipeline, dashboard and follow-ups call answers in under 300 ms.
-- **Frontend unit tests (Vitest + Testing Library)**: money and date formatting, totals and optimistic move logic, form validation, the delete dialog's wording, keyboard shortcut handling.
+- **Frontend unit tests (Vitest + Testing Library)**: money and date formatting, totals and optimistic move logic, form validation, the delete dialog's wording, keyboard shortcut handling, and the theme logic (light by default, saving and reading the choice, unknown values and unreadable storage fall back to light).
 - **End-to-end (Playwright Test, installed Google Chrome)**: the config (`e2e/playwright.config.ts`) starts the backend on a test database (freshly seeded) and the frontend on their own ports, then runs:
   1. Dashboard loads with sample data, all charts present, no console errors.
   2. Add, search, sort, edit and delete an organization, a contact and a deal; reload and check each change persisted.
@@ -540,8 +567,9 @@ Generated by `backend/app/seed.py` from a fixed random seed, with dates relative
   6. Log an activity with a follow-up; it appears in the timeline and on the dashboard; mark it done and it leaves the dashboard.
   7. Global search and shortcuts.
   8. Delete confirmation wording and effects.
-  9. Accessibility scan with `@axe-core/playwright` on every screen, form dialog, record picker, row menu, delete dialog, global search and the shortcuts panel, with no serious or critical issues.
+  9. Accessibility scan with `@axe-core/playwright` on every screen, form dialog, record picker, row menu, delete dialog, global search and the shortcuts panel, with no serious or critical issues, in light mode and again in dark mode.
   10. `npm run seed` restores the sample data; changes survive a reload.
+  11. Dark mode: the app opens in light mode; the rail toggle and the `T` shortcut switch it (the `data-theme` attribute, the toggle's `aria-pressed` and the page colour all change); the choice is still on after a reload and after moving to another section; switching back to light is remembered too.
 
   `E2E_BROWSER=firefox|webkit npm run test:e2e` runs the same tests in Playwright's Firefox or WebKit, by hand.
 - **On demand (`npm run test:perf`)**: in the browser with the large data set, each screen's load time (limit 1 s) and search (limit 200 ms), plus long-column pipeline behaviour (Show more, Move down from the last card shown, focus and message when a card leaves view, leaving and coming back). Takes about a minute; not part of `npm test`.
@@ -631,3 +659,8 @@ Design choices, with their reasons where they aren't obvious. Changing one is a 
 12. **Visual design**: mockup option 2, "Midnight hero". Options 1 and 3 stay in `docs/mockups/` for reference only. Differences from the mockup: no user avatar in the rail (no accounts), a shortcuts button at the bottom of the rail, columns that scroll inside themselves, and 15 recent activities (R-DASH-7).
 13. **Charts and the palette**: the brand's stage colours fall just short of the dataviz palette's distinctness check for Proposal next to Negotiation, and of contrast on white, so every chart labels its marks directly, keeps gaps between bands and has a table view.
 14. **Shortcuts** use a small handler of our own rather than a library, and pipeline keyboard moves are handled by the board rather than dnd-kit's keyboard sensor (§5).
+15. **Dark mode** uses the brand skill's dark surfaces (page `#04232E`, black panels and cards), with brand colours lightened for text. It is chosen by hand only, not from the device's setting, and light stays the default.
+16. **Dark mode choice in the browser**: kept in `localStorage` rather than the database, so it applies before the first paint with no flash. It is the one exception to NFR-1, because it is a display preference, not business data.
+17. **Midnight surfaces in dark mode** stay Midnight, keeping the "Midnight hero" look as slightly lighter, raised surfaces on the darker page.
+18. **Raised surfaces in dark mode** (dialogs, menus, tooltips, toasts) use `#0B2D39` rather than black, because shadows don't show on black and a black dialog would merge with the black panels behind it.
+19. **Dark mode shortcut** is `T`, free in §3.11 and easy to remember as "theme".
