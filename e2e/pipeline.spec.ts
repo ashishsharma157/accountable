@@ -11,6 +11,8 @@ import {
 } from "./fixtures";
 
 freshData();
+// Tall enough that every drop point is clear of the window's auto-scroll zones (see dragTo).
+test.use({ viewport: { width: 1440, height: 1200 } });
 
 test("drag to another column: lands where dropped, totals change at once, the deals table agrees, and it stays after a reload", async ({
   page,

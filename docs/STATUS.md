@@ -8,7 +8,11 @@ Hooks (2026-12-10): a lefthook pre-commit hook that formats the staged files, th
 
 CI (2026-12-10): `.github/workflows/ci.yml` runs gitleaks first, then `npm run check`, on every push to any branch, and uploads the Playwright report when the run fails. The first run failed two end-to-end tests on Linux:
 - `npm run seed` deleted the database file, and on Linux the running test server kept using the deleted file through its open connections. It now resets the database in place (`seed.reset`), with a backend test for it.
-- The pipeline "order within a column" test, which ran just after. Probably a knock-on of the first; to confirm on the next run.
+- The pipeline "order within a column" test, which ran just after. It wasn't a knock-on: it failed again on the second run.
+
+Second run, two end-to-end failures, diagnosed from the CI traces:
+- Pipeline "order within a column": the drop point (y ≈ 790) was in dnd-kit's auto-scroll zone (the bottom fifth of the 900 px window). The page and column scrolled while the pointer waited there, and on the slower runner the card was dropped back where it started. `pipeline.spec.ts` now uses a 1200 px-tall window, and `dragTo` fails at once with a clear message if a drop point is in an auto-scroll zone.
+- Rail keyboard test, Dashboard tooltip: on the slower runner, tooltips closed just after opening got stuck on screen. Radix waits for a CSS animation to end before removing a closed element, and here no further animation was coming. A stuck Dashboard tooltip then closed the new one as it opened. The tooltip, menus, dialogs and search palette now fade in with CSS transitions (`@starting-style`) instead of keyframe animations, which Radix ignores; this is an app fix, since it could also leave stale tooltips or a dialog overlay on a slow device.
 
 Added `.gitattributes` so text files check out with LF line endings on Windows too, as Prettier expects.
 

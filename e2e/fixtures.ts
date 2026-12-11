@@ -163,9 +163,23 @@ export async function dragTo(
       : where === "lower"
         ? b.y + b.height * 0.8
         : b.y + b.height / 2;
+  expectOutsideAutoScrollZone(page, y);
   await page.mouse.move(b.x + b.width / 2, y, { steps: 18 });
   await page.mouse.move(b.x + b.width / 2, y + 2, { steps: 3 });
   await page.mouse.up();
+}
+
+/**
+ * dnd-kit scrolls the page while the pointer is in the top or bottom fifth of the window, so a
+ * drop there lands wherever the scrolling has got to, which depends on the machine's speed.
+ */
+function expectOutsideAutoScrollZone(page: Page, y: number) {
+  const height = page.viewportSize()!.height;
+  if (y < height * 0.2 || y > height * 0.8) {
+    throw new Error(
+      `Drop point y=${Math.round(y)} is in the auto-scroll zone of a ${height}px window; use a taller viewport.`,
+    );
+  }
 }
 
 export function money(text: string): number {
