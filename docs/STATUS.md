@@ -6,7 +6,11 @@ Done: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and accessi
 
 Hooks (2026-12-10): a lefthook pre-commit hook that formats the staged files, then runs lint, types and gitleaks (no tests). Two Claude Code hooks: one runs `npm run check:quick` when Claude finishes a turn and blocks once with any failures; the other refuses edits to `.env`. See spec §12.
 
-CI (2026-12-10): `.github/workflows/ci.yml` runs gitleaks first, then `npm run check`, on every push to any branch, and uploads the Playwright report when the run fails. It hasn't run on GitHub yet: it needs a push.
+CI (2026-12-10): `.github/workflows/ci.yml` runs gitleaks first, then `npm run check`, on every push to any branch, and uploads the Playwright report when the run fails. The first run failed two end-to-end tests on Linux:
+- `npm run seed` deleted the database file, and on Linux the running test server kept using the deleted file through its open connections. It now resets the database in place (`seed.reset`), with a backend test for it.
+- The pipeline "order within a column" test, which ran just after. Probably a knock-on of the first; to confirm on the next run.
+
+Added `.gitattributes` so text files check out with LF line endings on Windows too, as Prettier expects.
 
 Open questions found along the way (behaviour unchanged):
 - [ ] Pipeline: a card picked up with Space stays picked up if you Tab to its "Move … to…" button and then Tab away; only leaving the card's link cancels the move.

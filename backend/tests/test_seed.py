@@ -1,3 +1,4 @@
+import sqlite3
 from collections import Counter, defaultdict
 from datetime import date, datetime
 
@@ -122,6 +123,24 @@ def test_reset_twice_leaves_one_copy(tmp_path):
     seed.reset(path)
     assert counts(path) == first
     assert first[0] == 25 and first[2] == 70
+
+
+def test_reset_reaches_an_app_that_has_the_database_open(tmp_path):
+    # The running app keeps its connections open while `npm run seed` runs. On Linux, a
+    # deleted database file stays readable through them, so the reset must happen in place.
+    path = tmp_path / "open.db"
+    seed.reset(path)
+    with get_engine(path).begin() as c:
+        c.execute(
+            sa.insert(organizations).values(name="Seed Me Away Ltd", created_at=NOW, updated_at=NOW)
+        )
+    app = sqlite3.connect(path)
+    try:
+        assert app.execute("SELECT count(*) FROM organizations").fetchone() == (26,)
+        seed.reset(path)
+        assert app.execute("SELECT count(*) FROM organizations").fetchone() == (25,)
+    finally:
+        app.close()
 
 
 def test_database_with_data_is_not_reseeded_on_startup(tmp_path, monkeypatch):

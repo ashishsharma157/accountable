@@ -19,7 +19,7 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
 from . import clock, config, migrate, rules
-from .db import activities, contacts, deals, dispose_engine, get_engine, organizations
+from .db import activities, contacts, deals, get_engine, organizations
 from .stages import OPEN_STAGES
 
 SEED = 20261208
@@ -566,15 +566,12 @@ def seed(path: Path | None = None) -> None:
 
 
 def reset(path: Path | None = None) -> None:
-    """`npm run seed`: delete the database file, recreate it, load the sample data."""
+    """`npm run seed`: empty the database and load the sample data.
+
+    In place, never by deleting the file: a running app would keep using the deleted file
+    through its open connections (Linux, macOS) and not see the reset.
+    """
     path = path or config.db_path()
-    dispose_engine(path)
-    for f in (path, Path(f"{path}-wal"), Path(f"{path}-shm")):
-        try:
-            f.unlink(missing_ok=True)
-        except PermissionError:
-            # The app has the file open (Windows). Empty it in place instead.
-            pass
     migrate.upgrade(path)
     seed(path)
 
