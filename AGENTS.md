@@ -14,6 +14,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - Each change has its own folder, `docs/changes/<branch name>/`, named after its git branch (for example `docs/changes/mvp/`). It holds the change's `intent.md` (what the change is for) and `plan.md` (how it will be built).
 - Read only the current change's folder: the one for the branch you're on. Other folders are the history of finished changes; don't read them for guidance, as `spec.md` already describes what they built.
+- At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 - When a change alters what the product does or how it's built, update `docs/spec.md` in the same change, so it keeps describing the product as it is.
 
 ## Testing
