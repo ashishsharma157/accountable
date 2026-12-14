@@ -17,6 +17,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 - When a change alters what the product does or how it's built, update `docs/spec.md` in the same change, so it keeps describing the product as it is.
 
+## Colours
+
+- Pick a colour token by its role, not because its value is the one you want today: text on a bright fill is `--on-bright`, text on Cerulean or Raspberry is `--on-accent`, a surface is `--panel` or `--raised`. A token picked by value looks right in light mode and breaks in dark mode, when only some values change. The tokens and their roles are in `docs/spec.md` §9.2.
+
 ## Testing
 
 - `npm test` runs every test: backend unit tests (pytest), frontend unit tests (Vitest), then the end-to-end tests (Playwright, in Chrome). It stops at the first suite that fails and exits non-zero; it ends with "All tests passed." only when all of them pass.

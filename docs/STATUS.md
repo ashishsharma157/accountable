@@ -9,6 +9,10 @@ Done, per `docs/changes/dark-mode/plan.md`, phases 0–5. Light stays the defaul
 - Found in the visual review and fixed through tokens: Won read like Qualified in dark mode (risk 6), so it has its own `--stage-won` (deeper green in dark, unchanged in light); the pipeline's "Filtered" badge and the primary button used `--ink` text on a bright fill, which would turn light in dark mode (now `--on-bright`, Midnight in both). Tokens not in the plan, all recorded in spec §9.2: `--kbd-edge`, `--danger`, `--on-bright`, `--tooltip`/`--tooltip-text`, `--stage-won`, `--chart-cursor`, the extra shadows, and the five Midnight translucent fills.
 - `npm run check`: all pass (161 pytest, 310 Vitest, 76 Playwright).
 
+Review against `main` per `docs/REVIEW.md` (2026-12-14): no Important findings. Nits, not fixed yet:
+1. [ ] The tick in a checked follow-up checkbox uses `--panel`, a surface token; it should use a text-on-fill token (`--on-accent` or `--on-bright`) (`timeline.module.css`).
+2. [ ] The `T` shortcut test resets the theme at the end of its body, so a failing assertion leaves dark mode on for the rest of the file; reset it in `afterEach` (`useShortcuts.test.tsx`).
+
 ## Code checks (2026-12-10, branch `harness`)
 
 Done: `npm run check` (Prettier, ESLint with TypeScript, React Hooks and accessibility rules, ruff format and check, complexity at most 15, tsc, ty, gitleaks, then `npm test` with unit coverage of at least 80%), `npm run check:quick` (without the end-to-end tests) and `npm run format`; see spec §12 "Code checks". All checks pass. What they found was fixed without weakening rules, apart from `react-hooks/incompatible-library`, which is off by the user's decision. Frontend unit coverage went from about 40% to about 98%; the backend's is about 94%.
@@ -29,6 +33,7 @@ Open questions found along the way (behaviour unchanged):
 - [ ] Pipeline: a card picked up with Space stays picked up if you Tab to its "Move … to…" button and then Tab away; only leaving the card's link cancels the move.
 - [ ] Pipeline: dragging a card by its name and dropping it on that same name might follow the link (dnd-kit blocks clicks for 50 ms after a drag, so the card's own guard doesn't run). Not checked in a real browser.
 - [ ] `components/ui/VisuallyHidden.tsx` isn't used anywhere; delete it?
+- [ ] Flaky (2026-12-14): `usePipelineMove.test.tsx`, "moving the last card shown down…", failed twice in about eight Vitest runs here: focus hadn't reached "Show 1 more" within `waitFor`'s 1 s. It passes alone and in most full runs. Suspect: `Board.tsx`'s `menuMove` moves focus once, 50 ms after the move, guessing that the menu has closed by then. On a busy machine that guess can lose, and a slow device could lose focus the same way (NFR-6). Not confirmed; the output of the second failing test in that run wasn't kept.
 
 ## How to run
 
@@ -127,3 +132,4 @@ No Important findings and no nits. Others:
 - 2026-12-10: `AGENTS.md` points to `docs/STANDARDS.md` (coding standards), and `docs/REVIEW.md` has a pass that checks each change against it.
 - 2026-12-10: Added `docs/IMPROVE.md` (improve the harness at Deploy, after the review fixes and before the merge); `AGENTS.md` says to follow it then.
 - 2026-12-10: Dark mode built (branch `dark-mode`), see the section above.
+- 2026-12-14: Harness improved after the dark mode review (`docs/IMPROVE.md`). Picking a colour token by its value instead of its role happened twice (the "Filtered" badge and primary button, found in the visual review, then the checkbox tick, found by the review), so `AGENTS.md` now has a Colours section. `docs/IMPROVE.md` keeps a "Seen once" list, so the next round can tell a mistake's second time from its first, and asks for a log line here. `docs/spec.md` §9.2's contrast note no longer names an old tint value or Raspberry as the Delete button's fill.
