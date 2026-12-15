@@ -602,6 +602,10 @@ Tests never touch `data/accountable.db` (NFR-8).
   - A Stop hook (`check-on-stop.mjs`) runs `npm run check:quick` when Claude finishes a turn. If it fails, the hook sends the failed checks' output back to Claude to fix. It blocks only once per turn: when Claude is already continuing because of it, it lets Claude stop.
   - A PreToolUse hook (`protect-env.mjs`) refuses any edit to a `.env` file, whether by Claude's file tools or by a shell command that mentions `.env` and writes, copies, moves or deletes files or runs a script. It errs on the safe side, so a shell command that merely mentions `.env` next to such a command is refused too; `.env.example` stays editable.
 
+**Subagents.** Two Claude Code subagents in `.claude/agents/`, both on Sonnet, report and change nothing:
+- `reviewer` reviews a branch's changes against `docs/REVIEW.md` and reports findings by severity. It has Read, Grep, Glob and Bash, and its instructions limit Bash to commands that only read (`git diff`, `git log`, `git show`, `grep` and the like).
+- `ui-check` opens each page of the running app with the Playwright MCP server (`.mcp.json`), in light and dark mode, takes screenshots into `.playwright-mcp/` (git-ignored) and checks them against the brand skill and this spec, reporting anything off-brand or broken.
+
 **CI.** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch, on `ubuntu-latest`:
 1. It checks out the whole history.
 2. It installs gitleaks (the same pinned version as `scripts/gitleaks.mjs`, checksum-checked) and scans the history and the tree, so a leaked secret fails the run straight away.
@@ -622,7 +626,7 @@ pyproject.toml, uv.lock
 scripts/                api.mjs, seed.mjs, test.mjs, check.mjs, gitleaks.mjs (Node, so they work on every OS)
 lefthook.yml            the git pre-commit hook
 .github/workflows/      ci.yml: npm run check on every push
-.claude/                Claude Code settings; hooks/ (check-on-stop.mjs, protect-env.mjs); skills/
+.claude/                Claude Code settings; agents/ (reviewer, ui-check); hooks/ (check-on-stop.mjs, protect-env.mjs); skills/
 backend/app/            main.py, config.py, clock.py, db.py (tables), migrate.py, deps.py, rules.py, stages.py,
                         money.py, schemas.py, services/, routers/, seed.py, seed_large.py
 backend/migrations/     Alembic (0001_initial)
