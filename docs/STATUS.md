@@ -27,6 +27,8 @@ Second run, two end-to-end failures, diagnosed from the CI traces:
 - Pipeline "order within a column": the drop point (y ≈ 790) was in dnd-kit's auto-scroll zone (the bottom fifth of the 900 px window). The page and column scrolled while the pointer waited there, and on the slower runner the card was dropped back where it started. `pipeline.spec.ts` now uses a 1200 px-tall window, and `dragTo` fails at once with a clear message if a drop point is in an auto-scroll zone.
 - Rail keyboard test, Dashboard tooltip: on the slower runner, tooltips closed just after opening got stuck on screen. Radix waits for a CSS animation to end before removing a closed element, and here no further animation was coming. A stuck Dashboard tooltip then closed the new one as it opened. The tooltip, menus, dialogs and search palette now fade in with CSS transitions (`@starting-style`) instead of keyframe animations, which Radix ignores; this is an app fix, since it could also leave stale tooltips or a dialog overlay on a slow device.
 
+CI change (2026-12-14): CI now runs `npm run check:quick`, so it leaves out the end-to-end tests. The Chrome version step and the Playwright report upload are gone. Run `npm run check` locally for the end-to-end tests.
+
 Added `.gitattributes` so text files check out with LF line endings on Windows too, as Prettier expects.
 
 Open questions found along the way (behaviour unchanged):

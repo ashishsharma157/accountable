@@ -609,8 +609,7 @@ Tests never touch `data/accountable.db` (NFR-8).
 **CI.** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch, on `ubuntu-latest`:
 1. It checks out the whole history.
 2. It installs gitleaks (the same pinned version as `scripts/gitleaks.mjs`, checksum-checked) and scans the history and the tree, so a leaked secret fails the run straight away.
-3. It sets up Node 26 and the latest uv, runs `npm ci`, then `npm run check`. The end-to-end tests use the Google Chrome already on the runner.
-4. If the run fails, it uploads `playwright-report/` and `test-results/` as the `playwright-report` artifact. On CI (`CI` set), Playwright writes an HTML report there as well as its list output.
+3. It sets up Node 26 and the latest uv, runs `npm ci`, then `npm run check:quick`: every check and the unit tests, but not the end-to-end tests, so CI needs no browser. Run `npm run check` locally for the end-to-end tests.
 
 The workflow uses no secrets.
 
@@ -625,7 +624,7 @@ package.json            npm workspaces: ["frontend"]; scripts below
 pyproject.toml, uv.lock
 scripts/                api.mjs, seed.mjs, test.mjs, check.mjs, gitleaks.mjs (Node, so they work on every OS)
 lefthook.yml            the git pre-commit hook
-.github/workflows/      ci.yml: npm run check on every push
+.github/workflows/      ci.yml: npm run check:quick on every push
 .claude/                Claude Code settings; agents/ (reviewer, ui-check); hooks/ (check-on-stop.mjs, protect-env.mjs); skills/
 backend/app/            main.py, config.py, clock.py, db.py (tables), migrate.py, deps.py, rules.py, stages.py,
                         money.py, schemas.py, services/, routers/, seed.py, seed_large.py
